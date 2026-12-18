@@ -1,5 +1,7 @@
-"""Ionosphere (CLI): download of the global ionosphere maps of JPL and the line of sight displacement the ionosphere
-causes at point clouds (decision 0057)"""
+"""Ionosphere of point clouds (CLI): download of the maps and displacement it causes
+
+The maps of the total electron content are the global ionosphere maps of JPL (decision 0057).
+"""
 
 __all__ = ['download_ionex', 'pc_iono_tec']
 

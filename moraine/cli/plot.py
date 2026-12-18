@@ -1,5 +1,7 @@
-"""Pyramids of rasters and point clouds (multi resolution copies for views and statistics) and the rules to
-read and show them"""
+"""Pyramids of rasters and point clouds: multi resolution copies for views and statistics
+
+The commands that build them, and the rules to read and show them.
+"""
 
 
 __all__ = ['ras_pyramid', 'pc_pyramid']
@@ -245,7 +247,7 @@ def ras_pyramid(
     method:str='decimate',
     n_workers:int=None,
 ):
-    """render raster data to pyramid of difference zoom levels.
+    """Render raster data to a pyramid of different zoom levels.
 
     Parameters
     ----------
@@ -391,7 +393,7 @@ def pc_pyramid(
     method:str='first',
     n_workers:int=None,
 ):
-    """render point cloud data to pyramid of difference zoom levels.
+    """Render point cloud data to a pyramid of different zoom levels.
 
     Parameters
     ----------

@@ -233,26 +233,33 @@ def n2ft(
     cuda:bool=False,
     compile:bool=None,
 ):
-    """Parameters
+    """Noise2Fringe Transformer (n2ft) filtering of point cloud interferograms.
+
+    Parameters
     ----------
     x : np.ndarray
-        x coordinate, e.g., longitude, shape (n,) np.floating
+        x coordinate of the points, e.g. longitude or easting, shape (n_points,), floating point
     y : np.ndarray
-        y coordinate, e.g., latitude, shape (n,) np.floating
+        y coordinate of the points, e.g. latitude or northing, shape (n_points,), floating point
     intf : np.ndarray
-        interferogram, shape(n,) or shape(n,m) np.complex64
+        interferograms, shape (n_points,) or (n_points, n_image_pairs), complex64
     chunks : int, optional
-        chunksize, intf.shape[0] by default
+        number of points filtered at once, all of them by default
     k : int, default: 128
         number of nearest neighbours of every point of a chunk that are filtered with it (halo)
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
     cuda : bool, default: False
         use gpu for inference
     compile : bool, optional
         compile the model with torch.compile: the model then runs about 3 times faster on a GPU, but the compilation
         takes 15-40 s once per process (torch caches its result on disk). Default: when points times
         interferograms is at least 1e8
+
+    Returns
+    -------
+    np.ndarray
+        filtered interferograms, same shape as `intf`, complex64 with unit amplitude
     """
     single_intf = False
     if len(intf.shape) == 1:

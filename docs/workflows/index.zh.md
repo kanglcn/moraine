@@ -46,4 +46,4 @@ moraine run examples/10_export.toml --workdir WORK
 `moraine run FILE --json` 在 stdout 打印一个 JSON 对象，含计划、各步记录和输出摘要（[JSON 输出](../contracts/json-output.md)）。
 
 指南目前是英文的。每份都列出步骤、要调的参数、样例数据集上的预期结果和那次运行的图，以及数字不对时怎么办。
-指南就是 [AI agent](../agent/index.md) 读的文件；[那次会话记录](../agent/index.md)在样例数据集上运行的是 2026-10-10 时的 01-05 五个文件（当时的 05 用 `mcf-pc` 解缠序列干涉图）。
+指南就是 [AI agent](../agent/index.md) 读的文件；[那次会话记录](../agent/index.md)在样例数据集上运行的是 2026-10-08 时的 01-05 五个文件（当时的 05 用 `mcf-pc` 解缠序列干涉图）。

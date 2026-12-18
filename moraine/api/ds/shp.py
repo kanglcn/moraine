@@ -147,7 +147,7 @@ def ks_test(rmli:np.ndarray,
     Parameters
     ----------
     rmli : np.ndarray
-        the rmli stack, dtype: cupy.floating
+        amplitude or intensity stack, shape (nlines, width, nimages), floating point, numpy or cupy
     az_half_win : int
         SHP identification half search window size in azimuth direction
     r_half_win : int
@@ -159,8 +159,10 @@ def ks_test(rmli:np.ndarray,
 
     Returns
     -------
-    tuple[np.ndarray, np.ndarray]
-        if return_dist == True, return `dist` and p value `p`. Otherwise, only `p` is returned.
+    np.ndarray or tuple[np.ndarray, np.ndarray]
+        p value `p` of the test between each pixel and the pixels in its window, shape (nlines, width,
+        2*az_half_win+1, 2*r_half_win+1), float32, nan where a pixel of the window is outside the image or
+        one of the two pixels has nan; with `return_dist` the tuple (`dist`, `p`), `dist` of the same shape and dtype
     """
     xp = get_array_module(rmli)
     az_win = 2*az_half_win+1

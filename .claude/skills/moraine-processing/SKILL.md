@@ -1,6 +1,6 @@
 ---
 name: moraine-processing
-description: Run InSAR processing with moraine (load GAMMA data, PS / DS selection, phase linking, n2f / n2ft filtering, phase unwrapping) through the `moraine` command line and TOML pipelines, and check the results with `moraine info` / `moraine quicklook`. Use when the user asks to process, re-process, check or tune InSAR data with moraine.
+description: Run InSAR processing with moraine (load GAMMA data, PS / DS selection, phase linking, n2f / n2ft filtering, phase unwrapping, displacement with tropospheric and other corrections, DEM error, velocity, export to QGIS) through the `moraine` command line and TOML pipelines, and check the results with `moraine info` / `moraine quicklook`. Use when the user asks to process, re-process, check or tune InSAR data with moraine.
 ---
 
 # moraine processing

@@ -144,7 +144,7 @@ The site is built in English and Chinese: a page `x.zh.md` next to `x.md` is its
 show the English text. Nothing of the reference is written by hand: a wrong help text is
 fixed in the docstring. `docs/api/examples/<module>.md` hold short examples that run at build time
 (markdown-exec), so a failing example fails the build; keep them on the CPU, synthetic and fast. Figures are
-quicklook PNGs of real runs under `docs/assets/`. Build and look at the site before committing a change of
+quicklooks of real runs, saved as WebP under `docs/assets/`. Build and look at the site before committing a change of
 `docs/`:
 
 ```bash
@@ -160,7 +160,7 @@ Run the layers that the change can affect, from cheap to expensive:
 ```bash
 ruff check                    # syntax errors, undefined names, unused imports and variables (rules in pyproject.toml)
 pytest -m "not slow" tests/test_architecture.py tests/test_docs.py tests/test_decisions.py tests/test_contracts.py  # seconds
-pytest -m "not slow"          # about 2 min; GPU tests run when a GPU is visible
+pytest -m "not slow"          # about 4 min, more when numba compiles anew; GPU tests run when a GPU is visible
                               # (with a GPU the process leaves through os._exit after the report: numba-cuda 0.30
                               # crashes in the interpreter teardown; the exit code is still the test result)
 pytest -m slow                # CLI processing chain and GAMMA loading, about 3 min (15 min more without data/gamma/sim_orb); the manual build
@@ -170,7 +170,8 @@ git diff --check              # whitespace errors
 - Changes in `moraine/cli/` or `moraine/command/`: run the slow tests too.
 - GPU code: mark its tests `@pytest.mark.gpu` (they are skipped without a GPU, e.g. in the CI) and run them on a GPU
   node (`CUDA_VISIBLE_DEVICES` set); skipped GPU tests prove nothing.
-- Commands used by `examples/`: run the affected examples end to end on `data/gamma`.
+- Commands used by `examples/`: run the affected examples end to end on the sample data set
+  `data/CampiFlegrei/gamma` (decision 0038; `data/gamma` is the data of the tests).
 - Tests that need the sample data are skipped without it; say so when you report. `MORAINE_TEST_DATA` points to the
   sample data (default: `data/` of the repository) with `rslc.zarr` and the GAMMA results `gamma/`; with
   `gamma/sim_orb/`, the simulated orbital phases, the GAMMA loading test takes seconds instead of about 15 min.

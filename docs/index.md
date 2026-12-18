@@ -61,14 +61,9 @@ a guide with the parameters, the expected ranges and the checks. The figures are
 
 <div class="mo-grid" markdown>
 <div class="mo-card" markdown>
-### PS and DS selection
-Amplitude dispersion, statistically homogeneous pixels by a Kolmogorov-Smirnov test, DS candidates and their
-coherence matrices. [ps](api/ps.md), [ds](api/ds.md)
-</div>
-<div class="mo-card" markdown>
-### Phase linking
-EMI with an adaptive regularization for coherence matrices that are not positive definite, the weighted temporal
-coherence and the connectivity of the coherent image pairs. [ds](api/ds.md)
+### PS, DS and phase linking
+Amplitude dispersion; statistically homogeneous pixels by a Kolmogorov-Smirnov test; EMI with an adaptive regularization
+for coherence matrices that are not positive definite. [ps](api/ps.md), [ds](api/ds.md)
 </div>
 <div class="mo-card" markdown>
 ### Deep learning filters
@@ -79,6 +74,11 @@ needed. [dl](api/dl.md)
 ### Phase unwrapping
 Minimum cost flow on a Delaunay network of points, EMCF on any network of image pairs, correction of unwrapping
 errors by phase closure. [unwrap](api/unwrap.md)
+</div>
+<div class="mo-card" markdown>
+### Deformation products
+Line of sight displacement without the troposphere (ERA5 or GACOS), the solid earth tides and the ionosphere; DEM error,
+velocity, export to GIS. [ts](api/ts.md), [tropo](api/tropo.md), [tide](api/tide.md), [iono](api/iono.md)
 </div>
 <div class="mo-card" markdown>
 ### Big data

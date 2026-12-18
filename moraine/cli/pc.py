@@ -124,7 +124,7 @@ def gix2bool(gix:str,
              shape:tuple[int,int],
              chunks:tuple[int,int]= (1000,1000),
             ):
-    """Convert pc grid index to bool 2d array
+    """Bool raster of a point cloud from its grid index.
 
     Parameters
     ----------
@@ -162,7 +162,7 @@ def bool2gix(is_pc:str,
              gix:str,
              chunks:int=100000,
             ):
-    """Convert bool 2d array to grid index
+    """Grid index of the True pixels of a bool raster.
 
     Parameters
     ----------
@@ -205,7 +205,7 @@ def ras2pc(
     Parameters
     ----------
     idx : str
-        input: grid index or hillbert index of the point cloud
+        input: grid index or hilbert index of the point cloud
     ras : str | list
         input: path or list of paths of raster data, shape (nlines, width, ...)
     pc : str | list
@@ -255,7 +255,7 @@ def pc_concat(
     n_workers=1,
     threads_per_worker=4,
 ):
-    """concatenate (and sort) point cloud dataset.
+    """Concatenate (and sort) point cloud datasets.
 
     Parameters
     ----------
@@ -267,7 +267,7 @@ def pc_concat(
         input: key(s) that sort the concatenated data (e.g. from `ras2pc_ras_chunk`); no sorting by
         default
     chunks : int, optional
-        pc chunk size in output data, optional, same as first pc in pcs by default
+        point chunk size of the output data, same as the first point cloud of `pcs` by default
     processes : default: False
         use processes for the workers instead of threads
     n_workers : default: 1
@@ -422,7 +422,7 @@ def pc2ras(
     Parameters
     ----------
     idx : str
-        input: grid index or hillbert index of the point cloud
+        input: grid index or hilbert index of the point cloud
     pc : str | list
         input: path or list of paths of point cloud data, shape (n_points, ...)
     ras : str | list
@@ -472,14 +472,14 @@ def pc_hix(
     hix:str,
     shape:tuple[int,int],
 ):
-    """Compute the hillbert index from grid index for point cloud data.
+    """Compute the hilbert index from grid index for point cloud data.
 
     Parameters
     ----------
     gix : str
         input: grid index (azimuth, range) of the point cloud, shape (n_points, 2), int
     hix : str
-        output: hillbert index of the point cloud, shape (n_points,), int64
+        output: hilbert index of the point cloud, shape (n_points,), int64
     shape : tuple[int, int]
         raster shape (nlines, width)
     """
@@ -487,9 +487,9 @@ def pc_hix(
     gix_zarr = zarr.open(gix,mode='r'); logger.zarr_info(gix, gix_zarr)
     hix_zarr = zarr.open(hix, mode='w', chunks=gix_zarr.chunks[0], dtype=np.int64, shape=gix_zarr.shape[0])
     logger.zarr_info(hix, hix_zarr)
-    logger.info('calculating the hillbert index based on grid index')
+    logger.info('calculating the hilbert index based on grid index')
     hix_data = mr.pc_hix(gix_zarr[:],shape=shape)
-    logger.info("writing the hillbert index")
+    logger.info("writing the hilbert index")
     hix_zarr[:] = hix_data
     logger.info("done.")
 
@@ -499,12 +499,12 @@ def pc_gix(
     gix:str,
     shape:tuple[int,int],
 ):
-    """Compute the grid index from hillbert index for point cloud data.
+    """Compute the grid index from hilbert index for point cloud data.
 
     Parameters
     ----------
     hix : str
-        input: hillbert index of the point cloud, shape (n_points,), int64
+        input: hilbert index of the point cloud, shape (n_points,), int64
     gix : str
         output: grid index (azimuth, range) of the point cloud, shape (n_points, 2), int
     shape : tuple[int, int]
@@ -514,7 +514,7 @@ def pc_gix(
     hix_zarr = zarr.open(hix,mode='r'); logger.zarr_info(hix, hix_zarr)
     gix_zarr = zarr.open(gix, mode='w', chunks=(hix_zarr.chunks[0],1), dtype=np.int32, shape=(hix_zarr.shape[0],2))
     logger.zarr_info(gix, gix_zarr)
-    logger.info('calculating the grid index from hillbert index')
+    logger.info('calculating the grid index from hilbert index')
     gix_data = mr.pc_gix(hix_zarr[:],shape=shape)
     logger.info("writing the grid index")
     gix_zarr[:] = gix_data
@@ -538,9 +538,9 @@ def pc_sort(
     Parameters
     ----------
     idx_in : str
-        input: unsorted grid index or hillbert index of the input data
+        input: unsorted grid index or hilbert index of the input data
     idx : str
-        output, the sorted grid index or hillbert index
+        output, the sorted grid index or hilbert index
     pc_in : str | list, optional
         input: path or list of paths of the input point cloud data
     pc : str | list, optional
@@ -602,11 +602,11 @@ def pc_union(
     Parameters
     ----------
     idx1 : str
-        input: grid index or hillbert index of the first point cloud, sorted
+        input: grid index or hilbert index of the first point cloud, sorted
     idx2 : str
-        input: grid index or hillbert index of the second point cloud, sorted
+        input: grid index or hilbert index of the second point cloud, sorted
     idx : str
-        output: grid index or hillbert index of the union
+        output: grid index or hilbert index of the union
     pc1 : str | list, optional
         input: path or list of paths of the first point cloud data
     pc2 : str | list, optional
@@ -670,11 +670,11 @@ def pc_intersect(
     Parameters
     ----------
     idx1 : str
-        input: grid index or hillbert index of the first point cloud, sorted
+        input: grid index or hilbert index of the first point cloud, sorted
     idx2 : str
-        input: grid index or hillbert index of the second point cloud, sorted
+        input: grid index or hilbert index of the second point cloud, sorted
     idx : str
-        output: grid index or hillbert index of the intersection
+        output: grid index or hilbert index of the intersection
     pc1 : str | list, optional
         input: path or list of paths of the first point cloud data
     pc2 : str | list, optional
@@ -744,11 +744,11 @@ def pc_diff(
     Parameters
     ----------
     idx1 : str
-        input: grid index or hillbert index of the first point cloud, sorted
+        input: grid index or hilbert index of the first point cloud, sorted
     idx2 : str
-        input: grid index or hillbert index of the second point cloud, sorted
+        input: grid index or hilbert index of the second point cloud, sorted
     idx : str
-        output: grid index or hillbert index of the points in `idx1` but not in `idx2`
+        output: grid index or hilbert index of the points in `idx1` but not in `idx2`
     pc1 : str | list, optional
         input: path or list of paths of the first point cloud data
     pc : str | list, optional
@@ -795,7 +795,7 @@ def pc_logic_ras(ras,
                  operation:str,
                  chunks:int=100000,
                 ):
-    """generate point cloud index based on logical operation of one raster image.
+    """Grid index of the pixels of a raster where a logical operation is True.
 
     Parameters
     ----------
@@ -808,7 +808,7 @@ def pc_logic_ras(ras,
         elementwise expression of the raster, which is named `ras`, in the syntax of `math`, e.g.
         '(ras>=0)&(ras<=0.3)'
     chunks : int, default: 100000
-        chunk size in output data, optional
+        point chunk size of the output data
     """
     gix_path = gix
     logger = logging.getLogger(__name__)
@@ -834,16 +834,16 @@ def pc_logic_pc(idx_in:str,
                 operation:str,
                 chunks:int=None,
                ):
-    """generate point cloud index and data based on logical operation one point cloud data.
+    """Index of the points of a point cloud where a logical operation on its data is True.
 
     Parameters
     ----------
     idx_in : str
-        input: grid index or hillbert index of the input point cloud
+        input: grid index or hilbert index of the input point cloud
     pc_in : str
         input: point cloud data used in `operation`, shape (n_points,)
     idx : str
-        output: grid index or hillbert index of the points where `operation` is True
+        output: grid index or hilbert index of the points where `operation` is True
     operation : str
         elementwise expression of the point cloud data, which is named `pc_in`, in the syntax of `math`, e.g.
         '(pc_in>=0.1)&(pc_in<=0.5)'
@@ -883,15 +883,15 @@ def pc_select_data(
     n_workers=1,
     threads_per_worker=4,
 ):
-    """generate point cloud data based on its index and one point cloud data.
-    The index of generated point cloud data must in the index of the old one.
+    """Data of a subset of the points of a point cloud, given by the index of the subset.
+    Every point of the subset must be in the index of the input point cloud.
 
     Parameters
     ----------
     idx_in : str
-        input: grid index or hillbert index of the input point cloud, sorted
+        input: grid index or hilbert index of the input point cloud, sorted
     idx : str
-        input: grid index or hillbert index of the points to select, a subset of `idx_in`, sorted
+        input: grid index or hilbert index of the points to select, a subset of `idx_in`, sorted
     pc_in : str | list
         input: path or list of paths of the input point cloud data
     pc : str | list

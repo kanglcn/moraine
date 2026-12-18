@@ -154,5 +154,5 @@ read.
 
 API functions accept numpy or cupy arrays and dispatch on the type (`moraine.api.utils_.get_array_module`);
 CLI functions and commands take `cuda` (one worker process per GPU, allocating from cupy's memory pool). A GPU is used only when
-`CUDA_VISIBLE_DEVICES` names one. The phase linking of many images (more than about 100) can be faster on a
+`CUDA_VISIBLE_DEVICES` names one. The phase linking of many images (more than about 150) can be faster on a
 machine with many CPU cores than on one GPU; the guides give the numbers.

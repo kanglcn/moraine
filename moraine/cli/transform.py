@@ -1,4 +1,4 @@
-"""transform coordinate between projection"""
+"""Transformation of coordinates between projections"""
 
 
 __all__ = ['transform']

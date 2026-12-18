@@ -62,8 +62,9 @@ displacement of Pozzuoli changes by up to 17 mm.
 
 - `ncar` (the default): the NSF NCAR archive of ERA5 on AWS (https://registry.opendata.aws/nsf-ncar-era5), without an
   account. It stores the fields of the whole earth by hour, so about 170 MB go over the network for every hour; on the
-  sample data 31 GB for its 184 hours, in about 15 minutes with the four worker processes of the example (`n_workers`;
-  eight took 10 minutes; a worker holds about 250 MB). It follows ERA5 by about three months.
+  sample data 31 GB for its 184 hours, in 10 to 15 minutes with the four worker processes of the command (36 to 54 MB
+  per second; more workers, `n_workers`, help where the network is faster; a worker holds about 250 MB). It follows ERA5
+  by about three months.
 - `cds`: the Copernicus Climate Data Store, which sends the area only (52 kB per hour) but lets every hour wait in its
   queue: about a minute each, 55 minutes for the sample data. For a slow network, for the last months, or for the
   original source. It needs your own account, set up once:
@@ -112,8 +113,9 @@ geoid of 46 m left out, less than 1 mm between images, a few millimeters over 3 
 | log of `tropo` | ERA5 grid: 4 x 4 nodes, 37 levels; standard deviation of the troposphere over the points per image: median 1.9 mm, max 7.9 mm (image 49) | millimeters to a few centimeters; tens of centimeters: wrong heights or `geoid` |
 | `disp/pc_tropo_pyramid` | p01 -221.7, p50 -72.4, p99 39.6, min -241, max 44 (mm); warning "constant values: image 0" | image 0 is 0; mostly one value per image (see [What ERA5 corrects](#what-era5-corrects)) |
 
-Run time: `download-era5` from the NSF NCAR archive 6.1 s per day with the four worker processes, about 9.5 minutes
-for the 92 days (from the Climate Data Store, hour by hour, about 55 minutes); `pc-tropo-era5` 2.6 s, the pyramid 5.1 s.
+Run time: `download-era5` from the NSF NCAR archive about 9.5 minutes for the 92 days (6.1 s per day with four worker
+processes at about 55 MB per second; from the Climate Data Store, hour by hour, about 55 minutes); `pc-tropo-era5` 2.6
+s, the pyramid 5.1 s.
 Large data (10 million points, 92 images, 4 threads): `pc-tropo-era5` 28.8 s and 0.92 GB (184 hours of ERA5; 16 threads:
 32.6 s, 2.35 GB).
 

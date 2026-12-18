@@ -235,14 +235,19 @@ def pc_hix(
     gix,
     shape:tuple,
 )->np.ndarray:
-    """Compute the hillbert index for point cloud data.
+    """Compute the hilbert index of points from their grid index.
 
     Parameters
     ----------
-    gix
-        grid index
+    gix : np.ndarray
+        grid index (azimuth, range) of the points, shape (n_points, 2), int
     shape : tuple
-        (nlines, width)
+        image shape (nlines, width)
+
+    Returns
+    -------
+    np.ndarray
+        hilbert index of the points, shape (n_points,), int64
     """
     ny, nx = shape
     p = math.ceil(math.log2(max(nx,ny)))
@@ -253,14 +258,19 @@ def pc_gix(
     hix,
     shape:tuple,
 )->np.ndarray:
-    """convert hillbert index to grid index.
+    """Compute the grid index of points from their hilbert index.
 
     Parameters
     ----------
-    hix
-        hillbert index
+    hix : np.ndarray
+        hilbert index of the points, shape (n_points,), int64
     shape : tuple
-        (nlines, width)
+        image shape (nlines, width), the one `hix` was computed with
+
+    Returns
+    -------
+    np.ndarray
+        grid index (azimuth, range) of the points, shape (n_points, 2), int32
     """
     ny, nx = shape
     p = math.ceil(math.log2(max(nx,ny)))

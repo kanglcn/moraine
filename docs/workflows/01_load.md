@@ -21,7 +21,7 @@ of the file are the ones of the sample data set, Campi Flegrei (`data/CampiFlegr
 moraine run examples/01_load.toml --workdir WORK --var gamma=/path/to/gamma --var reference=20200707 --var geo=20200707
 ```
 
-GAMMA must be on PATH (`which base_calc phase_sim_orb geocode create_offset`).
+GAMMA must be on PATH (`which create_offset phase_sim_orb mkgrid pt2geo geocode base_calc`).
 
 ## Steps and outputs (WORK/raw/)
 

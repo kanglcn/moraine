@@ -1,4 +1,4 @@
-"""correction of unwrapping errors of point cloud interferogram networks by phase closure"""
+"""Correction of unwrapping errors of point cloud interferogram networks by phase closure"""
 
 __all__ = ['unwrap_correct_closure_pc']
 

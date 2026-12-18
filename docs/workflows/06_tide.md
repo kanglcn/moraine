@@ -25,6 +25,7 @@ tide = "disp/pc_tide.zarr"
 
 The log of `tide` gives the standard deviation of the tides over the points in every image.
 
-On the sample data (336 830 points, about 17 by 14 km, 92 images, relative to 2019-01-02; run time 2.0 s): the mean of the tides over the points is between -73 and +201 mm, removed by the spatial reference;
-the spread over the points (p99 - p1) is 0.6 mm in the median image and 2.3 mm at most (standard deviation 0.16 and
-0.67 mm). It grows with the size of the scene: about ten times larger over a whole Sentinel-1 frame.
+On the sample data (336 830 points, about 17 by 14 km, 92 images, relative to 2019-01-02; run time 2.0 s): the mean of
+the tides over the points is between -73 and +201 mm, removed by the spatial reference; the spread over the points (p99
+minus p1) is 0.6 mm in the median image and 2.3 mm at most (standard deviation 0.16 and 0.67 mm). It grows with the size of
+the scene: about ten times larger over a whole Sentinel-1 frame.

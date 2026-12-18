@@ -48,9 +48,9 @@ is relative to the reference area (the reference subtracted the displacement of 
 included): 0.25 m there. Estimated from the odd and from the even dates of the sample data separately, its 1 km
 means agree poorly: atmosphere that correlates by chance with the baselines of the images gives patterns of several
 meters over kilometers (without the troposphere correction 0 m east, at the reference, to 11 m west and 16 m at
-Pozzuoli). The correlation of the two halves is 0.42 with the troposphere from ERA5, 0.27 without it; the
-turbulent atmosphere is left (decision 0048, step 8, later). With the small baselines of Sentinel-1 the correction
-of the DEM error changes the displacements by a few millimeters.
+Pozzuoli). The correlation of the two halves is 0.42 with the troposphere from ERA5, 0.27 without it: the
+turbulent atmosphere, which ERA5 does not resolve, is left in the DEM error. With the small baselines of Sentinel-1 the
+correction of the DEM error changes the displacements by a few millimeters.
 
 ## After the corrections, not before
 

@@ -33,8 +33,8 @@ varies with the height gets into K unless it is kept out of the fit.
   (`docs/roadmap.md`).
 - The mask is the way to keep deformation out of the fit: the points of an area without deformation that varies with
   the height.
-- Not in the default chain of example 06 (split by decision 0059): the guide shows it as an optional step, on the
-  displacement before or after the correction with ERA5.
+- Not in the default chain of the examples: the guide of `07_displacement` (decision 0059) shows it as an optional step,
+  on the displacement before or after the correction with ERA5.
 
 ## Consequences
 
@@ -52,5 +52,5 @@ varies with the height gets into K unless it is kept out of the fit.
 
 ## Do not
 
-- Do not put it into the default chain of example 06 without a new decision record.
+- Do not put it into the default chain of the examples (01 to 10) without a new decision record.
 - Do not fit it without a mask on data whose deformation varies with the height.

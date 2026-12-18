@@ -1,4 +1,4 @@
-"""utilities holding temporal network info"""
+"""Temporal networks: the image pairs of a stack"""
 
 
 __all__ = ['TempNet', 'check_image_pairs', 'nimage_from_npair']
@@ -170,7 +170,18 @@ class TempNet(object):
         return result
 
 def nimage_from_npair(npair):
-    '''infer number of images from number of pairs assuming all pairs are selected.'''
+    """Number of images of a stack from the number of all its image pairs.
+
+    Parameters
+    ----------
+    npair : int
+        number of image pairs, n (n - 1) / 2 for n images
+
+    Returns
+    -------
+    int
+        number of images n; a ValueError if no number of images has `npair` pairs
+    """
     possible_nimage = math.ceil(math.sqrt(2*npair))
     for i in [0,-1,1,-2,2]:
         possible_nimage = possible_nimage+i

@@ -52,5 +52,5 @@ plan, the step records and the summaries of the outputs ([JSON output](../contra
 
 Each guide lists the steps, the parameters to tune, the expected results on the sample data set with the figures
 of that run, and what to do when they are off. The guides are the same files the [AI agents](../agent/index.md)
-read; the [recorded session](../agent/index.md) ran the files 01-05 of 2026-10-10 on the sample data set (05 then
+read; the [recorded session](../agent/index.md) ran the files 01-05 of 2026-10-08 on the sample data set (05 then
 unwrapped the sequential interferograms with `mcf-pc`).

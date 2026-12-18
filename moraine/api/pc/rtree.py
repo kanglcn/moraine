@@ -76,10 +76,10 @@ def _is_inside_bf(bounds, x, y):
     return out
 
 @ngpjit
-def _build_hillbert_rtree(x, y, page_size):
+def _build_hilbert_rtree(x, y, page_size):
     """
-        Construct a hillbert rtree, the input coordinates has already been
-        sorted according to the hillbert index. Reture the bounds tree
+        Construct a hilbert rtree of coordinates already sorted by the
+        hilbert index. Return the bounds tree
         Args:
             x: x coordinates (e.g., longitude)
             y: y coordinates (e.g., latitude)
@@ -277,7 +277,7 @@ class HilbertRtree:
         if x.shape != y.shape:
             raise ArgumentError(f'x and y must have the same shape, got {x.shape} and {y.shape}')
         page_size = max(1, page_size)
-        bounds_tree = _build_hillbert_rtree(x.astype(np.float64), y.astype(np.float64), page_size)
+        bounds_tree = _build_hilbert_rtree(x.astype(np.float64), y.astype(np.float64), page_size)
         return cls(bounds_tree,x.shape[0], page_size)
 
     def save(self,path:str,

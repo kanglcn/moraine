@@ -1,5 +1,7 @@
-"""Deformation products of point clouds (CLI): spatial reference, displacement, DEM error, velocity (decisions 0048,
-0054)"""
+"""Deformation products of point clouds (CLI): spatial reference, displacement, DEM error, velocity
+
+Decisions 0040 (reference and displacement), 0048 (DEM error) and 0054 (velocity).
+"""
 
 __all__ = ['pc_reference', 'pc_disp', 'pc_sc_dem_error', 'pc_velocity']
 

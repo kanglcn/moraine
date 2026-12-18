@@ -1,5 +1,7 @@
-"""Ionosphere of points: the line of sight displacement it causes, from maps of the total electron content (decision
-0057)"""
+"""Ionosphere of points: the line of sight displacement it causes
+
+It comes from maps of the total electron content (decision 0057).
+"""
 
 __all__ = ['read_ionex', 'pierce_point', 'ionex_vtec', 'pc_iono_tec']
 

@@ -20,7 +20,7 @@ def _temp_coh_pc_numba(
     """Parameters
     ----------
     intf : np.ndarray
-        complex interferograms/coherence metrix, dtype np.complex64
+        complex interferograms/coherence, dtype np.complex64
     rslc : np.ndarray
         complex rslc/phase history, dtype np.complex64
     image_pairs : np.ndarray
@@ -78,18 +78,24 @@ def temp_coh(
     image_pairs:np.ndarray=None,
     block_size:int=128,
 ):
-    """Estimation of temporal coherence.
+    """Temporal coherence: how well the phase of every point or pixel fits its (filtered) interferograms.
 
     Parameters
     ----------
     intf : np.ndarray
-        complex interferograms/coherence metrix, dtype cp/np.complex64, shape 2D(pc) or 3D(ras)
+        (filtered) interferograms or coherence, complex64, shape (n_points, n_image_pairs) or
+        (nlines, width, n_image_pairs), numpy or cupy
     rslc : np.ndarray
-        complex rslc/phase history, dtype cp/np.complex64, shape 2D(pc) or 3D(ras)
+        rslc stack or phase history, complex64, shape (n_points, nimages) or (nlines, width, nimages)
     image_pairs : np.ndarray, optional
-        image pairs
+        image pairs (reference, secondary) of `intf`, shape (n_image_pairs, 2); all image pairs by default
     block_size : int, default: 128
         the CUDA block size, a multiple of 32, only applied for cuda
+
+    Returns
+    -------
+    np.ndarray
+        temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1, numpy or cupy like `intf`
     """
     xp = get_array_module(intf)
     if intf.ndim != rslc.ndim:

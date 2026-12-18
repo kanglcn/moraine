@@ -98,23 +98,23 @@ def pc_union(idx1:np.ndarray,
     Parameters
     ----------
     idx1 : np.ndarray
-        int array, grid index or hillbert index of the first point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the first point cloud, sorted, without duplicates
     idx2 : np.ndarray
-        int array, grid index or hillbert index of the second point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the second point cloud, sorted, without duplicates
     shape : tuple, optional
         image shape (nlines, width) for grid index input: needed if `idx1` or `idx2` is empty, faster if provided
 
     Returns
     -------
     tuple
-        - the union index `idx`, sorted: grid index (n, 2) int32, or hillbert index (n,) of the dtype of `idx1` and
+        - the union index `idx`, sorted: grid index (n, 2) int32, or hilbert index (n,) of the dtype of `idx1` and
           `idx2` promoted (int64 for int32 and int64)
         - index of the point in output union index that originally in the first point cloud `inv_iidx`
         - index of the point in output union index that only exist in the second point cloud `inv_iidx2`
         - index of the point in the second input index that are not in the first input point cloud
 
-        These three are int64 for grid indices; for hillbert indices the first has the dtype of `idx1`, the others
-        that of `idx2` (int32 for int32 hillbert indices).
+        These three are int64 for grid indices; for hilbert indices the first has the dtype of `idx1`, the others
+        that of `idx2` (int32 for int32 hilbert indices).
     """
     idx1_1d, idx2_1d, dims = _flat_idx(idx1, idx2, shape)
     xp = get_array_module(idx1_1d)
@@ -145,16 +145,16 @@ def pc_intersect(idx1:np.ndarray,
     Parameters
     ----------
     idx1 : np.ndarray
-        int array, grid index or hillbert index of the first point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the first point cloud, sorted, without duplicates
     idx2 : np.ndarray
-        int array, grid index or hillbert index of the second point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the second point cloud, sorted, without duplicates
     shape : tuple, optional
         image shape (nlines, width) for grid index input: needed if `idx1` or `idx2` is empty, faster if provided
 
     Returns
     -------
     tuple
-        - the intersect index `idx`, sorted: grid index (n, 2) int32, or hillbert index (n,) of the dtype of `idx1`
+        - the intersect index `idx`, sorted: grid index (n, 2) int32, or hilbert index (n,) of the dtype of `idx1`
           and `idx2` promoted (int64 for int32 and int64)
         - index of the point in first point cloud index that also exist in the second point cloud, int64
         - index of the point in second point cloud index that also exist in the first point cloud, int64
@@ -177,16 +177,16 @@ def pc_diff(idx1:np.ndarray,
     Parameters
     ----------
     idx1 : np.ndarray
-        int array, grid index or hillbert index of the first point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the first point cloud, sorted, without duplicates
     idx2 : np.ndarray
-        int array, grid index or hillbert index of the second point cloud, sorted, without duplicates
+        int array, grid index or hilbert index of the second point cloud, sorted, without duplicates
     shape : tuple, optional
         image shape (nlines, width) for grid index input: needed if `idx1` or `idx2` is empty, faster if provided
 
     Returns
     -------
     tuple
-        - the diff index `idx`, sorted: grid index (n, 2) int32, or hillbert index (n,) of the dtype of `idx1`
+        - the diff index `idx`, sorted: grid index (n, 2) int32, or hilbert index (n,) of the dtype of `idx1`
         - index of the point in first point cloud index that do not exist in the second point cloud, int64
     """
     idx1_1d, idx2_1d, dims = _flat_idx(idx1, idx2, shape)

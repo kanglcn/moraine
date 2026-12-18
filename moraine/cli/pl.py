@@ -238,7 +238,7 @@ def emperical_co_emi_temp_coh_pc(
     n_workers=None,
     threads_per_worker=None,
 ):
-    """estimating emperical coherence matrix, phase linking and estimating temporal coherence on point cloud data.
+    """Empirical coherence matrix, phase linking (EMI) and temporal coherence of the points of a point cloud.
 
     Parameters
     ----------

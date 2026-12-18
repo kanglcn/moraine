@@ -66,12 +66,15 @@ def download_dl_model(
     models:str|list=None,
     path:str=None,
 ):
-    """Parameters
+    """Download the trained weights of the deep learning models.
+
+    Parameters
     ----------
     models : str | list, optional
-        deep learning models to be downloaded, all available models by default
+        name or list of names of the models: 'n2f', 'n2fs3d', 'n2ft'; all of them by default
     path : str, optional
-        directory to save these models, inside installed Moraine package by default
+        existing directory the files (<name>.pth) are written to, that of the installed moraine package by default,
+        where the filters look for them
     """
     if models is None:
         models = ['n2f','n2fs3d','n2ft']
@@ -116,7 +119,7 @@ def _load_model(
     name : str
         model name, 'n2f', 'n2fs3d' or 'n2ft'
     path : str, optional
-        path to the model weights, use the model comes with this package by default
+        path to the model weights, the model that comes with this package by default
     device : str, default: 'cpu'
         torch device
     compile : bool, default: False

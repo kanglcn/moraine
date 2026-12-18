@@ -19,11 +19,13 @@ def _default_cuda_home():
 _default_cuda_home()
 
 def is_cuda_available():
+    """Whether moraine may use a GPU: True if `CUDA_VISIBLE_DEVICES` is set and neither empty nor -1."""
     # an empty CUDA_VISIBLE_DEVICES or -1 hides all GPUs
     devices = os.environ.get('CUDA_VISIBLE_DEVICES', '').strip()
     return devices not in ('', '-1')
 
 def get_n_cpus_avail():
+    """Number of CPU cores this process may run on, e.g. those of a SLURM job."""
     num_available_cpus = len(os.sched_getaffinity(0))
     return num_available_cpus
 
@@ -48,6 +50,8 @@ def get_mem_avail():
     return max(int(avail), 0)
 
 def get_array_module(array):
+    """The module of an array: cupy for a cupy array, numpy for anything else and whenever no GPU is available
+    (`is_cuda_available`)."""
     if is_cuda_available():
         # an array is a cupy array only once cupy is imported: numpy input does not import cupy
         cupy = sys.modules.get('cupy')

@@ -47,8 +47,9 @@ baseline of every point is known (decision 0044).
      the closure correction are flags of the points, not used to drop them.
   2. `pc-disp`: d = 1000 lambda / (4 pi) * ts in millimeters (lambda in meters), positive towards the satellite. The
      only place of the sign and of the unit.
-  3. Per image corrections from models or external data (solid earth tides, troposphere from ERA5 or GACOS,
-     ionosphere): optional, not yet; each subtracts a field per image, interpolated at the points.
+  3. (Done: the troposphere as decisions 0051, 0053 and 0058, the solid earth tides as 0056, the ionosphere as 0057.)
+     Per image corrections from models or external data (solid earth tides, troposphere from ERA5 or GACOS,
+     ionosphere): optional; each subtracts a field per image, interpolated at the points.
   4. `pc-reference`, spatial reference: a reference value is subtracted from every image, by default the median of
      the reference points (a bool mask, e.g. from `polygon-mask`, within one region of the closure correction),
      optionally their mean or the value of one given point. After the per image corrections, so that it is done
@@ -67,8 +68,13 @@ baseline of every point is known (decision 0044).
   7. (Done as decision 0054, with the dates to exclude given by the user.) Velocity per point: least squares of a
      time function (linear by default, an annual cosine and sine optional) over the dates not excluded; velocity
      (mm / year), its standard deviation from the residuals and the residual RMS (mm).
-  8. Turbulent atmosphere: optional and later, a spatial low pass of the temporal high pass of the displacement,
-     subtracted, then steps 4 to 7 again.
+  8. Turbulent atmosphere: optional and later, a spatial low pass of the temporal high pass of the displacement of
+     step 5, subtracted, then step 4 again. It is for a cleaner time series only: the DEM error and the velocity stay
+     those from before the filter. (Corrected on 2026-12-18; it said "then steps 4 to 7 again".) A symmetric filter
+     that keeps straight lines does not change the least squares velocity of a straight line over all dates, it only
+     makes its standard deviation too small (synthetic white noise: 0.18 instead of 0.61 mm / year, the real error
+     stays 0.61). The DEM error term varies from date to date as the baselines do, so the filter takes it for
+     atmosphere: a fit after the filter finds 1 % of a spatially smooth DEM error.
   9. Export (points to CSV / GeoPackage, rasters to GeoTIFF): later. (Points done as decision 0055, to GeoPackage
      only; rasters to GeoTIFF later.)
 - Units: displacements in millimeters, velocities in millimeters per year, DEM errors in meters, phases in radians.
@@ -100,12 +106,12 @@ baseline of every point is known (decision 0044).
   1.19): where many points lie on one building, the filtered phase holds part of its height. The spatially
   correlated part is p01 -5.9, p50 7.2, p99 18.7 m, 0.2 m in the reference area. Both parts add up to the whole DEM
   error estimated without the split (correlation 0.998, difference 0.04 m median).
-- The large scale of the spatially correlated part is atmosphere: estimated from the odd and from the even dates,
-  its 1 km means correlate by 0.27 only (atmosphere that correlates by chance with the baselines, larger with the
-  distance from the reference), its deviations from the 1 km means by 0.50 (the rest of the local DEM error). It
-  needs the atmosphere steps 3 or 8 first. A smooth uplift of Pozzuoli (polynomials of degree 2 to 5 fitted to its
-  median displacement) puts less than 0.3 m into it; the correction changes the displacements by a few millimeters
-  (Pozzuoli at most 3.3 mm).
+- The large scale of the spatially correlated part is atmosphere: estimated from the odd and from the even
+  dates, its 1 km means correlate by 0.27 only (atmosphere that correlates by chance with the baselines, larger
+  with the distance from the reference), its deviations from the 1 km means by 0.50 (the rest of the local DEM
+  error). It needs the corrections of step 3 first (not the filter of step 8, which would take the DEM error
+  too). A smooth uplift of Pozzuoli (polynomials of degree 2 to 5 fitted to its median displacement) puts less
+  than 0.3 m into it; the correction changes the displacements by a few millimeters (Pozzuoli at most 3.3 mm).
 - Clamped to its Delaunay neighbours (19 m apart, median), the whole DEM error would change at 22.8 % of the points,
   whose deviations from their neighbours repeat between the odd and the even dates (correlation 0.76; 0.92 and 99 %
   of the signs for the 2 566 points clamped by more than 5 m): real DEM errors. The spatially correlated part holds

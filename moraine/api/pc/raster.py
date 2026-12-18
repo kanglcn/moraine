@@ -13,16 +13,21 @@ def pc2ras(idx:np.ndarray,
            pc_data:np.ndarray,
            shape:tuple,
           ):
-    """convert point cloud data to original raster, filled with nan
+    """Raster of point cloud data, nan where there is no point.
 
     Parameters
     ----------
     idx : np.ndarray
-        gix or hix array
+        grid index (azimuth, range), shape (n_points, 2), or hilbert index, shape (n_points,), of the points, int
     pc_data : np.ndarray
-        data, 1D or more
+        data of the points, shape (n_points, ...), floating point or complex, numpy or cupy
     shape : tuple
-        image shape
+        image shape (nlines, width)
+
+    Returns
+    -------
+    np.ndarray
+        raster, shape (nlines, width, ...), dtype of `pc_data`, numpy or cupy like `pc_data`
     """
     xp = get_array_module(pc_data)
     raster = xp.empty((*shape,*pc_data.shape[1:]),dtype=pc_data.dtype)
@@ -35,6 +40,20 @@ def pc2ras(idx:np.ndarray,
     return raster
 
 def ras2pc(ras,gix):
+    """Data of a raster at the points of a point cloud.
+
+    Parameters
+    ----------
+    ras : np.ndarray
+        raster, shape (nlines, width, ...), numpy or cupy
+    gix : np.ndarray
+        grid index (azimuth, range) of the points, shape (n_points, 2), int
+
+    Returns
+    -------
+    np.ndarray
+        data of the points, shape (n_points, ...), dtype of `ras`
+    """
     return ras[gix[:,0],gix[:,1]]
 
 @ngpjit

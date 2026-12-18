@@ -117,8 +117,8 @@ def load_gamma_flatten_rslc(
     n_workers=1,
     threads_per_worker=1,
 ):
-    """Generate flatten rslc data from gamma command and convert them into zarr format.
-    The shape of hgt should be same as one rslc image, i.e. the hgt file is generated with 1 by 1 look geocoding.
+    """Flattened rslc stack of GAMMA rslc images: their orbital and topographic phase is removed.
+    `hgt` has the shape of one rslc image, i.e. it comes from a geocoding with 1 by 1 look.
     The flattened rslc of an image is nan where its rslc or its simulated orbital phase has an absolute value below
     1e-30 (GAMMA's no data).
 
@@ -131,11 +131,11 @@ def load_gamma_flatten_rslc(
     hgt : str
         input: DEM height in radar coordinates (GAMMA float), same size as one rslc
     scratch_dir : str
-        directory for preserve gamma intermediate files
+        directory for the intermediate files of GAMMA, kept
     rslc : str
         output: flattened rslc stack, shape (nlines, width, nimages), complex64
     chunks : tuple[int, int], default: (1000, 1000)
-        rslc chunk size
+        (azimuth, range) chunk size of `rslc`
     gamma_threads : int, default: min(64, number of CPU cores)
         number of threads of each GAMMA program run for an image (`phase_sim_orb`, set with OMP_NUM_THREADS)
     processes : default: False
@@ -178,7 +178,7 @@ def load_gamma_flatten_rslc(
         # GAMMA uses 8 threads when OMP_NUM_THREADS is not set
         phase_sim_orb_command = f'OMP_NUM_THREADS={gamma_threads} phase_sim_orb {str(ref_rslc_par)} {str(rslc_par)} {str(off_par)} {str(hgt)} {str(sim_orb)} {str(ref_rslc_par)} - - 1 1 >> {str(scratch_dir/"gamma.log")}'
         if sim_orb.exists():
-            logger.info(f'{sim_orb} exists. skip runing {phase_sim_orb_command}')
+            logger.info(f'{sim_orb} exists. skip running {phase_sim_orb_command}')
         else:
             logger.info('run command: ' + phase_sim_orb_command)
             os.system(phase_sim_orb_command)
@@ -204,7 +204,7 @@ def load_gamma_lat_lon_hgt(diff_par:str,
                            hgt_zarr:str,
                            chunks:tuple[int,int]=(1000,1000),
                           ):
-    """Function to load longitude and latitude from gamma binary format to zarr.
+    """Longitude, latitude and height of every pixel, from the geocoding of GAMMA.
     Values with an absolute value below 1e-30 (GAMMA's no data) are replaced with nan, so a latitude or longitude of
     exactly 0 is nan too.
 
@@ -219,15 +219,15 @@ def load_gamma_lat_lon_hgt(diff_par:str,
     hgt : str
         input: DEM height in radar coordinates (GAMMA float)
     scratch_dir : str
-        directory for preserve gamma intermediate files
+        directory for the intermediate files of GAMMA, kept
     lat_zarr : str
-        output, latitude zarr
+        output: latitude (WGS84) in degrees, shape (nlines, width), float64
     lon_zarr : str
-        output, longitude zarr
+        output: longitude (WGS84) in degrees, shape (nlines, width), float64
     hgt_zarr : str
-        output, height zarr
+        output: height above the WGS84 ellipsoid in meters, shape (nlines, width), float32
     chunks : tuple[int, int], default: (1000, 1000)
-        rslc chunk size
+        (azimuth, range) chunk size of the outputs
     """
     logger = logging.getLogger(__name__)
     _geo_width_nlines(dem_par)          # a wrong dem_par fails here, before the outputs are created
@@ -245,7 +245,7 @@ def load_gamma_lat_lon_hgt(diff_par:str,
     plist = scratch_dir/'plist'
     command =f"mkgrid {str(plist)} {rdc_width} {rdc_nlines} 1 1 >> {str(scratch_dir/'gamma.log')}"
     if plist.exists():
-        logger.info(f'{plist} exists. skip runing {command}')
+        logger.info(f'{plist} exists. skip running {command}')
     else:
         # pt_i = np.arange(rdc_width,dtype=np.int32)
         # pt_j = np.arange(rdc_nlines,dtype=np.int32)
@@ -259,7 +259,7 @@ def load_gamma_lat_lon_hgt(diff_par:str,
     phgt_wgs84 = scratch_dir/'phgt_wgs84'
     command = f"pt2geo {str(plist)} - {rslc_par} - {hgt} {dem_par} {diff_par} 1 1 - - {str(scratch_dir/'plat_lon')} {str(phgt_wgs84)} >> {str(scratch_dir/'gamma.log')}"
     if phgt_wgs84.exists():
-        logger.info(f'{phgt_wgs84} exists. skip runing {command}')
+        logger.info(f'{phgt_wgs84} exists. skip running {command}')
     else:
         logger.info('run command: ' + command)
         os.system(command)
@@ -282,9 +282,8 @@ def load_gamma_look_vector(theta:str,
                            phi_zarr:str,
                            chunks:tuple[int,int]=(1000,1000),
                           ):
-    """Load look vector (elevation angle and orientation angle) in map geometry
-    from gamma binary format to look vector in radar geometry zarr file.
-    The two input data should be generated with the `look_vector` gamma command.
+    """Look vector (elevation and orientation angle) of every pixel in radar geometry, from that in map geometry.
+    The two inputs are made by the GAMMA program `look_vector`.
     Angles with an absolute value below 1e-30 (GAMMA's no data) are replaced with nan.
 
     Parameters
@@ -300,13 +299,13 @@ def load_gamma_look_vector(theta:str,
     dem_par : str
         input: DEM par file
     scratch_dir : str
-        directory for preserve gamma intermediate files
+        directory for the intermediate files of GAMMA, kept
     theta_zarr : str
-        output, elevation angle zarr
+        output: elevation angle of the look vector in radians, shape (nlines, width), float32
     phi_zarr : str
-        output, orientation angle zarr
+        output: orientation angle of the look vector in radians, shape (nlines, width), float32
     chunks : tuple[int, int], default: (1000, 1000)
-        rslc chunk size
+        (azimuth, range) chunk size of the outputs
     """
     logger = logging.getLogger(__name__)
     geo_width = _geo_width_nlines(dem_par)[0]
@@ -322,7 +321,7 @@ def load_gamma_look_vector(theta:str,
     theta_rdc = scratch_dir/'theta_rdc'
     command = f'geocode {lt} {theta} {geo_width} {str(theta_rdc)} {rdc_width} {rdc_nlines} >> {scratch_dir/"gamma.log"}'
     if theta_rdc.exists():
-        logger.info(f'{theta_rdc} exists. skip runing {command}')
+        logger.info(f'{theta_rdc} exists. skip running {command}')
     else:
         logger.info('run gamma command to generate elevation angle in range doppler coordinate:')
         logger.info('run command: ' + command)
@@ -334,7 +333,7 @@ def load_gamma_look_vector(theta:str,
     phi_rdc = scratch_dir/'phi_rdc'
     command = f'geocode {lt} {phi} {geo_width} {str(phi_rdc)} {rdc_width} {rdc_nlines} >> {scratch_dir/"gamma.log"}'
     if phi_rdc.exists():
-        logger.info(f'{phi_rdc} exists. skip runing {command}')
+        logger.info(f'{phi_rdc} exists. skip running {command}')
     else:
         logger.info('run gamma command to generate orientation angle in range doppler coordinate:')
         logger.info('run command: ' + command)
@@ -349,16 +348,16 @@ def load_gamma_range(rslc_par:str,
                      range_zarr:str,
                      chunks:tuple[int,int]=(1000,1000),
                     ):
-    """Generate slant range distance and save to zarr.
+    """Slant range of every pixel.
 
     Parameters
     ----------
     rslc_par : str
         input: par file of one rslc
     range_zarr : str
-        output, range distance zarr
+        output: slant range in meters, shape (nlines, width), float32
     chunks : tuple[int, int], default: (1000, 1000)
-        rslc chunk size
+        (azimuth, range) chunk size of `range_zarr`
     """
     logger = logging.getLogger(__name__)
     rdc_width, rdc_nlines = _rdc_width_nlines(rslc_par)
@@ -390,7 +389,7 @@ def load_gamma_metadata(rslc_dir:str,
                         reference:str,
                         meta_file:str,
                         ):
-    """Load necessary metadata into a toml file.
+    """Metadata of the stack (dates, wavelength, pixel spacings, extent) as a toml file.
 
     Parameters
     ----------
