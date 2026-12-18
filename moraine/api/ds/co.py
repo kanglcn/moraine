@@ -484,7 +484,7 @@ def uncompress_coh(
         nimages = nimage_from_npair(coh.shape[-1])
         image_pairs = TempNet.from_bandwidth(nimages).image_pairs
     else:
-        nimages = image_pairs[-1,-1]+1
+        nimages = int(image_pairs.max())+1
     uncompressed_coh = xp.zeros((*coh.shape[:-1],nimages,nimages),dtype=coh.dtype)
     ref_images, sec_images = image_pairs[:,0], image_pairs[:,1]
     uncompressed_coh[...,ref_images,sec_images] = coh

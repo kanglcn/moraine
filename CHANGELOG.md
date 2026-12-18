@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+`uncompress_coh` works with any valid network of image pairs: it took the secondary image of the last pair for the last image of the stack, so a network such as (0, 1), (0, 3), (1, 2) raised an IndexError (with cupy arrays the coherence could go to the wrong images). `rslc2amp`, `calamp` and `intf` take arrays that are not contiguous in memory, e.g. one image `amp[..., 0]` of a stack; they raised a numba TypingError
+
 The docstrings of all public functions give their inputs and outputs with shapes and dtypes, and the titles of the manual pages of `tropo`, `iono`, `ts` and `plot` are no longer cut
 
 `examples/06_products.toml` is split into files of one topic (decision 0059): `06_troposphere`, `07_displacement`, `08_dem_error`, `09_velocity` and `10_export`, run in this order, with one guide each. The corrections that were snippets of the guide are files too: `06_gacos` (instead of `06_troposphere`), `06_tide` and `06_ionosphere`, independent of each other; `07_displacement` subtracts all corrections in one step. The results are the same, with these changes of the outputs in `WORK/disp/`: `pc_disp_tropocor.zarr` is now `pc_disp_cor.zarr`, and the pyramids of the spatially correlated DEM error, of the displacement without the DEM error and of the standard deviation of the velocity are no longer made (`pc-pyramid` makes them). In a working directory of the old file the steps run again once; the ERA5 files are kept.

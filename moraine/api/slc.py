@@ -40,7 +40,7 @@ def rslc2amp(rslc:np.ndarray,
     """
     xp = get_array_module(rslc)
     if xp is np:
-        return _rslc2amp_numba(rslc)
+        return _rslc2amp_numba(np.ascontiguousarray(rslc))
     else:
         return _rslc2amp_cp(rslc)
 
@@ -83,7 +83,7 @@ def calamp(amp:np.ndarray,
     """
     xp = get_array_module(amp)
     if xp is np:
-        return _calamp_numba(amp)
+        return _calamp_numba(np.ascontiguousarray(amp))
     else:
         return _calamp_cp(amp)
 
@@ -108,8 +108,8 @@ def intf(
     """
     shape = rslc1.shape
 
-    rslc1 = rslc1.reshape(-1)
-    rslc2 = rslc2.reshape(-1)
+    rslc1 = np.ascontiguousarray(rslc1).reshape(-1)
+    rslc2 = np.ascontiguousarray(rslc2).reshape(-1)
     intf = np.empty(rslc1.shape,dtype=rslc1.dtype)
     for i in prange(rslc1.shape[0]):
         intf[i] = rslc1[i]*np.conj(rslc2[i])/(np.abs(rslc1[i])*np.abs(rslc2[i]))
