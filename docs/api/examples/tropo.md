@@ -40,6 +40,22 @@ vapour: a smaller delay than in image 0, an apparent motion towards the satellit
 than at 1000 m. The displacement corrected for the troposphere is the displacement minus `tropo`.
 
 ```python exec="true" source="above" result="text" session="tropo"
+ztd_lon = 14.0 + np.arange(5) / 1200                                   # a GACOS grid of 5 x 3 nodes, 90 m apart
+ztd_lat = 40.8 - np.arange(3) / 1200
+maps = np.stack([np.full((3, 5), 2.40), np.full((3, 5), 2.42)])         # zenith total delay of 2 images, m
+maps[1, :, :2] = 2.45                                                  # more delay in the west in image 1
+maps[1, 0, 4] = 0.0                                                    # a node of the sea: no value
+lon_p = 14.0 + np.array([0.5, 2.5, 3.5]) / 1200                        # three points between the nodes
+lat_p = np.full(3, 40.8 - 0.5 / 1200)
+tropo = mr.pc_tropo_gacos(lon_p, lat_p, np.full(3, 0.96), maps, ztd_lon, ztd_lat)
+print(tropo.round(1))
+```
+
+Two maps of GACOS, in practice read with `read_gacos` from the files GACOS sends (YYYYMMDD.ztd): image 1 has 5 cm
+more delay in the west and 2 cm in the east, an apparent motion away from the satellite. The third point lies next
+to a node of the sea (0 in the files): it takes the three nodes with a value, not the 0.
+
+```python exec="true" source="above" result="text" session="tropo"
 rng = np.random.default_rng(0)
 h = rng.uniform(0, 1000, 2000)                                        # heights above the geoid, m
 stable = np.arange(2000) < 1000                                       # the first half: an area without deformation

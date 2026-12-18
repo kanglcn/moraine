@@ -178,6 +178,39 @@ The points of the sample data cover 17 by 14 km, less than a cell of ERA5, with 
 atmosphere, which ERA5 does not resolve, dominates; scenes with more relief and larger extent gain more. The median
 displacement of Pozzuoli changes by up to 17 mm.
 
+## The troposphere from GACOS (optional)
+
+GACOS (http://www.gacos.net, Yu et al., 2018) makes zenith total delay maps of about 90 m from the high resolution
+model of ECMWF, GNSS where there is GNSS, and the heights of a DEM; `pc-tropo-gacos` (decision 0058) takes them
+instead of ERA5. GACOS has no programming interface: request the maps on its web page, with
+
+- the area: a rectangle around the points, a little larger (the longitude / latitude box of `raw/meta.toml` of
+  `01_load`), the same for all dates;
+- the time of the day in UTC: the time of the images (`times` of `raw/meta.toml`, e.g. 05:12 for the sample data);
+- the dates (YYYYMMDD, at most 20 per request: 5 requests for the 92 images of the sample data);
+- the output format "Binary grid".
+
+GACOS sends a link by e-mail; put the files of all dates (`YYYYMMDD.ztd` and `YYYYMMDD.ztd.rsc`) into `WORK/gacos/`,
+then replace the steps `era5` and `tropo` of the example by this one (`tropocor` stays):
+
+```toml
+[[step]]
+name = "tropo"                    # the troposphere from GACOS instead of ERA5, relative to the reference image
+run = "pc-tropo-gacos"
+gacos_dir = "gacos"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+theta = "pc/pc_theta.zarr"
+out = "disp/pc_tropo.zarr"
+dates = "${dates}"
+```
+
+The delay of a point is that of the four nodes around it, divided by the sine of the elevation of the look vector,
+in the same units and sign as with ERA5. Nodes of the sea are 0 in the files and left out: a point next to the coast
+takes the nodes of the land around it, and a point with only sea around it gets nan (the log says how many). The
+heights are those of the DEM of GACOS, not of the points; a point 20 m above it (a roof) errs by about 1 mm between
+two images.
+
 ## The solid earth tides (optional)
 
 The Sun and the Moon deform the solid Earth, up to about 30 cm up and a few cm horizontally, twice a day.
@@ -550,6 +583,9 @@ about 1 km east of Rione Terra; about 0 in the east and in the west.*
   another area (delete the files of `era5_dir`, or give another `era5_dir`, and run again).
 - `pc-tropo-era5` fails with "geoid": the value is not in meters; with "elevation angle": `theta` is not the elevation
   of the look vector in radians.
+- `pc-tropo-gacos` fails with "no map of GACOS": the files of some dates are missing in `WORK/gacos/`; with "another
+  grid": the requests were of different areas (request all dates over the same area); with "outside the GACOS maps":
+  the area of the requests is too small.
 - `download-ionex` fails with "is not on the server of JPL": the maps of the last weeks are not out yet; with "from
   2008-11-19 on": the images are older than the maps on JPL's server. `pc-iono-tec` fails with "no IONEX file": the
   `ionex` step did not finish.
