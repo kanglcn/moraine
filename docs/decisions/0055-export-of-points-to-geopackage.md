@@ -40,10 +40,10 @@ Python's `sqlite3` has the R-tree module that the spatial index of GeoPackage us
   in blocks (`chunks` points with all their fields) and written in their order; the file is written as `<out>.part`
   and renamed when complete, so a failed run leaves an existing file as it was.
 - Field names: letters, digits and _, starting with a letter; not fid, geom, point or a date field of `ts`, ignoring
-  case (SQLite does). Example 06 writes `disp/points.gpkg` with the names of MintPy: VEL, V_STDEV (mm per year),
-  HEIGHT (m, the DEM height), COHERENCE (temporal coherence of 04), DEM_ERROR (m), RMS (residual RMS, mm) and the
-  displacement without the DEM error (mm) per date. CODE, H_STDEV and EFF_AREA of MintPy are not written (an index,
-  and the constants 0 and 1).
+  case (SQLite does). Example `10_export` (decision 0059) writes `disp/points.gpkg` with the names of MintPy: VEL,
+  V_STDEV (mm per year), HEIGHT (m, the DEM height), COHERENCE (temporal coherence of 04), DEM_ERROR (m), RMS
+  (residual RMS, mm) and the displacement without the DEM error (mm) per date. CODE, H_STDEV and EFF_AREA of MintPy
+  are not written (an index, and the constants 0 and 1).
 - Rasters to GeoTIFF stay a later change.
 
 ## Consequences

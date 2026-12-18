@@ -58,7 +58,7 @@ if is_cuda_available():
         """Parameters
         ----------
         coh
-            complex coherence metrix, dtype, cp.complex64
+            complex coherence, dtype, cp.complex64
         n_images
         image_pairs
         ref : int, default: 0

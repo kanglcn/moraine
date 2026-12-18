@@ -434,6 +434,23 @@ def _coh_abs_sums(coh:np.ndarray,
 
 @ngjit
 def uncompress_single_coh_numba(coh, nimages, image_pairs):
+    """Coherence matrix of one pixel or point from the coherence of its image pairs.
+
+    Parameters
+    ----------
+    coh : np.ndarray
+        coherence of the image pairs, shape (n_image_pairs,), complex
+    nimages : int
+        number of images
+    image_pairs : np.ndarray
+        image pairs (reference, secondary) of `coh`, shape (n_image_pairs, 2), int
+
+    Returns
+    -------
+    np.ndarray
+        Hermitian coherence matrix, shape (nimages, nimages), dtype of `coh`: 1 on the diagonal, 0 for the image pairs
+        that are not in `image_pairs`
+    """
     uncompressed_coh = np.zeros((nimages,nimages),dtype=coh.dtype)
     ref_images, sec_images = image_pairs[:,0], image_pairs[:,1]
     for i in range(ref_images.shape[0]):
@@ -447,26 +464,27 @@ def uncompress_coh(
     coh:np.ndarray,
     image_pairs:np.ndarray=None,
 )-> np.ndarray:
-    """uncompress coh matrix to a hermitian matrix
+    """Coherence matrices from the coherence of the image pairs.
 
     Parameters
     ----------
     coh : np.ndarray
-        compressed coherence stack, dtype: `np.complex64`, shape(...,n_image_pair)
+        coherence of the image pairs, shape (..., n_image_pairs), e.g. complex64, numpy or cupy
     image_pairs : np.ndarray, optional
-        image pairs, dtype: `np.int32`, shape: (n_image_pair, 2), all pairs by default
+        image pairs (reference, secondary) of `coh`, shape (n_image_pairs, 2), int; all pairs by default
 
     Returns
     -------
     np.ndarray
-        uncompressed, dtype:`np.complex64`, shape(..., n_image_pair)
+        Hermitian coherence matrices, shape (..., nimages, nimages), dtype of `coh`, numpy or cupy like `coh`: 1 on the
+        diagonal, 0 for the image pairs that are not in `image_pairs`
     """
     xp = get_array_module(coh)
     if image_pairs is None:
         nimages = nimage_from_npair(coh.shape[-1])
         image_pairs = TempNet.from_bandwidth(nimages).image_pairs
     else:
-        nimages = image_pairs[-1,-1]+1
+        nimages = int(image_pairs.max())+1
     uncompressed_coh = xp.zeros((*coh.shape[:-1],nimages,nimages),dtype=coh.dtype)
     ref_images, sec_images = image_pairs[:,0], image_pairs[:,1]
     uncompressed_coh[...,ref_images,sec_images] = coh

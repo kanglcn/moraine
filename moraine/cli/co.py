@@ -29,7 +29,7 @@ def emperical_co_pc(
     n_workers=None,
     threads_per_worker=None,
 ):
-    """estimate emperical coherence matrix on point cloud data.
+    """Empirical coherence matrix of the points of a point cloud, from their SHPs.
 
     Parameters
     ----------

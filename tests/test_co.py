@@ -171,6 +171,17 @@ def test_uncompress_coh(rng):
         assert full[j, i] == np.conj(coh[n])
 
 
+def test_uncompress_coh_last_pair_without_the_last_image():
+    # the last pair of a valid network need not hold the last image of the stack
+    pairs = np.array([[0, 1], [0, 3], [1, 2]])
+    coh = np.array([0.1, 0.2j, 0.3], dtype=np.complex64)
+    full = uncompress_coh(coh, pairs)
+    expected = np.eye(4, dtype=np.complex64)
+    expected[pairs[:, 0], pairs[:, 1]] = coh
+    expected[pairs[:, 1], pairs[:, 0]] = coh.conj()
+    np.testing.assert_array_equal(full, expected)
+
+
 def _correlated_speckle(rng, shape=(600, 800)):
     """Speckle filtered with a separable kernel (azimuth [1, 0.8], range [0.5, 1, 0.5]) and its true |rho|^2
     on the lags (-4..4, -6..6)."""

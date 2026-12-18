@@ -1,4 +1,4 @@
-"""phase unwrapping"""
+"""Phase unwrapping"""
 
 from . import mcf, emcf, closure, gamma
 from .mcf import *

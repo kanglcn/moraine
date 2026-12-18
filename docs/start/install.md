@@ -57,11 +57,21 @@ python -c "import moraine; moraine.download_dl_model()"
 The models are downloaded once into the package directory (`moraine/dl_model/`). They are published under
 CC BY-NC-SA 4.0; the code is GPL-3.0-or-later.
 
+## Troposphere from ERA5
+
+`download-era5` and `pc-tropo-era5` ([06 troposphere](../workflows/06_troposphere.md)) need h5py, and cdsapi for the
+downloads from the Copernicus Climate Data Store (`source = "cds"`, with an account of your own; the default, the NSF
+NCAR archive, needs none):
+
+```bash
+pip install 'moraine[era5]'
+```
+
 ## GAMMA
 
-Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`phase_sim_orb`, `create_offset`, `geocode`,
-`base_calc`), which must be on `PATH`. Nothing else needs GAMMA: the unwrapping of `mcf-pc` and `emcf-pc` is
-moraine's own.
+Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`, `mkgrid`, `pt2geo`,
+`geocode`, `base_calc`), which must be on `PATH`. Nothing else needs GAMMA, except `gamma-mcf-pt`, a wrapper of its
+`mcf_pt`: the unwrapping of `mcf-pc` and `emcf-pc` is moraine's own.
 
 ## Development mode
 

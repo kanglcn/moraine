@@ -1,4 +1,4 @@
-"""persistent scatterers identification"""
+"""Persistent scatterer identification"""
 
 
 __all__ = ['amp_disp']
@@ -23,7 +23,7 @@ def amp_disp(
     n_workers=None,
     threads_per_worker=None,
 ):
-    """calculation the amplitude dispersion index from SLC stack.
+    """Amplitude dispersion index of an rslc stack.
 
     Parameters
     ----------

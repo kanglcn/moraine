@@ -75,17 +75,18 @@ error.
 
 ## Consequences
 
-- 06 downloads from the Climate Data Store: it needs the user's account and the network, or the files of the hours in
-  its `era5` directory. Two requests per image; the reference value of `pc-reference` is in millimeters.
+- `06_troposphere` downloads from the NSF NCAR archive: it needs the network, or the files of the hours in its `era5`
+  directory; with `source = "cds"` also the user's account of the Climate Data Store. Two hours per image; the
+  reference value of `pc-reference` is in millimeters.
 - Leaving out the geoid errs by about ZTD'' dh N relative to the reference area (ZTD'' the curvature of the delay with
   height, dh the height above the reference area, N the geoid): 1.5 mm per image at the Campi Flegrei (450 m, N 46 m),
   less than 1 mm between images, a few millimeters over 3 km of relief; the variation of N over a scene (a few
   meters) less than 1 mm.
 - Memory: the fields of all hours, about 450 bytes per grid node and hour; a task 4 bytes per point and image; a
   download worker of `ncar` about 250 MB (one chunk of the whole earth).
-- The default sends about 170 MB per hour: for the Campi Flegrei (184 hours, 31 GB) about 15 minutes with four worker
-  processes, 10 with eight (36 to 54 MB/s from the cluster to AWS); the Climate Data Store stays for slow networks,
-  for the last months that the NCAR copy does not hold yet, and as the original source.
+- The default sends about 170 MB per hour: for the Campi Flegrei (184 hours, 31 GB) 10 to 15 minutes (36 to 54 MB/s
+  from the cluster to AWS); the Climate Data Store stays for slow networks, for the last months that the NCAR copy
+  does not hold yet, and as the original source.
 - Campi Flegrei (336 830 points, 92 images, 184 hours): from the NCAR archive 6.1 s per day with four worker
   processes; on 83 hours the fields agree with the Climate Data Store to 0.008 m2/s2, 6e-5 K and 4e-9 kg/kg, the
   troposphere of the images to 0.0001 mm. The troposphere relative to the reference area has a standard deviation
@@ -95,7 +96,7 @@ error.
   from the odd and the even dates correlate by 0.42 instead of 0.27. The points cover 17 by 14 km with 450 m of
   relief: the turbulent atmosphere dominates.
 - The turbulent part stays (step 8 of decision 0048). Model levels, ray tracing, the azimuth time of every pixel or
-  other models (HRES, GACOS) would be another decision.
+  other models (HRES) would be another decision; GACOS is decision 0058.
 
 ## Do not
 

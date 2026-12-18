@@ -2,7 +2,8 @@
 
 moraine post-processes co-registered SAR images for InSAR time series: persistent and distributed
 scatterer (PS / DS) selection, coherence estimation, phase linking, deep learning filtering, phase
-unwrapping and visualization. Data are numpy / cupy arrays in memory and zarr arrays on disk.
+unwrapping, displacement (corrected for the atmosphere and the tides), DEM error and velocity, and
+visualization. Data are numpy / cupy arrays in memory and zarr arrays on disk.
 
 This file is for coding agents (Claude Code, Codex, Cursor, ...). A user normally prepares the input
 data and asks you to process them: run the `moraine` command line and TOML pipelines, check the
@@ -22,8 +23,8 @@ request before running anything.
   NSF NCAR archive on AWS by default (no account, about 170 MB per hour over the network), or with `source = "cds"`
   from the Copernicus Climate Data Store with the user's own account, its API key in `~/.cdsapirc`
   (`docs/workflows/06_troposphere.md`). The user sets the account up; never read or write the key.
-- Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`phase_sim_orb`, `create_offset`,
-  `geocode`, `base_calc`); check with `which base_calc` first.
+- Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`,
+  `mkgrid`, `pt2geo`, `geocode`, `base_calc`); check with `which base_calc` first.
 - Everything else runs on CPU with numba.
 
 ## Running processing
@@ -52,10 +53,14 @@ request before running anything.
    The files share one working directory and read each other's outputs, so run them in this order:
 
    ```bash
-   moraine run examples/01_load.toml --workdir WORK --var gamma=/path/to/gamma --var reference=YYYYMMDD
-   moraine run examples/02_ps.toml --workdir WORK
+   moraine run examples/01_load.toml --workdir WORK --var gamma=/path/to/gamma --var reference=YYYYMMDD --var geo=YYYYMMDD
+   moraine run examples/02_ps.toml --workdir WORK --var shape=NLINES,WIDTH
    ...
    ```
+
+   The variables that describe the scene default to the sample data, so give them for any other data: `gamma`,
+   `reference` and `geo` (date prefix of the geocoding files) of 01, `shape` of 02, 03 and 05 (`moraine info
+   WORK/raw/rslc.zarr`), `geoid` of 06_troposphere and `ref_area` of 07.
 
    To change parameters, copy the example into the working directory (or anywhere) and edit the copy;
    do not edit `examples/` for one data set.

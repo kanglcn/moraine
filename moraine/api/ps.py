@@ -1,4 +1,4 @@
-"""persistent scatterers identification"""
+"""Persistent scatterer identification"""
 
 
 __all__ = ['amp_disp']
@@ -67,17 +67,17 @@ if is_cuda_available():
 
 def amp_disp(rslc:np.ndarray,
             )-> np.ndarray:
-    """calculation the amplitude dispersion index from SLC stack.
+    """Amplitude dispersion index of an rslc stack.
 
     Parameters
     ----------
     rslc : np.ndarray
-        rslc stack, 3D numpy array or cupy array
+        rslc stack, shape (nlines, width, nimages), complex64, numpy or cupy
 
     Returns
     -------
     np.ndarray
-        dispersion index, 2D numpy array or cupy array
+        amplitude dispersion index, shape (nlines, width), float32, numpy or cupy like `rslc`
     """
     xp = get_array_module(rslc)
     if xp is np:

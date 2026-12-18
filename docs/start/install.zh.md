@@ -54,10 +54,20 @@ python -c "import moraine; moraine.download_dl_model()"
 
 模型只下载一次，放在包目录（`moraine/dl_model/`）里。模型的许可是 CC BY-NC-SA 4.0；代码是 GPL-3.0-or-later。
 
+## ERA5 对流层
+
+`download-era5` 和 `pc-tropo-era5`（[06 对流层](../workflows/06_troposphere.md)）需要 h5py；从哥白尼气候数据中心下载时
+（`source = "cds"`，要用你自己的账号）还需要 cdsapi，默认的 NSF NCAR 存档不需要账号：
+
+```bash
+pip install 'moraine[era5]'
+```
+
 ## GAMMA
 
-载入 GAMMA 结果（`load-gamma-*`）要运行 GAMMA 程序（`phase_sim_orb`、`create_offset`、`geocode`、`base_calc`），
-它们必须在 `PATH` 上。其余功能都不需要 GAMMA：`mcf-pc` 和 `emcf-pc` 的解缠是 moraine 自己的实现。
+载入 GAMMA 结果（`load-gamma-*`）要运行 GAMMA 程序（`create_offset`、`phase_sim_orb`、`mkgrid`、`pt2geo`、`geocode`、
+`base_calc`），它们必须在 `PATH` 上。其余功能都不需要 GAMMA（只有 `gamma-mcf-pt` 例外，它调用 GAMMA 的 `mcf_pt`）：
+`mcf-pc` 和 `emcf-pc` 的解缠是 moraine 自己的实现。
 
 ## 开发模式
 

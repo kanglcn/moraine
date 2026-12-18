@@ -119,7 +119,7 @@ def _cli_n2f_out_chunk(
     image_pairs : np.ndarray
         image pairs (reference, secondary), shape (n_image_pairs, 2)
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
     cuda : bool, default: False
         filter on the GPU
     """
@@ -186,7 +186,7 @@ def n2f(
     depths : tuple[int, int], default: (0, 0)
         (azimuth, range) overlap in pixels between processing chunks, reduces chunk border effects
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
     cuda : bool, default: False
         if use cuda for processing, false by default
     processes : optional
@@ -262,7 +262,7 @@ def _cli_n2ft_out_chunk(
     image_pairs : np.ndarray
         image pairs (reference, secondary), shape (n_image_pairs, 2)
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
     cuda : bool, default: False
         use gpu for inference
     compile : bool, default: False
@@ -342,7 +342,7 @@ def n2ft(
     k : int, default: 128
         number of nearest neighbours of every point of a processing chunk that are filtered with it (halo)
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
     cuda : bool, default: False
         if use cuda for processing, false by default
     compile : bool, optional

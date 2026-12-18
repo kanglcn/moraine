@@ -26,7 +26,7 @@ def temp_coh(
     n_workers=None,
     threads_per_worker=None,
 ):
-    """temporal coherence.
+    """Temporal coherence: how well the phase of every point or pixel fits its (filtered) interferograms.
 
     Parameters
     ----------

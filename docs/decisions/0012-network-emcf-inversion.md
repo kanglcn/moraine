@@ -42,7 +42,8 @@ command, docstring, tests, example and guide):
 1. **Network**: `TempNet.from_delaunay(dates, bperp, ...)`: Delaunay triangulation of the images in
    (time, perpendicular baseline) space, normalized by user scales, optionally limited by maximum
    temporal / perpendicular baseline; it also returns the triangles (temporal cycles). The
-   `image-pairs` command gets a `meta` input and a `delaunay` method.
+   `image-pairs` command gets a `meta` input and a `delaunay` method. (Not implemented: `emcf-pc` takes any network of
+   image pairs, decision 0020; the examples pair every image with the next three.)
 2. **Spatial MCF improvements** (`mcf_pc`, output unchanged): coordinates scaled by the pixel spacings
    (or map coordinates), and edge costs `constant` (current behaviour, default) or `distance`.
 3. **EMCF** (`emcf_pc`, command `emcf-pc`; its network and the split into steps are changed by decision 0020): inputs point coordinates, the wrapped phase history
@@ -55,7 +56,7 @@ command, docstring, tests, example and guide):
    `l1` (ADMM as in dolphin: cached Cholesky of A^T A, fixed iterations, batched over points; robust
    to single unwrapping errors; chosen over IRLS, whose per point weights prevent batching). Points processed in chunks, numpy / cupy.
    A single reference network (no redundancy) is copied, not inverted.
-5. **Products** (separate record when started): reference point, velocity (linear, optional annual
+5. **Products** (decision 0048): reference point, velocity (linear, optional annual
    terms) with uncertainty, DEM error, stratified atmosphere and ramps, LOS decomposition, export
    (CSV / GeoPackage / GeoTIFF).
 
@@ -73,7 +74,8 @@ EMCF / L1 must detect or remove them), the sample data (`examples/05_unwrap.toml
 - Stages 1-4 need no new dependencies (scipy Delaunay, OR-Tools, numba / cupy).
 - Stages are done in order; stage 2 is a separate change, reused by the spatial step of EMCF.
 - `examples/05_unwrap.toml` switches from sequential pairs + `mcf-pc` to a Delaunay network, EMCF and
-  the inversion once stages 3 and 4 work (one standard chain, no separate example).
+  the inversion once stages 3 and 4 work (one standard chain, no separate example). (It became the network of every
+  image with the next three, EMCF and the phase closure correction, decisions 0020 and 0022.)
 
 ## Do not
 

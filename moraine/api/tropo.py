@@ -1,6 +1,8 @@
-"""Tropospheric delay of points: from the ERA5 reanalysis on pressure levels (decision 0051), from the zenith delay
-maps of GACOS (decision 0058), and its part stratified with height from the displacement itself as a power law of the
-height (decision 0053)"""
+"""Tropospheric delay of points
+
+It comes from the ERA5 reanalysis on pressure levels (decision 0051) or from the zenith delay maps of GACOS (decision
+0058); its part stratified with height also from the displacement itself, as a power law of the height (decision 0053).
+"""
 
 __all__ = ['era5_zenith_delay', 'pc_tropo_era5', 'read_gacos', 'pc_tropo_gacos', 'pc_tropo_powerlaw']
 

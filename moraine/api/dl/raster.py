@@ -169,13 +169,19 @@ def n2f(
     Parameters
     ----------
     intf : np.ndarray
-        interferogram, 2d np.complex64 or cp.complex64
+        interferogram, shape (nlines, width), complex64, numpy or cupy
     chunks : tuple, optional
-        chunksize, intf.shape by default
+        (azimuth, range) size of the chunks filtered one after the other, the whole interferogram by default
     depths : tuple, default: (0, 0)
-        width of the boundary
+        (azimuth, range) overlap in pixels between the chunks
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
+
+    Returns
+    -------
+    np.ndarray
+        filtered interferogram, same shape as `intf`, complex64 with unit amplitude, nan where `intf` is nan or 0,
+        numpy or cupy like `intf`
     """
     xp = get_array_module(intf)
     shape = intf.shape
@@ -246,18 +252,26 @@ def n2fs3d(
     depths:tuple=(0,0),
     model:str=None,
 ):
-    """Parameters
+    """Filtering of an interferogram with the amplitude dispersion index as a second input of the network.
+
+    Parameters
     ----------
     adi : np.ndarray
-        amplitude dispersion index, 2d np.float32 or cp.float32
+        amplitude dispersion index, shape (nlines, width), float32, numpy or cupy like `intf`
     intf : np.ndarray
-        interferogram, 2d np.complex64 or cp.complex64
+        interferogram, shape (nlines, width), complex64, numpy or cupy
     chunks : tuple, optional
-        chunksize, intf.shape by default
+        (azimuth, range) size of the chunks filtered one after the other, the whole interferogram by default
     depths : tuple, default: (0, 0)
-        width of the boundary
+        (azimuth, range) overlap in pixels between the chunks
     model : str, optional
-        path to the model weights (.pth), use the model comes with this package by default
+        path to the model weights (.pth), the model that comes with this package by default
+
+    Returns
+    -------
+    np.ndarray
+        filtered interferogram, same shape as `intf`, complex64 with unit amplitude, nan where `intf` is nan or 0,
+        numpy or cupy like `intf`
     """
     xp = get_array_module(intf)
     shape = intf.shape

@@ -41,8 +41,8 @@ fixes at the reference image of 05 and the reference area of 06.
   dates, are argument errors (decision 0052).
 - One task per block of points with all its images; the normal equations of the points are solved by a Cholesky
   factorization in array operations, without BLAS and LAPACK, on the CPU or the GPU (cupy) for the API.
-- Example 06: a `velocity` step on the displacement without the DEM error, with the variable `exclude` (empty) and
-  pyramids of the velocity, its standard deviation and the residual RMS of the points.
+- Example `09_velocity` (decision 0059): a `velocity` step on the displacement without the DEM error, with the variable
+  `exclude` (empty) and pyramids of the velocity and the residual RMS of the points.
 - This replaces steps 6 and 7 of decision 0048; its other steps stand.
 
 ## Consequences

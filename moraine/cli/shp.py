@@ -1,4 +1,4 @@
-"""Spatially Homogeneous Pixels Identification"""
+"""Identification of the statistically homogeneous pixels (SHP)"""
 
 
 __all__ = ['shp_test', 'select_shp']

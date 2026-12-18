@@ -1,4 +1,4 @@
-"""extended minimum cost flow (EMCF) unwrapping of point cloud interferogram networks"""
+"""Extended minimum cost flow (EMCF) unwrapping of point cloud interferogram networks"""
 
 __all__ = ['emcf_pc']
 

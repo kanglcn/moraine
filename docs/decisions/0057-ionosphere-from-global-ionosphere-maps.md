@@ -57,8 +57,8 @@ hour, an extended slab model) start on 2023-12-11; the 15 minute maps of UPC are
   density (electrons per cubic meter): with Ne = 1e12 at the peak, n - 1 is 1.4e-6 at C band and 2.6e-5 at L band,
   and the bending of the line is negligible.
 - One time per image (the `times` of `load-gamma-metadata`): the maps change over hours, the images over seconds.
-- Optional: not in the default chain of example 06 (split by decision 0059); the guide shows the three steps (the download,
-  the ionosphere, then `math` `disp - iono`) before the spatial reference.
+- Optional, not in the default chain of the examples: `06_ionosphere` (decision 0059) downloads the maps and computes the
+  ionosphere, and a copy of `07_displacement` subtracts it with the troposphere, before the spatial reference.
 
 ## Consequences
 
@@ -84,5 +84,5 @@ hour, an extended slab model) start on 2023-12-11; the 15 minute maps of UPC are
 
 ## Do not
 
-- Do not put it into the default chain of example 06 without a new decision record.
+- Do not put it into the default chain of the examples (01 to 10) without a new decision record.
 - Do not apply the refraction factor of n = 1 + K VTEC / f^2.

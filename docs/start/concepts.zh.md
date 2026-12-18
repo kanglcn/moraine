@@ -129,4 +129,4 @@ API 函数：载入 GAMMA 结果、金字塔，以及对内存中的数组一行
 
 API 函数接受 numpy 或 cupy 数组，按类型分派（`moraine.api.utils_.get_array_module`）；CLI 函数和命令用 `cuda`
 参数（每块 GPU 一个 worker 进程，从 cupy 的内存池分配）。只有 `CUDA_VISIBLE_DEVICES` 列出了 GPU 才会用它。影像很多
-（超过约 100 景）时，相位连接在多核 CPU 上可能比单块 GPU 更快；指南里有数字。
+（超过约 150 景）时，相位连接在多核 CPU 上可能比单块 GPU 更快；指南里有数字。

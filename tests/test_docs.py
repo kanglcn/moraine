@@ -93,6 +93,46 @@ def test_api_reference_covers_every_public_name():
         assert set(members[f'api/{name.rstrip("_")}.md']) == public, name
 
 
+def _documented_modules():
+    """names of the moraine.api and moraine.cli modules with a page of the manual"""
+    api = []
+    for item in _refgen().API_MODULES:
+        name, subs = item if isinstance(item, tuple) else (item, [])
+        api += [f'moraine.api.{name}.{s}' for s in subs] or [f'moraine.api.{name}']
+    return api + sorted({f'moraine.cli.{c.module}' for c in commands().values()})
+
+
+def test_module_summaries_are_one_line():
+    # the first line of the docstring of a module is the title of its page in the manual
+    cut = {}
+    for name in _documented_modules():
+        lines = (__import__(name, fromlist=['__all__']).__doc__ or '').strip().splitlines()
+        if not lines or (len(lines) > 1 and lines[1].strip()):
+            cut[name] = lines[:2]
+    assert not cut, f'the summary of a module docstring must be one line, the rest a second paragraph: {cut}'
+
+
+def test_public_functions_are_documented():
+    """Every public function has a summary and describes its parameters and its result."""
+    import inspect
+    missing = []
+    for name in _documented_modules():
+        module = __import__(name, fromlist=['__all__'])
+        for attr in module.__all__:
+            obj = getattr(module, attr)
+            doc = inspect.getdoc(obj) or ''
+            if not doc or doc.startswith('Parameters'):
+                missing.append(f'{name}.{attr}: no summary')
+            elif name.startswith('moraine.api.') and not inspect.isclass(obj) and '.utils_.' not in name:
+                obj = getattr(obj, 'py_func', obj)
+                if inspect.signature(obj).parameters and 'Parameters\n---' not in doc:
+                    missing.append(f'{name}.{attr}: no Parameters')
+                source = inspect.getsource(obj)
+                if re.search(r'^    (?:    )*return \S', source, re.M) and 'Returns\n---' not in doc:
+                    missing.append(f'{name}.{attr}: no Returns')
+    assert not missing, '\n'.join(missing)
+
+
 def test_tutorial_pages_are_the_notebooks():
     pages = _refgen().tutorial_pages()
     assert len(pages) == len(_refgen().TUTORIALS), 'a tutorial notebook is missing'

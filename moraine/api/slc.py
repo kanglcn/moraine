@@ -26,21 +26,21 @@ if is_cuda_available():
 
 def rslc2amp(rslc:np.ndarray,
             )-> np.ndarray:
-    """calculation the amplitude from SLC/SLC stack
+    """Amplitude of an SLC or a stack of SLCs.
 
     Parameters
     ----------
     rslc : np.ndarray
-        rslc, 2D/3D numpy array or cupy array
+        rslc (nlines, width) or rslc stack (nlines, width, nimages), complex64, numpy or cupy
 
     Returns
     -------
     np.ndarray
-        amplitude, 2D/3D numpy array or cupy array
+        amplitude, same shape as `rslc`, float32, numpy or cupy like `rslc`
     """
     xp = get_array_module(rslc)
     if xp is np:
-        return _rslc2amp_numba(rslc)
+        return _rslc2amp_numba(np.ascontiguousarray(rslc))
     else:
         return _rslc2amp_cp(rslc)
 
@@ -69,21 +69,21 @@ if is_cuda_available():
 
 def calamp(amp:np.ndarray,
             )-> np.ndarray:
-    """calculation the calibrated amplitude from amplitude of one single SLC
+    """Calibrated amplitude of one SLC: its amplitude divided by the mean amplitude of the image.
 
     Parameters
     ----------
     amp : np.ndarray
-        amplitude, 2D numpy array or cupy array
+        amplitude, shape (nlines, width), float32, numpy or cupy; nan where there are no data
 
     Returns
     -------
     np.ndarray
-        calibrated amplitude, 2D numpy array or cupy array
+        calibrated amplitude, same shape and dtype as `amp`, numpy or cupy like `amp`
     """
     xp = get_array_module(amp)
     if xp is np:
-        return _calamp_numba(amp)
+        return _calamp_numba(np.ascontiguousarray(amp))
     else:
         return _calamp_cp(amp)
 
@@ -92,19 +92,24 @@ def intf(
     rslc1,
     rslc2,
 ):
-    """1 by 1 look interferogram for both raster and point cloud.
+    """1 by 1 look interferogram of rasters or point clouds.
 
     Parameters
     ----------
-    rslc1
-        reference rslc, arbitrary dims, e.g., 3D(raster stack), 2D(raster or point cloud stack) or 1D(point cloud)
-    rslc2
-        secondary rslc
+    rslc1 : np.ndarray
+        reference rslc, complex, any shape, e.g. (nlines, width), (nlines, width, nimages) or (n_points,)
+    rslc2 : np.ndarray
+        secondary rslc, same shape as `rslc1`
+
+    Returns
+    -------
+    np.ndarray
+        interferogram rslc1 * conj(rslc2) with unit amplitude, same shape and dtype as `rslc1`
     """
     shape = rslc1.shape
 
-    rslc1 = rslc1.reshape(-1)
-    rslc2 = rslc2.reshape(-1)
+    rslc1 = np.ascontiguousarray(rslc1).reshape(-1)
+    rslc2 = np.ascontiguousarray(rslc2).reshape(-1)
     intf = np.empty(rslc1.shape,dtype=rslc1.dtype)
     for i in prange(rslc1.shape[0]):
         intf[i] = rslc1[i]*np.conj(rslc2[i])/(np.abs(rslc1[i])*np.abs(rslc2[i]))
@@ -117,16 +122,22 @@ def multi_look(
     rslc2,
     looks=(1,1),
 ):
-    """multi looked interferogram for raster data.
+    """Multi looked interferogram (complex coherence) of two rasters.
 
     Parameters
     ----------
-    rslc1
-        reference rslc
-    rslc2
-        secondary rslc
-    looks : default: (1, 1)
-        # range and azimuth looks
+    rslc1 : np.ndarray
+        reference rslc, shape (nlines, width), complex
+    rslc2 : np.ndarray
+        secondary rslc, shape (nlines, width), complex
+    looks : tuple, default: (1, 1)
+        number of looks (azimuth, range)
+
+    Returns
+    -------
+    np.ndarray
+        sum of rslc1 * conj(rslc2) over the looks divided by the root of the product of the powers, 0..1 in amplitude,
+        shape (nlines // azimuth looks, width // range looks), dtype of `rslc1`
     """
     az_look, r_look = looks
     out_ny = math.floor(rslc1.shape[0]/az_look)

@@ -1,4 +1,4 @@
-"""minimum cost flow unwrapping of point clouds"""
+"""Minimum cost flow unwrapping of point clouds"""
 
 __all__ = ['mcf_pc']
 

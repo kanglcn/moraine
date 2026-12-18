@@ -232,6 +232,6 @@ saved view.ipynb: open it in Jupyter or VS Code and run all cells
     > 把 `/data/site_a` 的 GAMMA 数据（参考影像 20220620，地理编码文件前缀 20210802）处理到解缠，工作目录
     > `/work/site_a`；用一块 GPU，告诉我你看到了什么
 
-4. 读它的汇报，看 quicklook 和 `view.ipynb`，再用一句话提要求："多留一些 DS"、"改用 EMCF 解缠冗余网络"、"把海掩掉"。
+4. 读它的汇报，看 quicklook 和 `view.ipynb`，再用一句话提要求："多留一些 DS"、"把海掩掉"、"继续算到速度，参考区放在北边"。
 
 agent 做的事你用[工作流](../workflows/index.md)和[命令行](../cli/index.md)都能自己做；它读的是同样的页面。

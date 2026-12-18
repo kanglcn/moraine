@@ -9,7 +9,8 @@
 <p align="center">
   <b>Modern Radar Interferometry Environment</b><br>
   InSAR post-processing for the big data era: persistent and distributed scatterers, phase linking, deep learning
-  filters and phase unwrapping, on GPUs, on arrays you can read, with a command line that AI agents speak.
+  filters, phase unwrapping and deformation products, on GPUs, on arrays you can read, with a command line that AI agents
+  speak.
 </p>
 
 <p align="center">
@@ -55,6 +56,9 @@ API can change between versions, as the [changelog](https://kanglcn.github.io/mo
   (`n2ft`) for point clouds, trained models run with PyTorch.
 - 🌀 **Phase unwrapping**: minimum cost flow on a Delaunay network of the points, EMCF on any network of image pairs,
   unwrapping errors corrected by phase closure; moraine's own code, no GAMMA needed.
+- 📈 **Deformation products**: line of sight displacement in millimetres relative to a reference area, without the
+  troposphere (ERA5 or GACOS), the solid earth tides and the ionosphere; DEM error and velocity of every point; a
+  GeoPackage for QGIS.
 - ⚡ **CPU and GPU**: numba kernels on the CPU cores, numba.cuda kernels on one or several GPUs; most API functions take
   numpy or cupy arrays and return the same kind.
 - 📦 **Larger than memory**: zarr on disk, processed chunk by chunk by moraine's own workers; designed for tens of
@@ -99,7 +103,7 @@ and has a guide with the parameters to tune, the expected results and the checks
 | 01 | [Load](https://kanglcn.github.io/moraine/workflows/01_load/) | GAMMA results to zarr: rslc stack, coordinates, look vectors, baselines, metadata | `load-gamma-*`, `transform` |
 | 02 | [PS](https://kanglcn.github.io/moraine/workflows/02_ps/) | amplitude dispersion and Noise2Fringe temporal coherence | `amp-disp`, `n2f`, `temp-coh` |
 | 03 | [DS](https://kanglcn.github.io/moraine/workflows/03_ds/) | statistically homogeneous pixels, coherence matrices, EMI phase linking, DS selection | `shp-test`, `emperical-co-emi-temp-coh-pc` |
-| 04 | [Refine](https://kanglcn.github.io/moraine/workflows/04_refine/) | PS and DS merged, Noise2Fringe Transformer, temporal coherence | `pc-union`, `n2ft`, `temp-coh` |
+| 04 | [Refine](https://kanglcn.github.io/moraine/workflows/04_refine/) | PS and DS merged, Noise2Fringe Transformer, temporal coherence and DEM error relative to the neighbourhood | `pc-union`, `n2ft`, `pc-su-dem-error` |
 | 05 | [Unwrap](https://kanglcn.github.io/moraine/workflows/05_unwrap/) | EMCF on a network of image pairs, phase closure correction | `emcf-pc`, `unwrap-correct-closure-pc` |
 | 06 | [Troposphere](https://kanglcn.github.io/moraine/workflows/06_troposphere/) | displacement the troposphere causes, from ERA5; optional: [GACOS](https://kanglcn.github.io/moraine/workflows/06_gacos/) instead, [solid earth tides](https://kanglcn.github.io/moraine/workflows/06_tide/), [ionosphere](https://kanglcn.github.io/moraine/workflows/06_ionosphere/) | `download-era5`, `pc-tropo-era5` |
 | 07 | [Displacement](https://kanglcn.github.io/moraine/workflows/07_displacement/) | line of sight displacement in millimetres, minus the corrections, relative to a reference area | `pc-disp`, `pc-reference` |

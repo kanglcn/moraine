@@ -60,12 +60,8 @@ moraine 自带给编程 agent 看的说明（[`AGENTS.md`](dev/agents.md)），�
 
 <div class="mo-grid" markdown>
 <div class="mo-card" markdown>
-### PS 与 DS 筛选
-幅度离差指数、Kolmogorov-Smirnov 检验选出的统计同质像元（SHP）、DS 候选点及其相干矩阵。[ps](api/ps.md)、[ds](api/ds.md)
-</div>
-<div class="mo-card" markdown>
-### 相位连接
-EMI，对非正定的相干矩阵做自适应正则化；加权时间相干性和相干像对的连通性。[ds](api/ds.md)
+### PS、DS 与相位连接
+幅度离差指数；Kolmogorov-Smirnov 检验选出的统计同质像元（SHP）；EMI，对非正定的相干矩阵做自适应正则化。[ps](api/ps.md)、[ds](api/ds.md)
 </div>
 <div class="mo-card" markdown>
 ### 深度学习滤波
@@ -74,6 +70,10 @@ EMI，对非正定的相干矩阵做自适应正则化；加权时间相干性�
 <div class="mo-card" markdown>
 ### 相位解缠
 点的 Delaunay 网络上的最小费用流、任意像对网络上的 EMCF、按相位闭合校正解缠误差。[unwrap](api/unwrap.md)
+</div>
+<div class="mo-card" markdown>
+### 形变产品
+视线向位移，去掉对流层（ERA5 或 GACOS）、固体潮和电离层的影响；DEM 误差、速度、导出到 GIS。[ts](api/ts.md)、[tropo](api/tropo.md)、[tide](api/tide.md)、[iono](api/iono.md)
 </div>
 <div class="mo-card" markdown>
 ### 大数据

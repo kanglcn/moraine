@@ -34,9 +34,10 @@ Outputs in `WORK/disp/`:
 ## Leaving dates out
 
 No date is left out automatically, and the displacements keep all dates. To leave dates out of the velocity, look at
-them first (`moraine quicklook disp/pc_disp_pyramid --show intf_seq --index I --clim -30,30` shows the change
-from the date before, image I), then give them as `exclude`; a rerun computes only the velocity and its pyramids
-again:
+them first, then give them as `exclude`; a rerun computes only the velocity and its pyramids again.
+`moraine quicklook disp/pc_disp_pyramid --show intf_seq --index I --clim -30,30` shows image I minus image I + 1 (the
+images counted from 0): minus the change from date I to the next one. A bad image stands out in the two pictures I - 1
+and I, with opposite signs.
 
 ```bash
 moraine run examples/09_velocity.toml --workdir WORK --var exclude=20210912,20210714

@@ -1,6 +1,8 @@
-"""Tropospheric delay (CLI): from ERA5, download of its pressure levels and delay of point clouds (decision 0051);
-from the zenith delay maps of GACOS (decision 0058); the part stratified with height from the displacement (decision
-0053)"""
+"""Tropospheric delay of point clouds (CLI): ERA5, GACOS, power law of the height
+
+Download of the pressure levels of ERA5 and the delay from them (decision 0051), the delay from the zenith delay maps of
+GACOS (decision 0058), and its part stratified with height from the displacement itself (decision 0053).
+"""
 
 __all__ = ['download_era5', 'pc_tropo_era5', 'pc_tropo_gacos', 'pc_tropo_powerlaw']
 

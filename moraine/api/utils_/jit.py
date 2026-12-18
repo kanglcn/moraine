@@ -63,8 +63,13 @@ def mjit(**options):
     return decorate
 
 # Adapted from spatialpandas at https://github.com/holoviz/spatialpandas under BSD-2-Clause license.
-ngjit = mjit(nopython=True, nogil=True)
-ngpjit = mjit(nopython=True, nogil=True, parallel=True)
+def ngjit(func):
+    """Decorator: compile a function with numba in nopython mode without the GIL, with the cache of `mjit`."""
+    return mjit(nopython=True, nogil=True)(func)
+
+def ngpjit(func):
+    """Decorator: as `ngjit`, with the `prange` loops of the function on all threads of numba."""
+    return mjit(nopython=True, nogil=True, parallel=True)(func)
 
 def mcuda_jit(**options):
     """`numba.cuda.jit` for a kernel with the compiled code cached in moraine's numba cache directory (decision 0029);

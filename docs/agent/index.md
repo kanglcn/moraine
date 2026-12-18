@@ -251,7 +251,7 @@ choose a reference point in `view.ipynb` (double click) before you read displace
     > in `/work/site_a`; use one GPU and tell me what you see
 
 4. Read what it reports, look at the quicklooks and the `view.ipynb` notebook, and ask for changes in words:
-   "keep more DS", "unwrap a redundant network with EMCF instead", "mask the sea".
+   "keep more DS", "mask the sea", "go on to the velocities, with the reference area in the north".
 
 The agent does nothing that you could not do yourself with the [workflows](../workflows/index.md) and the
 [command line](../cli/index.md); it reads the same pages.

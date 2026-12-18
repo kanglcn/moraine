@@ -6,7 +6,8 @@ and, if it is a design choice, a record in `docs/decisions/`; remove it here whe
 ## Detection of decorrelated images
 
 Unwrapping (`emcf-pc`, `mcf-pc`) fails where images are decorrelated, e.g. by snow; such images can be
-left out of the image pairs, but the user has to find them. On the sample data (2026-09-29) the interferograms
+left out of the image pairs, but the user has to find them. On the former sample data (`data/gamma`, now the data of
+the tests; 2026-09-29) the interferograms
 using 2021-10-25 and the images from 2022-09-12 to 2022-10-24 differed in 35 - 70 % of the points between
 EMCF settings, even 14 day interferograms, against 1 - 15 % for the other images; leaving out 2021-10-25
 reduced the triangles of images that do not close from 13 % to 5 % (refined points, constant spatial cost).
@@ -59,7 +60,8 @@ decorrelated (snow) breaks the network.
 What moraine has and lacks: `n2f` / `temp-coh` take `image_pairs` (a bandwidth 3 network can be used now);
 `emcf-pc` unwraps any network of image pairs (decision 0020) and `unwrap-correct-closure-pc` corrects by
 loops. Missing: phase linking limited to short pairs (`emi` uses the whole matrix); a validity mask per
-interferogram (the points are one fixed set with a phase in every image); the spatial reference (see below).
+interferogram (the points are one fixed set with a phase in every image). The spatial reference exists (`pc-reference`),
+for such a fixed set.
 
 Steps, each its own change, in this order:
 
@@ -68,7 +70,7 @@ Steps, each its own change, in this order:
 2. DS phase linking on short pairs (mini-stacks of 10 - 15 images, or a coherence matrix limited to a
    bandwidth); validate on Xinpu and CampiFlegrei.
 3. Intermittent points: a validity mask of points per interferogram through selection, unwrapping, closure
-   correction and inversion, with the spatial reference. Largest change, needs a decision record.
+   correction, inversion and the spatial reference. Largest change, needs a decision record.
 
 ## The troposphere from the displacement: bands and windows
 
@@ -100,10 +102,11 @@ image at the points that is subtracted from the displacement before the spatial 
 Deformation products (stage 5): started, the steps and their order are decision 0048
 (`docs/decisions/0048-dem-error-in-two-parts.md`): the spatial reference of the image phases of
 `unwrap-correct-closure-pc`, the displacement and the DEM error (relative to the neighbourhood in 04, spatially
-correlated in 06), the velocity and the residual of every image (decision 0054) and the export of points to GeoPackage
-(decision 0055) are done. Left: the corrections of every image listed above (step 3), rasters to GeoTIFF (the results
-are on the radar grid or as points; the web mercator levels of a pyramid are regular grids), the turbulent atmosphere
-(step 8). Stage 4 (time series inversion) is replaced by those image phases (decision 0022).
+correlated in 08), the corrections of every image (step 3, see above), the velocity and the residual of every image
+(decision 0054) and the export of points to GeoPackage (decision 0055) are done. Left: the rest of the corrections
+listed above, rasters to GeoTIFF (the results are on the radar grid or as points; the web mercator levels of a
+pyramid are regular grids), the turbulent atmosphere (step 8). Stage 4 (time series inversion) is replaced by those
+image phases (decision 0022).
 
 ## Latitudes and longitudes of exactly 0
 
