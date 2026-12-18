@@ -47,7 +47,7 @@ which registration the GeoTIFF files have.
   day is the one of the request: the user requests the time of the images.
 - A task holds a block of points with all images and reads from every map only the window around its points (memory
   mapped), one map at a time.
-- An alternative to ERA5, optional: not in `examples/06_products.toml`; the guide shows the step that replaces the
+- An alternative to ERA5, optional: not in example 06 (split by decision 0059); the guide shows the step that replaces the
   steps `era5` and `tropo`.
 
 ## Consequences

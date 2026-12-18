@@ -1,0 +1,45 @@
+# Velocity of the refined points (decision 0054): a straight line in time fitted to the displacement of every point.
+# Needs 08_dem_error.toml.
+#
+#   moraine run examples/09_velocity.toml --workdir WORK
+#
+# Outputs in WORK/disp/: pc_velocity and pc_velocity_std (velocity and its standard deviation, mm per year, shape
+# (n_points,)), pc_residual_rms (residual RMS of every point, mm), image_rms (residual RMS of every image, mm, shape
+# (nimages,)).
+
+[vars]
+dates = { file = "raw/meta.toml", key = "dates" }                   # YYYYMMDD of every image, from the metadata
+# dates left out of the velocity, YYYYMMDD, e.g. those of a large residual RMS (log of the velocity step):
+# exclude = ["20190327"], or --var exclude=20190327,20200601
+exclude = []
+
+[[step]]
+name = "velocity"                 # a straight line in time fitted to every point, over the dates not excluded
+run = "pc-velocity"
+disp = "disp/pc_disp_demcor.zarr"
+dates = "${dates}"
+exclude = "${exclude}"
+velocity = "disp/pc_velocity.zarr"
+velocity_std = "disp/pc_velocity_std.zarr"
+rms = "disp/pc_residual_rms.zarr"
+image_rms = "disp/image_rms.zarr"
+
+[[step]]
+name = "velocity_pyramid"
+run = "pc-pyramid"
+pc = "disp/pc_velocity.zarr"
+out_dir = "disp/pc_velocity_pyramid"
+method = "mean"
+x = "pc/pc_e.zarr"
+y = "pc/pc_n.zarr"
+ras_resolution = 20
+
+[[step]]
+name = "residual_rms_pyramid"
+run = "pc-pyramid"
+pc = "disp/pc_residual_rms.zarr"
+out_dir = "disp/pc_residual_rms_pyramid"
+method = "mean"
+x = "pc/pc_e.zarr"
+y = "pc/pc_n.zarr"
+ras_resolution = 20

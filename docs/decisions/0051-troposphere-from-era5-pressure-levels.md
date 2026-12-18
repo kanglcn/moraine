@@ -67,7 +67,7 @@ error.
     without a default; `hgt - geoid` is the height above the geoid of ERA5;
   - output: tropo_k = -1000 (SD_k - SD_ref) mm, the apparent displacement positive towards the satellite as `pc-disp`;
     the corrected displacement is `disp - tropo` (`math`).
-- `examples/06_products.toml` follows the order of decision 0048: `pc-disp`, `download-era5`, `pc-tropo-era5`, `math`
+- Example 06 (split by decision 0059) follows the order of decision 0048: `pc-disp`, `download-era5`, `pc-tropo-era5`, `math`
   (disp - tropo), `pc-reference` (in millimeters), `pc-sc-dem-error`.
 - Validation: an exponential atmosphere (exact up to the float32 fields); the standard atmosphere with a humidity
   profile, against its integral on a 0.5 m grid (within 0.3 mm at 0 to 3000 m); bilinear, time interpolation, sign,

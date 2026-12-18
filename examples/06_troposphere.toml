@@ -1,0 +1,49 @@
+# Troposphere of the refined points from ERA5 (decision 0051): the displacement it causes in every image, which
+# 07_displacement.toml subtracts. Needs 04_refine.toml and the network (ERA5 from the NSF NCAR archive on AWS;
+# source = "cds" in the era5 step for the Copernicus Climate Data Store, see the guide). 06_gacos.toml gives the same
+# output from GACOS instead; 06_tide.toml and 06_ionosphere.toml are further corrections, optional.
+#
+#   moraine run examples/06_troposphere.toml --workdir WORK
+#
+# Outputs: in WORK/era5/ (or era5_dir) the ERA5 pressure levels, one file per hour; WORK/disp/pc_tropo (line of sight
+# displacement the troposphere causes relative to the first image, mm, positive towards the satellite, shape
+# (n_points, nimages)).
+
+[vars]
+times = { file = "raw/meta.toml", key = "times" }                   # UTC time of every image, from the metadata
+bbox = { file = "raw/meta.toml", key = "lonlat_bbox" }              # [west, south, east, north] of the DEM, degrees
+# height of the geoid above the WGS84 ellipsoid at the scene, m: the heights of the Campi Flegrei DEM are ellipsoidal
+# (the sea is at 46 m); 0 for heights above the geoid
+geoid = 46.0
+# directory of the ERA5 files, relative to the working directory or absolute: files already there are not downloaded
+# again, so working directories of one scene can share one, e.g. --var era5_dir=/data/site_a/era5
+era5_dir = "era5"
+
+[[step]]
+name = "era5"                     # the ERA5 hours around the image times, from the NSF NCAR archive on AWS
+run = "download-era5"
+out_dir = "${era5_dir}"
+times = "${times}"
+bbox = "${bbox}"
+
+[[step]]
+name = "tropo"                    # the displacement the troposphere causes, relative to the reference image
+run = "pc-tropo-era5"
+era5_dir = "${era5_dir}"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+hgt = "pc/pc_hgt.zarr"
+theta = "pc/pc_theta.zarr"
+out = "disp/pc_tropo.zarr"
+times = "${times}"
+geoid = "${geoid}"
+
+[[step]]
+name = "tropo_pyramid"
+run = "pc-pyramid"
+pc = "disp/pc_tropo.zarr"
+out_dir = "disp/pc_tropo_pyramid"
+method = "mean"
+x = "pc/pc_e.zarr"
+y = "pc/pc_n.zarr"
+ras_resolution = 20

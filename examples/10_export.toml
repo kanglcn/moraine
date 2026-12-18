@@ -1,0 +1,25 @@
+# The refined points with their results in a GeoPackage file for GIS software such as QGIS (decision 0055). Needs
+# 09_velocity.toml.
+#
+#   moraine run examples/10_export.toml --workdir WORK
+#
+# Output: WORK/disp/points.gpkg, a layer `points` with one field per value below and one per date.
+
+[vars]
+dates = { file = "raw/meta.toml", key = "dates" }                   # YYYYMMDD of every image, from the metadata
+
+[[step]]
+name = "export"                   # the points for GIS software (QGIS), with the field names of MintPy's save_qgis
+run = "pc-export"
+out = "disp/points.gpkg"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+ts = "disp/pc_disp_demcor.zarr"   # one field per date: D followed by YYYYMMDD, mm
+dates = "${dates}"
+[step.kw]
+VEL = "disp/pc_velocity.zarr"             # mm per year
+V_STDEV = "disp/pc_velocity_std.zarr"     # mm per year
+HEIGHT = "pc/pc_hgt.zarr"                 # m, the height of the DEM
+COHERENCE = "pc/pc_temp_coh.zarr"         # temporal coherence of 04_refine
+DEM_ERROR = "disp/pc_dem_error.zarr"      # m
+RMS = "disp/pc_residual_rms.zarr"         # mm

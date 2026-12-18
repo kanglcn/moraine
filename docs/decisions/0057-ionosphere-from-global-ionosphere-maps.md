@@ -57,7 +57,7 @@ hour, an extended slab model) start on 2023-12-11; the 15 minute maps of UPC are
   density (electrons per cubic meter): with Ne = 1e12 at the peak, n - 1 is 1.4e-6 at C band and 2.6e-5 at L band,
   and the bending of the line is negligible.
 - One time per image (the `times` of `load-gamma-metadata`): the maps change over hours, the images over seconds.
-- Optional: not in the default chain of `examples/06_products.toml`; the guide shows the three steps (the download,
+- Optional: not in the default chain of example 06 (split by decision 0059); the guide shows the three steps (the download,
   the ionosphere, then `math` `disp - iono`) before the spatial reference.
 
 ## Consequences

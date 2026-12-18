@@ -1,0 +1,32 @@
+# Optional: troposphere of the refined points from GACOS instead of ERA5 (decision 0058), run instead of
+# 06_troposphere.toml. Needs 04_refine.toml and the maps of GACOS, which you request on its web page (see the guide).
+#
+#   moraine run examples/06_gacos.toml --workdir WORK --var gacos_dir=/path/to/gacos
+#
+# Output: WORK/disp/pc_tropo, as that of 06_troposphere.toml: 07_displacement.toml subtracts it.
+
+[vars]
+dates = { file = "raw/meta.toml", key = "dates" }                   # YYYYMMDD of every image, from the metadata
+# directory of the files of GACOS, YYYYMMDD.ztd and YYYYMMDD.ztd.rsc for every image, requested on http://www.gacos.net
+# (binary grid, the same area for all dates, at the UTC time of the images)
+gacos_dir = "gacos"
+
+[[step]]
+name = "tropo"                    # the displacement the troposphere causes, relative to the reference image
+run = "pc-tropo-gacos"
+gacos_dir = "${gacos_dir}"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+theta = "pc/pc_theta.zarr"
+out = "disp/pc_tropo.zarr"
+dates = "${dates}"
+
+[[step]]
+name = "tropo_pyramid"
+run = "pc-pyramid"
+pc = "disp/pc_tropo.zarr"
+out_dir = "disp/pc_tropo_pyramid"
+method = "mean"
+x = "pc/pc_e.zarr"
+y = "pc/pc_n.zarr"
+ras_resolution = 20

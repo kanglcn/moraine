@@ -1,0 +1,32 @@
+# Optional: ionosphere at the refined points from the global ionosphere maps of JPL (decision 0057), the displacement it
+# causes in every image. Needs 04_refine.toml and the network. To subtract it, add it to the `correct` step of a copy of
+# 07_displacement.toml (see there).
+#
+#   moraine run examples/06_ionosphere.toml --workdir WORK
+#
+# Outputs: in WORK/ionex/ (or ionex_dir) the maps, one file per day; WORK/disp/pc_iono (line of sight displacement
+# relative to the first image, mm, positive towards the satellite, shape (n_points, nimages)).
+
+[vars]
+wavelength = { file = "raw/meta.toml", key = "radar_wavelength" }   # m, from the metadata of 01_load.toml
+times = { file = "raw/meta.toml", key = "times" }                   # UTC time of every image, from the metadata
+# directory of the ionosphere maps, relative to the working directory or absolute: files already there are kept
+ionex_dir = "ionex"
+
+[[step]]
+name = "ionex"                    # the final maps of the days of the images, from the server of JPL
+run = "download-ionex"
+out_dir = "${ionex_dir}"
+times = "${times}"
+
+[[step]]
+name = "iono"
+run = "pc-iono-tec"
+ionex_dir = "${ionex_dir}"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+theta = "pc/pc_theta.zarr"
+phi = "pc/pc_phi.zarr"
+out = "disp/pc_iono.zarr"
+times = "${times}"
+wavelength = "${wavelength}"
