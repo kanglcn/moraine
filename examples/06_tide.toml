@@ -1,0 +1,20 @@
+# Optional: solid earth tides at the refined points (decision 0056), the displacement they cause in every image. Needs
+# 04_refine.toml. To subtract them, add them to the `correct` step of a copy of 07_displacement.toml (see there).
+#
+#   moraine run examples/06_tide.toml --workdir WORK
+#
+# Output: WORK/disp/pc_tide (line of sight displacement relative to the first image, mm, positive towards the
+# satellite, shape (n_points, nimages)).
+
+[vars]
+times = { file = "raw/meta.toml", key = "times" }                   # UTC time of every image, from the metadata
+
+[[step]]
+name = "tide"
+run = "pc-solid-tide"
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+theta = "pc/pc_theta.zarr"
+phi = "pc/pc_phi.zarr"
+out = "disp/pc_tide.zarr"
+times = "${times}"

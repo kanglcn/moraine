@@ -44,7 +44,7 @@ of 2017) takes the positions of the Sun and the Moon from the user and has test 
   tide changes by at most about 0.04 mm per second in the line of sight, so within 12 s of the centre (about one
   Sentinel-1 frame) the error is at most 0.5 mm, mostly a ramp in azimuth. Times of every point (zero Doppler time
   from the orbits, as `load-gamma-bperp`) are left for later.
-- Optional: not in the default chain of `examples/06_products.toml`; the guide shows the two steps (the tides, then
+- Optional: not in the default chain of example 06 (split by decision 0059); the guide shows the two steps (the tides, then
   `math` `disp - tide`) after the troposphere of ERA5 and before the spatial reference.
 - The helpers that read the times of images move from `moraine.api.tropo` to `moraine.api.utils_.times` (a stage does
   not import another stage, decision 0041).

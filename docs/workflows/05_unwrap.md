@@ -40,7 +40,7 @@ Outputs in `WORK/unw/`:
 - `pc_ts.zarr` (n_points, nimages) float32: the unwrapped phase of every image in radians relative to the first
   image (`ref`, its column is 0); interferogram (a, b) is `ts[:, a] - ts[:, b]`, so every loop closes. It has no
   spatial reference yet: compare points only relative to each other, or reference them in
-  [06](06_products.md).
+  [07](07_displacement.md).
 - `pc_misclosure_fraction.zarr`, `pc_change_fraction.zarr` (n_points,) float32, 0..1: the share of the
   interferograms of a point that did not fit the loops before the correction, and the share that the correction
   changed.

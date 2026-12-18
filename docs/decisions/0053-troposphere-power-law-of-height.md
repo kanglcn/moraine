@@ -33,7 +33,7 @@ varies with the height gets into K unless it is kept out of the fit.
   (`docs/roadmap.md`).
 - The mask is the way to keep deformation out of the fit: the points of an area without deformation that varies with
   the height.
-- Not in the default chain of `examples/06_products.toml`: the guide shows it as an optional step, on the
+- Not in the default chain of example 06 (split by decision 0059): the guide shows it as an optional step, on the
   displacement before or after the correction with ERA5.
 
 ## Consequences

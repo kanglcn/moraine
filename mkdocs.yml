@@ -128,6 +128,14 @@ plugins:
             03 DS processing: 03 DS 处理
             04 Merge and refine: 04 合并与精化
             05 Phase unwrapping: 05 相位解缠
+            06 Troposphere: 06 对流层
+            06 GACOS (optional): 06 GACOS（可选）
+            06 Solid earth tides (optional): 06 固体潮（可选）
+            06 Ionosphere (optional): 06 电离层（可选）
+            07 Displacement: 07 位移
+            08 DEM error: 08 DEM 误差
+            09 Velocity: 09 速度
+            10 Export: 10 导出
             06 Deformation products: 06 形变产品
             Theory: 原理
             EMCF unwrapping: EMCF 解缠
@@ -188,7 +196,14 @@ nav:
       - 03 DS processing: workflows/03_ds.md
       - 04 Merge and refine: workflows/04_refine.md
       - 05 Phase unwrapping: workflows/05_unwrap.md
-      - 06 Deformation products: workflows/06_products.md
+      - 06 Troposphere: workflows/06_troposphere.md
+      - 06 GACOS (optional): workflows/06_gacos.md
+      - 06 Solid earth tides (optional): workflows/06_tide.md
+      - 06 Ionosphere (optional): workflows/06_ionosphere.md
+      - 07 Displacement: workflows/07_displacement.md
+      - 08 DEM error: workflows/08_dem_error.md
+      - 09 Velocity: workflows/09_velocity.md
+      - 10 Export: workflows/10_export.md
       - Pipeline files: contracts/pipeline-file.md
   - Command line:
       - cli/index.md

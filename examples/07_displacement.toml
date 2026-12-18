@@ -1,0 +1,60 @@
+# Line of sight displacement of the refined points (decision 0048), in millimeters, positive towards the satellite,
+# without the troposphere and relative to a reference area. Needs 05_unwrap.toml and 06_troposphere.toml (or
+# 06_gacos.toml).
+#
+#   moraine run examples/07_displacement.toml --workdir WORK
+#
+# Outputs in WORK/disp/, displacements in mm of shape (n_points, nimages): pc_disp_unref (relative to the first image),
+# pc_disp_cor (minus the corrections), pc_disp (then relative to the reference area); pc_ref_mask (reference points),
+# ref_value (the value subtracted from every image, mm).
+
+[vars]
+wavelength = { file = "raw/meta.toml", key = "radar_wavelength" }   # m, from the metadata of 01_load.toml
+# reference area: a stable, coherent area in one region of the closure correction (`unw/pc_region.zarr`),
+# here a box of longitude / latitude; a polygon drawn on a map works too (`polygon-mask`, see the guide)
+ref_area = "(lon > 14.225) & (lat > 40.82) & (lat < 40.89)"
+
+[[step]]
+name = "disp"
+run = "pc-disp"
+pc = "unw/pc_ts.zarr"
+out = "disp/pc_disp_unref.zarr"
+wavelength = "${wavelength}"
+
+[[step]]
+name = "correct"                  # all corrections at once; for 06_tide.toml or 06_ionosphere.toml, in a copy:
+run = "math"                      # add "- tide" or "- iono" to the operation and uncomment its array
+output = "disp/pc_disp_cor.zarr"
+operation = "disp - tropo"
+[step.kw]
+disp = "disp/pc_disp_unref.zarr"
+tropo = "disp/pc_tropo.zarr"
+# tide = "disp/pc_tide.zarr"
+# iono = "disp/pc_iono.zarr"
+
+[[step]]
+name = "ref_mask"
+run = "math"
+output = "disp/pc_ref_mask.zarr"
+operation = "${ref_area}"
+[step.kw]
+lon = "pc/pc_lon.zarr"
+lat = "pc/pc_lat.zarr"
+
+[[step]]
+name = "reference"                # median of the reference points subtracted from every image
+run = "pc-reference"
+pc = "disp/pc_disp_cor.zarr"
+ref_mask = "disp/pc_ref_mask.zarr"
+out = "disp/pc_disp.zarr"
+ref_value = "disp/ref_value.zarr"
+
+[[step]]
+name = "disp_pyramid"
+run = "pc-pyramid"
+pc = "disp/pc_disp.zarr"
+out_dir = "disp/pc_disp_pyramid"
+method = "mean"
+x = "pc/pc_e.zarr"
+y = "pc/pc_n.zarr"
+ras_resolution = 20
