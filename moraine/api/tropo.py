@@ -1,10 +1,12 @@
-"""Tropospheric delay of points: from the ERA5 reanalysis on pressure levels (decision 0051), and its part stratified
-with height from the displacement itself as a power law of the height (decision 0053)"""
+"""Tropospheric delay of points: from the ERA5 reanalysis on pressure levels (decision 0051), from the zenith delay
+maps of GACOS (decision 0058), and its part stratified with height from the displacement itself as a power law of the
+height (decision 0053)"""
 
-__all__ = ['era5_zenith_delay', 'pc_tropo_era5', 'pc_tropo_powerlaw']
+__all__ = ['era5_zenith_delay', 'pc_tropo_era5', 'read_gacos', 'pc_tropo_gacos', 'pc_tropo_powerlaw']
 
 import datetime
 import math
+from pathlib import Path
 
 import numpy as np
 from numba import prange
@@ -402,6 +404,219 @@ def pc_tropo_era5(
     out = np.empty((th.size, nimages), dtype=np.float32)
     for k in range(nimages):
         d = d_ref if k == ref else delay(k)
+        out[:, k] = (d - d_ref) * scale + 0.0          # + 0.0: 0 instead of -0 in the column of `ref`
+    return out
+
+
+# ---------------------------------------------------------------- GACOS
+
+# The zenith total delay maps of GACOS (Yu et al., 2018) come as binary grids, YYYYMMDD.ztd: 4 byte floats, little
+# endian, rows from the north, with a header YYYYMMDD.ztd.rsc of the ROI_PAC style; the node of row r and column c is
+# at X_FIRST + c X_STEP, Y_FIRST + r Y_STEP (GACOS's own reader and ReadMe). A value of 0 is a node without delay
+# (the sea): a total delay is about 2.3 m at sea level.
+
+def _rsc(path)->dict:
+    """the keys and values of a .rsc header"""
+    out = {}
+    for line in Path(path).read_text(errors='replace').splitlines():
+        parts = line.split()
+        if len(parts) >= 2:
+            out[parts[0].upper()] = parts[1]
+    return out
+
+
+def _gacos_grid(path)->tuple:
+    """(width, length, x_first, x_step, y_first, y_step) of the GACOS binary grid `path`, checked against the size of
+    the file"""
+    head = Path(str(path) + '.rsc')
+    if not head.is_file():
+        raise ValueError(f'{path}: no header {head.name}')
+    rsc = _rsc(head)
+    try:
+        width, length = int(rsc['WIDTH']), int(rsc['FILE_LENGTH'])
+        x0, dx, y0, dy = (float(rsc[k]) for k in ('X_FIRST', 'X_STEP', 'Y_FIRST', 'Y_STEP'))
+    except (KeyError, ValueError):
+        raise ValueError(f'{head}: a header without WIDTH, FILE_LENGTH, X_FIRST, X_STEP, Y_FIRST or Y_STEP') from None
+    if width < 2 or length < 2 or dx == 0 or dy == 0:
+        raise ValueError(f'{head}: a grid of {width} x {length} nodes with steps {dx} and {dy}')
+    size = Path(path).stat().st_size
+    if size != 4 * width * length:
+        raise ValueError(f'{path}: {size} bytes, not those of {width} x {length} 4 byte floats')
+    return width, length, x0, dx, y0, dy
+
+
+def _gacos_values(a)->np.ndarray:
+    """float32 delays of a GACOS map, nan where the map has none (0 or not finite)"""
+    a = np.asarray(a, dtype=np.float32)
+    return np.where(np.isfinite(a) & (a > 0), a, np.float32(np.nan))
+
+
+def read_gacos(path)->dict:
+    """Read a zenith total delay map of GACOS.
+
+    GACOS (Generic Atmospheric Correction Online Service for InSAR, Yu et al., 2018) gives the zenith total delay of
+    the troposphere over an area at a time of a day as a binary grid (YYYYMMDD.ztd) with a header (YYYYMMDD.ztd.rsc).
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        the binary grid of GACOS (YYYYMMDD.ztd); its header is the file with .rsc appended
+
+    Returns
+    -------
+    gacos : dict
+        'ztd': zenith total delay in meters, shape (ny, nx), float32, rows from the first latitude, nan where the map
+        has no value (the sea);
+        'lon': longitude of the columns in degrees, shape (nx,), float64;
+        'lat': latitude of the rows in degrees, shape (ny,), float64
+    """
+    width, length, x0, dx, y0, dy = _gacos_grid(path)
+    ztd = _gacos_values(np.fromfile(path, dtype='<f4').reshape(length, width))
+    return {'ztd': ztd, 'lon': x0 + dx * np.arange(width), 'lat': y0 + dy * np.arange(length)}
+
+
+@ngpjit
+def _ztd_numba(lon, lat, ztd, lon0, dlon, lat0, dlat, out):
+    ny, nx = ztd.shape
+    for i in prange(lon.shape[0]):
+        out[i] = np.nan
+        if not (math.isfinite(lon[i]) and math.isfinite(lat[i])):
+            continue
+        fy = (lat[i] - lat0) / dlat
+        fx = (lon[i] - lon0) / dlon
+        iy = min(max(int(math.floor(fy)), 0), ny - 2)
+        ix = min(max(int(math.floor(fx)), 0), nx - 2)
+        wy = min(max(fy - iy, 0.0), 1.0)
+        wx = min(max(fx - ix, 0.0), 1.0)
+        # bilinear over the nodes with a value: nodes without (the sea next to the coast) are left out and the
+        # weights of the others scaled to a sum of 1
+        total = 0.0
+        weight = 0.0
+        for a in range(2):
+            for b in range(2):
+                w = (wy if a else 1.0 - wy) * (wx if b else 1.0 - wx)
+                v = ztd[iy + a, ix + b]
+                if w > 0.0 and math.isfinite(v) and v > 0.0:
+                    total += w * v
+                    weight += w
+        if weight > 0.0:
+            out[i] = total / weight
+
+
+def _even_axis(values, name, n)->tuple:
+    """(first, step) of `n` evenly spaced coordinates, increasing or decreasing"""
+    v = np.asarray(values, dtype=np.float64)
+    if v.shape != (n,) or n < 2:
+        raise ArgumentError(f'{name} must have shape ({n},) with at least 2 nodes, got shape {v.shape}')
+    step = (v[-1] - v[0]) / (n - 1)
+    if step == 0 or np.abs(np.diff(v) - step).max() > 1e-6 * abs(step):
+        raise ArgumentError(f'{name} must be evenly spaced')
+    return float(v[0]), float(step)
+
+
+def _gacos_ztd(lon, lat, ztd, lon0, dlon, lat0, dlat)->np.ndarray:
+    """zenith total delay of a map at the points, float64; ValueError for points outside the map"""
+    ny, nx = ztd.shape
+    tol = 1e-9
+    with np.errstate(invalid='ignore'):
+        fy, fx = (lat - lat0) / dlat, (lon - lon0) / dlon
+        outside = (fy < -tol) | (fy > ny - 1 + tol) | (fx < -tol) | (fx > nx - 1 + tol)
+    if outside.any():
+        west, east = sorted((lon0, lon0 + dlon * (nx - 1)))
+        south, north = sorted((lat0, lat0 + dlat * (ny - 1)))
+        raise ValueError(f'{int(outside.sum())} points are outside the map (longitude {west:.4f} to {east:.4f}, '
+                         f'latitude {south:.4f} to {north:.4f})')
+    out = np.empty(lon.shape, dtype=np.float64)
+    _ztd_numba(lon, lat, ztd, lon0, dlon, lat0, dlat, out)
+    return out
+
+
+def _slant_scale(theta, shape)->np.ndarray:
+    """-1000 / sin(theta): m of zenith delay -> mm of line of sight displacement"""
+    theta = np.asarray(theta)
+    if theta.shape != shape:
+        raise ArgumentError(f'theta must have the shape (n_points,) of lon, got shape {theta.shape}')
+    if not np.issubdtype(theta.dtype, np.floating):
+        raise ArgumentError(f'theta must be floating point, got {theta.dtype}')
+    th = theta.astype(np.float64)
+    with np.errstate(invalid='ignore'):
+        bad = np.isfinite(th) & ~((th > 0) & (th <= np.pi / 2 + 1e-6))
+    if bad.any():
+        raise ValueError('theta must be the elevation angle of the look vector in radians, between 0 and pi/2; got '
+                         f'{int(bad.sum())} values outside')
+    return -1000.0 / np.sin(th)
+
+
+def pc_tropo_gacos(
+    lon,
+    lat,
+    theta,
+    ztd,
+    ztd_lon,
+    ztd_lat,
+    ref:int=0,
+):
+    """Line of sight displacement caused by the troposphere at points, from zenith delay maps of GACOS, relative to a reference image.
+
+    The delay of a point in an image is the zenith total delay of its map, interpolated bilinearly over the nodes
+    with a value, divided by sin(theta).
+
+    Parameters
+    ----------
+    lon : np.ndarray
+        longitude of the points in degrees, shape (n_points,), floating point
+    lat : np.ndarray
+        latitude of the points in degrees, shape (n_points,), floating point
+    theta : np.ndarray
+        elevation angle of the look vector of the points in radians (90 degrees minus the incidence angle), shape
+        (n_points,), floating point, 0 < theta <= pi/2
+    ztd : np.ndarray
+        zenith total delay of every image in meters, shape (nimages, ny, nx), floating point, nan or 0 where the map
+        has no value (the 'ztd' of `read_gacos` of every image)
+    ztd_lon : np.ndarray
+        longitude of the columns of the maps in degrees, evenly spaced, shape (nx,)
+    ztd_lat : np.ndarray
+        latitude of the rows of the maps in degrees, evenly spaced, shape (ny,)
+    ref : int, default: 0
+        the image the displacement is relative to, 0 .. nimages - 1
+
+    Returns
+    -------
+    tropo : np.ndarray
+        line of sight displacement in millimeters that the troposphere causes in every image relative to the image
+        `ref`, shape (n_points, nimages), float32: minus the change of the delay, positive towards the satellite (a
+        smaller delay); the column of `ref` is 0; the displacement corrected for the troposphere is `disp` - `tropo`;
+        nan where `lon`, `lat` or `theta` of the point is nan, or the four nodes around it have no value in the map of
+        the image or of `ref`
+
+    Raises
+    ------
+    ValueError
+        when a point is outside the maps
+    """
+    lon, lat = np.asarray(lon), np.asarray(lat)
+    for name, a in (('lon', lon), ('lat', lat)):
+        if a.ndim != 1 or a.shape != lon.shape:
+            raise ArgumentError(f'lon and lat must have one shape (n_points,), got {name} of shape {a.shape}')
+        if not np.issubdtype(a.dtype, np.floating):
+            raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
+    scale = _slant_scale(theta, lon.shape)
+    ztd = np.asarray(ztd)
+    if ztd.ndim != 3 or not np.issubdtype(ztd.dtype, np.floating):
+        raise ArgumentError(f'ztd must be floating point of shape (nimages, ny, nx), got {ztd.dtype} of shape '
+                            f'{ztd.shape}')
+    nimages = ztd.shape[0]
+    if nimages == 0:
+        raise ArgumentError('ztd must have the map of at least one image')
+    if isinstance(ref, (bool, np.bool_)) or not isinstance(ref, (int, np.integer)) or not 0 <= ref < nimages:
+        raise ArgumentError(f'ref must be the index of one of the {nimages} images, got {ref!r}')
+    lon0, dlon = _even_axis(ztd_lon, 'ztd_lon', ztd.shape[2])
+    lat0, dlat = _even_axis(ztd_lat, 'ztd_lat', ztd.shape[1])
+    x, y = lon.astype(np.float64), lat.astype(np.float64)
+    d_ref = _gacos_ztd(x, y, ztd[ref], lon0, dlon, lat0, dlat)
+    out = np.empty((lon.size, nimages), dtype=np.float32)
+    for k in range(nimages):
+        d = d_ref if k == ref else _gacos_ztd(x, y, ztd[k], lon0, dlon, lat0, dlat)
         out[:, k] = (d - d_ref) * scale + 0.0          # + 0.0: 0 instead of -0 in the column of `ref`
     return out
 

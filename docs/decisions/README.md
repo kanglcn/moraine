@@ -65,6 +65,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0055](0055-export-of-points-to-geopackage.md) | Export of points to GeoPackage, written without GDAL, with the field names of MintPy | Accepted |
 | [0056](0056-solid-earth-tides-of-the-iers-conventions.md) | Solid earth tides of the IERS Conventions, own code, one time per image | Accepted |
 | [0057](0057-ionosphere-from-global-ionosphere-maps.md) | Ionosphere from the global ionosphere maps of JPL, at the pierce point of every point | Accepted |
+| [0058](0058-troposphere-from-gacos.md) | Troposphere from the zenith delay maps of GACOS, without the nodes of the sea | Accepted |
 
 ## Writing a record
 

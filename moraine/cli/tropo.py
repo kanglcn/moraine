@@ -1,7 +1,8 @@
-"""Tropospheric delay (CLI): from ERA5, download of its pressure levels and delay of point clouds (decision 0051); the
-part stratified with height from the displacement (decision 0053)"""
+"""Tropospheric delay (CLI): from ERA5, download of its pressure levels and delay of point clouds (decision 0051);
+from the zenith delay maps of GACOS (decision 0058); the part stratified with height from the displacement (decision
+0053)"""
 
-__all__ = ['download_era5', 'pc_tropo_era5', 'pc_tropo_powerlaw']
+__all__ = ['download_era5', 'pc_tropo_era5', 'pc_tropo_gacos', 'pc_tropo_powerlaw']
 
 import datetime
 import io
@@ -20,6 +21,7 @@ import zarr
 import moraine as mr
 from ..api.utils_.times import _times
 from ..api.tropo import _era5_hours, _geoid, _powerlaw_x, _estimation_points, _powerlaw_column
+from ..api.tropo import _gacos_grid, _gacos_values, _gacos_ztd, _slant_scale
 from .logging import mc_logger
 from .utils_ import ArgumentError
 from .executor import Executor, Chunk
@@ -547,6 +549,179 @@ def pc_tropo_era5(
             pressure=first['pressure'], grid_lon=first['lon'], grid_lat=first['lat'], ref=int(ref),
             geopotential=ex.put(fields['z']), temperature=ex.put(fields['t']), specific_humidity=ex.put(fields['q']))
     count, total, squares = np.sum([s[0] for s in stats], axis=0)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        std = np.sqrt(np.maximum(squares / count - (total / count) ** 2, 0))
+    others = np.delete(std, ref)
+    if others.size and np.isfinite(others).any():
+        logger.info(f'standard deviation of the troposphere over the points per image: median '
+                    f'{np.nanmedian(others):.1f} mm, max {np.nanmax(others):.1f} mm (image {int(np.nanargmax(std))})')
+    logger.info('done.')
+
+
+# ---------------------------------------------------------------- GACOS
+
+def _gacos_dates(dates)->list:
+    """the dates of the images, YYYYMMDD, as a list of text"""
+    if isinstance(dates, str):
+        dates = dates.replace(',', ' ').split()
+    out = []
+    for d in dates:
+        d = str(d).strip()
+        try:
+            if len(d) != 8 or not d.isdigit():
+                raise ValueError(d)
+            datetime.datetime.strptime(d, '%Y%m%d')
+        except ValueError:
+            raise ArgumentError(f'dates must be YYYYMMDD, got {d!r}') from None
+        out.append(d)
+    return out
+
+
+def _gacos_task(lon, lat, theta, paths, grid, ref):
+    """the troposphere of a block of points from the GACOS maps of the images, with one window of one map in memory
+    at a time; per image the number, sum and sum of squares of its finite values, and the number of points without a
+    value in an image"""
+    width, length, x0, dx, y0, dy = grid
+    x, y = lon.astype(np.float64), lat.astype(np.float64)
+    scale = _slant_scale(theta, x.shape)
+    nimages = len(paths)
+    out = np.full((x.size, nimages), np.nan, dtype=np.float32)
+    stats = np.zeros((3, nimages))
+    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(scale)
+    if not ok.any():
+        return out, stats, 0
+    fx, fy = (x[ok] - x0) / dx, (y[ok] - y0) / dy
+    tol = 1e-9
+    outside = (fx < -tol) | (fx > width - 1 + tol) | (fy < -tol) | (fy > length - 1 + tol)
+    if outside.any():
+        west, east = sorted((x0, x0 + dx * (width - 1)))
+        south, north = sorted((y0, y0 + dy * (length - 1)))
+        raise ValueError(f'{int(outside.sum())} points are outside the GACOS maps (longitude {west:.4f} to {east:.4f}, '
+                         f'latitude {south:.4f} to {north:.4f}): request maps of a larger area')
+    # the window of the maps around the points of the block, one node more on every side
+    c0, c1 = max(int(np.floor(fx.min())) - 1, 0), min(int(np.ceil(fx.max())) + 2, width)
+    r0, r1 = max(int(np.floor(fy.min())) - 1, 0), min(int(np.ceil(fy.max())) + 2, length)
+
+    def ztd(k):
+        grid_k = np.memmap(paths[k], dtype='<f4', mode='r', shape=(length, width))
+        window = _gacos_values(grid_k[r0:r1, c0:c1])
+        del grid_k
+        return _gacos_ztd(x, y, window, x0 + c0 * dx, dx, y0 + r0 * dy, dy)
+
+    d_ref = ztd(ref)
+    for k in range(nimages):
+        d = d_ref if k == ref else ztd(k)
+        col = ((d - d_ref) * scale + 0.0).astype(np.float32)
+        out[:, k] = col
+        col = col[np.isfinite(col)].astype(np.float64)
+        stats[:, k] = col.size, col.sum(), (col * col).sum()
+    return out, stats, int((ok & np.isnan(out).any(axis=1)).sum())
+
+
+@mc_logger
+def pc_tropo_gacos(
+    gacos_dir:str,
+    lon:str,
+    lat:str,
+    theta:str,
+    out:str,
+    dates:list[str],
+    ref:int=0,
+    out_chunks:int=None,
+    processes=False,
+    n_workers=1,
+    threads_per_worker=4,
+):
+    """Line of sight displacement caused by the troposphere at the points, from the zenith delay maps of GACOS, relative to a reference image.
+
+    The delay of a point in an image is the zenith total delay of the map of GACOS of its date, interpolated
+    bilinearly over the nodes with a value (not the sea), divided by sin(theta). GACOS
+    (http://www.gacos.net) makes the maps on request, for an area, a time of the day and a list of dates; request
+    them at the time of the images, over an area around the points, all dates over the same area, as binary grids.
+
+    Parameters
+    ----------
+    gacos_dir : str
+        input: directory of the maps of GACOS, the binary grid YYYYMMDD.ztd and its header YYYYMMDD.ztd.rsc for every
+        date, all of one grid
+    lon : str
+        input: longitude of the points in degrees, shape (n_points,), floating point
+    lat : str
+        input: latitude of the points in degrees, shape (n_points,), floating point
+    theta : str
+        input: elevation angle of the look vector of the points in radians (90 degrees minus the incidence angle),
+        shape (n_points,), floating point (`load-gamma-look-vector`, then `ras2pc`)
+    out : str
+        output: line of sight displacement in millimeters that the troposphere causes in every image relative to the
+        image `ref`, shape (n_points, nimages), float32, chunks (out_chunks, 1): minus the change of the delay,
+        positive towards the satellite (a smaller delay); the column of `ref` is 0; the displacement corrected for the
+        troposphere is `disp` - `out` (`math`); nan where `lon`, `lat` or `theta` of the point is nan, or the four
+        nodes around it have no value in a map
+    dates : list of str
+        date of every image, YYYYMMDD, nimages dates: the `dates` of the metadata of `load-gamma-metadata`
+    ref : int, default: 0
+        the image the displacement is relative to, 0 .. nimages - 1: the `ref` of `unwrap-correct-closure-pc`
+    out_chunks : int, optional
+        point chunk size of `out`, that of `lon` by default; the points of a task
+    processes : default: False
+        use processes for the workers instead of threads
+    n_workers : default: 1
+        number of workers
+    threads_per_worker : default: 4
+        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 4 bytes per
+        point and image and the part of one map around its points
+    """
+    logger = logging.getLogger(__name__)
+    lon_zarr = zarr.open(lon, mode='r'); logger.zarr_info(lon, lon_zarr)
+    n_points = lon_zarr.shape[0]
+    for name, path in (('lon', lon), ('lat', lat), ('theta', theta)):
+        z = lon_zarr if name == 'lon' else zarr.open(path, mode='r')
+        if name != 'lon':
+            logger.zarr_info(path, z)
+        if not np.issubdtype(z.dtype, np.floating):
+            raise ArgumentError(f'{name} must be floating point, got {z.dtype}')
+        if z.shape != (n_points,):
+            raise ArgumentError(f'{name} must have shape ({n_points},), got shape {z.shape}')
+    dates = _gacos_dates(dates)
+    nimages = len(dates)
+    if nimages == 0:
+        raise ArgumentError('dates must have the date of at least one image')
+    if isinstance(ref, (bool, np.bool_)) or not isinstance(ref, (int, np.integer)) or not 0 <= ref < nimages:
+        raise ArgumentError(f'ref must be the index of one of the {nimages} images, got {ref!r}')
+    paths = [Path(gacos_dir) / f'{d}.ztd' for d in dates]
+    unique = list(dict.fromkeys(paths))
+    missing = [p for p in unique if not p.is_file()]
+    if missing:
+        raise ValueError(f'{gacos_dir}: no map of GACOS of {len(missing)} of the {len(unique)} dates of the images, e.g. '
+                         f'{missing[0].name}; request them from GACOS (http://www.gacos.net) as binary grids')
+    grid = _gacos_grid(paths[0])
+    for p in unique[1:]:
+        if _gacos_grid(p) != grid:
+            raise ValueError(f'{p} has another grid than {paths[0]}: request the maps of all dates over the same area')
+    width, length, x0, dx, y0, dy = grid
+    west, east = sorted((x0, x0 + dx * (width - 1)))
+    south, north = sorted((y0, y0 + dy * (length - 1)))
+    logger.info(f'{nimages} images from {dates[0]} to {dates[-1]}, relative to image {ref} ({dates[ref]}); maps of '
+                f'GACOS of {width} x {length} nodes (longitude {west:.4f} to {east:.4f}, latitude {south:.4f} to '
+                f'{north:.4f})')
+
+    if out_chunks is None:
+        out_chunks = lon_zarr.chunks[0]
+    out_zarr = zarr.open(out, mode='w', shape=(n_points, nimages), dtype=np.float32, chunks=(out_chunks, 1))
+    logger.zarr_info(out, out_zarr)
+    images = slice(0, nimages)
+    tasks = []
+    for start in range(0, n_points, out_chunks):
+        points = slice(start, min(start + out_chunks, n_points))
+        tasks.append(([Chunk(p, (points,)) for p in (lon, lat, theta)], [Chunk(out, (points, images))]))
+    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        results = ex.map_chunks(_gacos_task, tasks, desc='point blocks', paths=[str(p) for p in paths], grid=grid,
+                                ref=int(ref))
+    count, total, squares = np.sum([r[0] for r in results], axis=0)
+    no_value = sum(r[1] for r in results)
+    if no_value:
+        logger.warning(f'{no_value} points have no delay in an image (the nodes around them have no value, e.g. the '
+                       'sea): nan')
     with np.errstate(invalid='ignore', divide='ignore'):
         std = np.sqrt(np.maximum(squares / count - (total / count) ** 2, 0))
     others = np.delete(std, ref)

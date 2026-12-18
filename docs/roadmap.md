@@ -82,17 +82,18 @@ alpha from the profiles of ERA5 instead of the defaults. Points need a grid for 
 
 Step 3 of decision 0048: corrections of every image from models or external data, each optional, each a field per
 image at the points that is subtracted from the displacement before the spatial reference. The troposphere from ERA5
-(decision 0051) and from the displacement (decision 0053), the solid earth tides (decision 0056) and the ionosphere
-from the global ionosphere maps of JPL (decision 0057) are done. Left, in this order:
+(decision 0051), from GACOS (decision 0058) and from the displacement (decision 0053), the solid earth tides (decision
+0056) and the ionosphere from the global ionosphere maps of JPL (decision 0057) are done. Left:
 
-- Troposphere from GACOS: the zenith delays of GACOS (files the user orders from the GACOS website), interpolated at
-  the points like ERA5, as an alternative to it.
 - Solid earth tides at the time of every point (zero Doppler time from the orbits, as `load-gamma-bperp`) instead of
   one time per image (decision 0056): within 12 s of the centre time the error is at most 0.5 mm, more for stacks
   of several frames.
 - Ionosphere (decision 0057): other maps, the high resolution maps of JPL (JPLH, 2 by 2 degrees, every hour, from
   2023-12-11 on), CODE or the 15 minute maps of UPC (LZW compressed), the rapid maps for the weeks before the final
   ones; the split spectrum method for the smaller structures, strong ionosphere and L band.
+- GACOS (decision 0058): its GeoTIFF files (smaller, but their pixel registration is not documented and the example of
+  GACOS does not settle it), the heights of the points instead of those of the DEM of GACOS (about 0.05 mm per meter
+  of difference between two images).
 
 ## Next stages of decision 0012
 
