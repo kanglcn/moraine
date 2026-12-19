@@ -3,6 +3,20 @@
 Planned features that are not started yet, with the reason for them. When one is started it gets a branch
 and, if it is a design choice, a record in `docs/decisions/`; remove it here when it is merged.
 
+## Loading the results of GMTSAR and other processors
+
+Decision 0061: every processor gets a loader that writes the files of `raw/`; GAMMA and ISCE2 topsStack have one. GMTSAR
+is next. Its aligned images (`F?/SLC/*.SLC`, 16 bit integer complex, with `.PRM` and `.LED` files) are not flattened,
+and it gives the coordinates of the DEM posts only (`topo/trans.dat`), so its loader needs two things more:
+
+- the flattening phase, 4 pi/wavelength times the difference of the ranges to every pixel, from the orbits
+  (`moraine/api/utils_/orbit.py` has the zero Doppler geometry), which would also replace `phase_sim_orb` of GAMMA,
+  the slowest part of its load;
+- the longitude, latitude and height of every pixel from the orbit of the reference and a DEM.
+
+Its subswaths are separate stacks. Then, as needed and after a look at real files: geocoded SLC stacks (OPERA CSLC-S1,
+COMPASS), SNAP, NISAR, and stripmapStack and alosStack of ISCE2.
+
 ## Detection of decorrelated images
 
 Unwrapping (`emcf-pc`, `mcf-pc`) fails where images are decorrelated, e.g. by snow; such images can be

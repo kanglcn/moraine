@@ -9,6 +9,27 @@ decision record, since every stored result depends on them.
 - rslc stack: `(nlines, width, nimages)` complex64, images in date order.
 - nan marks missing data.
 
+## Loaded data
+
+What every loader writes to `WORK/raw/` (decision 0061); the later steps read nothing else of the SAR processor. (nlines,
+width) is the radar grid of the reference image; stacks have the images in date order.
+
+| file | shape, dtype | one element |
+|---|---|---|
+| `rslc.zarr` | (nlines, width, nimages) complex64 | coregistered SLC without the phase of the flat earth and the topography: the interferogram of two images has neither; nan where there is no data |
+| `lat.zarr`, `lon.zarr` | (nlines, width) float64 | latitude and longitude, degrees (WGS84) |
+| `hgt.zarr` | (nlines, width) float32 | height above the WGS84 ellipsoid, m |
+| `theta.zarr`, `phi.zarr` | (nlines, width) float32 | elevation angle above the horizontal and orientation angle counterclockwise from east of the vector from the pixel to the satellite, rad |
+| `range.zarr` | (nlines, width) float32 | slant range, m |
+| `bperp.zarr` | (nlines, width, nimages) float32 | perpendicular baseline relative to the reference image, m, positive upwards; 0 for the reference image |
+| `e.zarr`, `n.zarr` | (nlines, width) float64 | web mercator coordinates, m (`transform`) |
+
+`meta.toml`: `dates` (nimages strings YYYYMMDD), `times` (nimages UTC date-times, when the satellite saw the centre of
+the scene), `radar_wavelength`, `range_pixel_spacing` (slant range) and `azimuth_pixel_spacing` (on the ground) in m,
+`lonlat_bbox` (degrees) and `merca_bbox` (web mercator, m) around the data, [west, south, east, north], and
+`perpendicular_baseline` (nimages values in m at the scene centre, relative to the reference image). A loader may add
+keys of its own.
+
 ## Chunks
 
 Decision 0019.

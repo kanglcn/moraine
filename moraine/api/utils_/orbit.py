@@ -203,6 +203,30 @@ if is_cuda_available():
         if i < lon.shape[0]:
             _bperp_point(i, lon, lat, hgt, tt, pos, vel, ref, out)
 
+def _seen_from(lon, lat, hgt, orbit_time, orbit_pos, orbit_vel):
+    """the satellite of every image when it sees one point (degrees, degrees, m; zero Doppler): time (s, shape
+    (nimages,)), position (m) and velocity (m/s), shapes (nimages, 3); nan where it does not see the point within the
+    times of its state vectors. The orbits are those of `bperp`."""
+    point = _geodetic_to_ecef(lon, lat, hgt)[:3]
+    out = []
+    for orbit in zip(orbit_time, orbit_pos, orbit_vel):
+        n_out = int(np.ceil((orbit[0][-1] - orbit[0][0])/_STEP)) + 1
+        out.append(_zero_doppler(*(np.ascontiguousarray(a) for a in _resample(*orbit, n_out)), *point))
+    out = np.array(out)
+    return out[:, 0], out[:, 1:4], out[:, 4:7]
+
+def _ground_speed(lon, lat, hgt, orbit_time, orbit_pos, orbit_vel):
+    """speed (m/s) on the ground of the point that the satellite of one orbit sees at a constant slant range and height,
+    at the point (degrees, degrees, m): the azimuth pixel spacing is this speed times the azimuth time interval; the
+    orbit is one of those of `bperp`"""
+    t, sat, vel = (a[0] for a in _seen_from(lon, lat, hgt, orbit_time[None], orbit_pos[None], orbit_vel[None]))
+    point = _geodetic_to_ecef(lon, lat, hgt)
+    acc = np.array([np.interp(t, orbit_time, np.gradient(v, orbit_time)) for v in orbit_vel.T])
+    los = sat - point[:3]
+    # the velocity of the point: perpendicular to the line of sight (constant range) and to the vertical (constant
+    # height), and the time derivative of los.vel = 0 (zero Doppler)
+    return float(np.linalg.norm(np.linalg.solve([los, point[3:], vel], [0, 0, vel.dot(vel) + los.dot(acc)])))
+
 def bperp(
     lon:np.ndarray,
     lat:np.ndarray,

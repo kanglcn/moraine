@@ -67,6 +67,14 @@ NCAR archive, needs none):
 pip install 'moraine[era5]'
 ```
 
+## ISCE2 stacks
+
+Loading stacks of ISCE2 topsStack ([01 for ISCE2](../workflows/01_load_isce2.md)) needs rasterio, not ISCE2 itself:
+
+```bash
+pip install 'moraine[isce2]'
+```
+
 ## GAMMA
 
 Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`, `mkgrid`, `pt2geo`,

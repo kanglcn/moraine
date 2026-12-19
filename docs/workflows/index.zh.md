@@ -32,6 +32,8 @@ moraine run examples/10_export.toml --workdir WORK
 | `examples/09_velocity.toml` | [09 速度](09_velocity.md) | 每个点的速度及其标准差 | `WORK/disp/` |
 | `examples/10_export.toml` | [10 导出](10_export.md) | 供 GIS 软件打开的点文件 GeoPackage | `WORK/disp/` |
 
+ISCE2（topsStack）的结果用 `examples/01_load_isce2.toml`（[指南](01_load_isce2.md)）代替 `01_load` 载入，其余文件不变。
+
 可选改正，彼此独立，由 `07_displacement` 一次减掉：
 
 | pipeline | 指南 | 做什么 |

@@ -102,14 +102,14 @@ moraine run FILE            pipeline：按顺序运行各步，跳过没有变�
 `chunks` 调小，或者减少同时运行的任务。
 
 能放进内存的数据（一小块裁剪、一次测试）直接用 API 函数更快：不用读写 zarr，也不用启动 worker。有些命令没有自己的
-API 函数：载入 GAMMA 结果、金字塔，以及对内存中的数组一行 numpy 就能完成的数据操作（`math`、`pc-logic-ras`、
+API 函数：载入 GAMMA 和 ISCE2 结果、金字塔，以及对内存中的数组一行 numpy 就能完成的数据操作（`math`、`pc-logic-ras`、
 `pc-select-data`、`pc-concat` 等）。
 
 ## 处理链
 
 示例 pipeline 实现了一条常见的处理链；每一步都是一条命令，都可以替换：
 
-1. **载入** GAMMA 结果到 zarr：去平去地形的 rslc 堆栈、坐标、视向量、元数据（[01](../workflows/01_load.md)）。
+1. **载入** GAMMA 或 ISCE2 结果到 zarr：去平去地形的 rslc 堆栈、坐标、视向量、元数据（[01](../workflows/01_load.md)，[ISCE2 的 01](../workflows/01_load_isce2.md)）。
 2. **PS 候选点**：幅度离差指数，以及 Noise2Fringe 滤波后干涉图的时间相干性（[02](../workflows/02_ps.md)）。
 3. **DS**：统计同质像元（KS 检验）、DS 候选点、相干矩阵、带自适应正则化的 EMI 相位连接，按加权时间相干性和
    相干像对的连通性筛选 DS（[03](../workflows/03_ds.md)）。

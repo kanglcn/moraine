@@ -2,6 +2,8 @@
 
 Pipeline: `examples/01_load.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/01_load.ipynb`.
 
+For stacks of ISCE2 (topsStack) run [`01_load_isce2`](01_load_isce2.md) instead.
+
 ## Input
 
 A GAMMA processing directory with co-registered SLCs and geocoding products:
