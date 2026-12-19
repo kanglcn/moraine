@@ -560,6 +560,24 @@ def test_closure_after_unwrapping_islands():
     assert w1 < 0.9 * w0 and e1 <= e0 * 1.01                             # measured 2026-09-30: 0.033 -> 0.027
 
 
+def test_closure_points_with_values_that_are_not_finite():
+    """nan at the points where `unw` or `ph` has a value that is not finite; the other points as without them."""
+    d, pairs, exact = islands_exact()
+    wrong = exact.copy()
+    wrong[d['island'] == 1, 4] += 2 * np.pi
+    expected = mr.unwrap_correct_closure_pc(d['x'], d['y'], d['ph'], wrong, pairs)
+    ph = d['ph'].copy()
+    wrong[7, 3] = np.nan
+    wrong[8] = np.nan
+    wrong[9, 0] = np.inf
+    ph[11, 5] = np.nan
+    result = mr.unwrap_correct_closure_pc(d['x'], d['y'], ph, wrong, pairs)
+    bad = [7, 8, 9, 11]
+    for r, e in zip(result[:3], expected):
+        assert np.isnan(r[bad]).all()
+        np.testing.assert_array_equal(np.delete(r, bad, axis=0), np.delete(e, bad, axis=0))
+
+
 def test_closure_without_loops_and_errors():
     d, pairs, exact = islands_exact()
     seq = np.c_[np.arange(11), np.arange(1, 12)]

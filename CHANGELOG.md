@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+Values without phase at some points: `unwrap-correct-closure-pc` (API `unwrap_correct_closure_pc`) never ended when `unw_ph` had a nan; the points with a value of `ph` or `unw_ph` that is not finite are now nan in the image phases and the two fractions, the others are corrected, and the command logs a warning with their number. `temp_coh` and `pc_su_dem_error` raised a SystemError on the CPU for a value of 0 in the interferograms or the images; they give nan at these points, as on the GPU
+
 `uncompress_coh` works with any valid network of image pairs: it took the secondary image of the last pair for the last image of the stack, so a network such as (0, 1), (0, 3), (1, 2) raised an IndexError (with cupy arrays the coherence could go to the wrong images). `rslc2amp`, `calamp` and `intf` take arrays that are not contiguous in memory, e.g. one image `amp[..., 0]` of a stack; they raised a numba TypingError
 
 The docstrings of all public functions give their inputs and outputs with shapes and dtypes, and the titles of the manual pages of `tropo`, `iono`, `ts` and `plot` are no longer cut

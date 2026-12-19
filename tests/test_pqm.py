@@ -42,6 +42,25 @@ def test_temp_coh_keeps_inputs(rng):
         np.testing.assert_array_equal(s_in, s.reshape(*shape, -1))
 
 
+def test_temp_coh_of_points_without_phase(rng, gpu):
+    """A value of 0 or nan has no phase: the temporal coherence of its point is nan, that of the others as without it."""
+    pairs = mr.TempNet.from_bandwidth(6, 2).image_pairs
+    s = np.exp(1j * rng.normal(0, 1, (20, 6))).astype(np.complex64)
+    intf = (s[:, pairs[:, 0]] * s[:, pairs[:, 1]].conj() * np.exp(1j * rng.normal(0, 0.5, (20, 9)))).astype(np.complex64)
+    expected = temp_coh(intf, s, pairs)
+    s[3, 2] = 0
+    intf[5, 1] = 0
+    s[8, 0] = np.nan
+    if gpu:
+        import cupy as cp
+        t = cp.asnumpy(temp_coh(cp.asarray(intf), cp.asarray(s), pairs))
+    else:
+        t = temp_coh(intf, s, pairs)
+    np.testing.assert_array_equal(np.flatnonzero(np.isnan(t)), [3, 5, 8])
+    keep = np.setdiff1d(np.arange(20), [3, 5, 8])
+    np.testing.assert_allclose(t[keep], expected[keep], rtol=1e-5)
+
+
 # ---------------------------------------------------------------- DEM error relative to the neighbourhood
 
 S1_WAVELENGTH = 0.0555
@@ -128,12 +147,14 @@ def test_pc_su_dem_error_nan():
     args['rslc'][3, 7] = np.nan
     args['bperp'][8, 2] = np.nan
     args['slant_range'][12] = np.nan
+    args['rslc'][30, 4] = 0                                         # a value of 0 has no phase
+    args['intf'][31, 4] = 0
     args['bperp'][20] = 4.0                                         # equal baselines: no DEM error to fit
     dh, t_coh = mr.pc_su_dem_error(**args)
-    assert np.isnan(dh[[3, 8, 12, 20]]).all() and np.isnan(t_coh[[3, 8, 12]]).all()
+    assert np.isnan(dh[[3, 8, 12, 20, 30, 31]]).all() and np.isnan(t_coh[[3, 8, 12, 30, 31]]).all()
     plain = mr.temp_coh(args['intf'], args['rslc'], args['image_pairs'])
     np.testing.assert_allclose(t_coh[20], plain[20], rtol=1e-5)
-    keep = np.setdiff1d(np.arange(50), [3, 8, 12, 20])
+    keep = np.setdiff1d(np.arange(50), [3, 8, 12, 20, 30, 31])
     np.testing.assert_allclose(dh[keep], dh_true[keep], atol=1e-4)
 
 

@@ -11,6 +11,12 @@ from .utils_.jit import ngpjit, ngjit
 from .tnet import TempNet
 from .utils_.errors import ArgumentError
 
+@ngjit
+def _unit(z):
+    """z/|z|, nan for 0 (numba raises an error for the division)"""
+    a = abs(z)
+    return z/a if a > 0 else z*np.float32(np.nan)
+
 @ngpjit
 def _temp_coh_pc_numba(
     intf:np.ndarray,
@@ -34,12 +40,12 @@ def _temp_coh_pc_numba(
         # unit amplitude values in local variables: the inputs are not changed
         rslc_ = np.empty(nimages, dtype=rslc.dtype)
         for j in range(nimages):
-            rslc_[j] = rslc[i,j]/abs(rslc[i,j])
+            rslc_[j] = _unit(rslc[i,j])
         _t_coh = np.complex64(0.0)
         for j in range(n_image_pairs):
             n, k = image_pairs[j,0],image_pairs[j,1]
             rslc_intf_ = np.conjugate(rslc_[n])*rslc_[k]
-            diff_ph = intf[i,j]/abs(intf[i,j])*rslc_intf_
+            diff_ph = _unit(intf[i,j])*rslc_intf_
             _t_coh += diff_ph
         _t_coh = np.abs(_t_coh)/n_image_pairs
         temp_coh[i] = _t_coh
@@ -95,7 +101,8 @@ def temp_coh(
     Returns
     -------
     np.ndarray
-        temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1, numpy or cupy like `intf`
+        temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1, numpy or cupy like `intf`; nan where
+        `intf` or `rslc` has a value that is nan or 0 (no phase)
     """
     xp = get_array_module(intf)
     if intf.ndim != rslc.ndim:
@@ -144,7 +151,7 @@ def _su_dem_error_numba(intf, rslc, ref, sec, bperp, factor, max_dh, dh, t_coh):
         a_max = 0.0
         for k in range(n_pairs):
             x, u, v = intf[i, k], rslc[i, ref[k]], rslc[i, sec[k]]
-            d = x/abs(x)*np.conj(u)/abs(u)*v/abs(v)
+            d = _unit(x)*np.conj(_unit(u))*_unit(v)
             diff[k] = d
             a[k] = factor[i]*(bperp[i, ref[k]] - bperp[i, sec[k]])
             if not (np.isfinite(d.real) and np.isfinite(d.imag) and np.isfinite(a[k])):
@@ -304,11 +311,11 @@ def pc_su_dem_error(
     -------
     dh : np.ndarray
         DEM error relative to the neighbourhood in meters, shape (n_points,), float32: the height of the point minus
-        that of its neighbourhood in `intf`, positive above it; nan where an input of the point is not finite or the
-        baselines of all its image pairs are equal
+        that of its neighbourhood in `intf`, positive above it; nan where an input of the point is not finite,
+        `intf` or `rslc` has a value of 0 (no phase) or the baselines of all its image pairs are equal
     t_coh : np.ndarray
         temporal coherence of the point without the term of `dh`, shape (n_points,), float32, 0 .. 1 (nan where an
-        input is not finite)
+        input is not finite or has no phase)
     """
     image_pairs = _check_su_inputs(intf, rslc, bperp, slant_range, theta, wavelength, image_pairs, max_dh)
     n_points = rslc.shape[0]

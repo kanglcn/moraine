@@ -186,8 +186,15 @@ def _closure_ts(ph, unw, unw_in, pairs, order, parent, ref):
         worst = 0.0
         for k in range(K):
             c = (unw[i, k] - (ang[pairs[k, 0]] - ang[pairs[k, 1]])) / _TWO_PI
+            if not np.isfinite(c):
+                worst = np.nan
+                break
             m[k] = -int(np.round(c))
             worst = max(worst, abs(c + m[k]))
+        if np.isnan(worst):
+            ts[i, :] = np.nan
+            frac[i] = np.nan
+            continue
         dev[i] = worst
         z = np.empty(K, np.int64)
         _l1_fit(pairs, m, cost, order, parent, z)
@@ -233,8 +240,14 @@ def _closure_estimate(ph, unw, pairs, order, parent):
             za = ph[i, pairs[k, 0]]
             zb = ph[i, pairs[k, 1]]
             c = (unw[i, k] - (np.arctan2(za.imag, za.real) - np.arctan2(zb.imag, zb.real))) / _TWO_PI
+            if not np.isfinite(c):
+                worst = np.nan
+                break
             m[k] = -int(np.round(c))
             worst = max(worst, abs(c + m[k]))
+        if np.isnan(worst):
+            frac[i] = np.nan
+            continue
         dev[i] = worst
         z = np.empty(K, np.int64)
         _l1_fit(pairs, m, cost, order, parent, z)
@@ -365,7 +378,8 @@ def unwrap_correct_closure_pc(
     ts : np.ndarray
         unwrapped phase of every image relative to image `ref` in radians, shape (n_points, nimages),
         np.float32; ts[:, ref] is 0; rewrapped, ts[:, j] is the phase of ph[:, j] * conj(ph[:, ref]); the
-        corrected interferogram (a, b) is ts[:, a] - ts[:, b]
+        corrected interferogram (a, b) is ts[:, a] - ts[:, b]; nan at the points where `ph` or `unw` has a value that
+        is not finite, as the two fractions
     misclosure_fraction : np.ndarray
         fraction of the interferograms of every point that do not fit the loops before the correction,
         shape (n_points,), np.float32, 0..1; 0 where every loop closes

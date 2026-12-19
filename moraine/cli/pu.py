@@ -391,7 +391,8 @@ def unwrap_correct_closure_pc(
     ts : str
         output: unwrapped phase of every image relative to image `ref` in radians, shape (n_points, nimages),
         float32, chunks (out_chunks, 1); ts[:, ref] is 0; rewrapped, ts[:, j] is the phase of
-        ph[:, j] * conj(ph[:, ref]); the corrected interferogram (a, b) is ts[:, a] - ts[:, b]
+        ph[:, j] * conj(ph[:, ref]); the corrected interferogram (a, b) is ts[:, a] - ts[:, b]; nan at the points
+        where `ph` or `unw_ph` has a value that is not finite, as the two fractions
     range_pixel_spacing : float
         range pixel spacing in meters
     azimuth_pixel_spacing : float
@@ -516,7 +517,7 @@ def unwrap_correct_closure_pc(
 
         per_block([unw_zarr], estimate, 'per point corrections')
         logger.info(f'loops do not close at {np.mean(mis > 0):.1%} of the points, mean fraction of interferograms '
-                    f'that do not fit {mis.mean():.3f}')
+                    f'that do not fit {np.nanmean(mis):.3f}')
 
         # correction per region and interferogram, in threads
         cor_zarr = zarr.open(str(tmp / 'cor.zarr'), mode='w', shape=(n_points, n_pairs), dtype=np.float32,
@@ -547,7 +548,9 @@ def unwrap_correct_closure_pc(
 
     per_block([cor_zarr, unw_zarr], image_phases, 'image phases')
     logger.info(f'unw_ph changed at {np.mean(chg > 0):.1%} of the points, mean fraction of changed interferograms '
-                f'{chg.mean():.4f}')
+                f'{np.nanmean(chg):.4f}')
+    if np.isnan(chg).any():
+        logger.warning(f'{np.isnan(chg).sum()} points with a value that is not finite in ph or unw_ph: nan')
     if change_fraction is not None:
         z = zarr.open(change_fraction, mode='w', shape=(n_points,), dtype=np.float32, chunks=(out_chunks,))
         logger.zarr_info(change_fraction, z)
