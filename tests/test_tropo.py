@@ -547,8 +547,7 @@ def ncar_archive(tmp_path, monkeypatch):
             raise FileNotFoundError(url)
         return open(files[url], 'rb')
     monkeypatch.setattr(ctr, '_ncar_file', opener)
-    monkeypatch.setattr(ctr, 'Executor', lambda n_workers=None, threads_per_worker=None, processes=None:
-                        mc.executor.Executor(n_workers=n_workers, threads_per_worker=threads_per_worker))
+    monkeypatch.setattr(ctr, 'Executor', lambda processes=None, **kwargs: mc.executor.Executor(**kwargs))
     return add
 
 

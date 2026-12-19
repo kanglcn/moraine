@@ -11,19 +11,14 @@ import moraine as mr
 from ..api.utils_.times import _times
 from ..api.tide import _check_time
 from .logging import mc_logger
-from .utils_ import ArgumentError
+from .utils_ import ArgumentError, image_sums
 from .executor import Executor, Chunk
 
 
 def _tide_task(lon, lat, theta, phi, **kwargs):
-    """the tides of a block of points, and per image the number, sum and sum of squares of its finite values"""
+    """the tides of a block of points, and their sums per image"""
     tide = mr.pc_solid_tide(lon, lat, theta, phi, **kwargs)
-    stats = np.zeros((3, tide.shape[1]))
-    for k in range(tide.shape[1]):             # one column at a time: no copy of the whole block
-        col = tide[:, k]
-        col = col[np.isfinite(col)].astype(np.float64)
-        stats[:, k] = col.size, col.sum(), (col * col).sum()
-    return tide, stats
+    return tide, image_sums(tide)
 
 
 @mc_logger
@@ -36,9 +31,10 @@ def pc_solid_tide(
     times:list[str],
     ref:int=0,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Line of sight displacement caused by the solid earth tides at the points, relative to a reference image.
 
@@ -70,15 +66,18 @@ def pc_solid_tide(
         the image the displacement is relative to, 0 .. nimages - 1: the `ref` of `unwrap-correct-closure-pc`
     out_chunks : int, optional
         point chunk size of `out`, that of `lon` by default; the points of a task
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 4 bytes per
-        point and image
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (blocks of `out_chunks` points) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 4 bytes per point and image
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     lon_zarr = zarr.open(lon, mode='r'); logger.zarr_info(lon, lon_zarr)
     n_points = lon_zarr.shape[0]
     for name, path in (('lon', lon), ('lat', lat), ('theta', theta), ('phi', phi)):
@@ -109,7 +108,7 @@ def pc_solid_tide(
     for start in range(0, n_points, out_chunks):
         points = slice(start, min(start + out_chunks, n_points))
         tasks.append(([Chunk(p, (points,)) for p in (lon, lat, theta, phi)], [Chunk(out, (points, images))]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         stats = ex.map_chunks(_tide_task, tasks, desc='point blocks', times=t_img, ref=int(ref))
     count, total, squares = np.sum([s[0] for s in stats], axis=0)
     with np.errstate(invalid='ignore', divide='ignore'):

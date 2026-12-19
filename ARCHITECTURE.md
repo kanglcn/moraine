@@ -50,7 +50,7 @@ moraine/api/       numpy / cupy arrays in memory              (API layer)
 | `moraine/api/__init__.py` | re-exports the public names of the foundations and stages below (`__all__`) | |
 | *internal utilities* | | |
 | `moraine/api/utils_/__init__.py` | internal utilities, not re-exported as `moraine.*`; re-exports the names of `jit.py`, `device.py` and `errors.py` as `moraine.api.utils_.*` | |
-| `moraine/api/utils_/jit.py` | numba decorators with the compiled code cached by source hash (decision 0029) | `mjit`, `ngjit`, `ngpjit`, `mcuda_jit` |
+| `moraine/api/utils_/jit.py` | numba decorators with the compiled code cached by source hash (decision 0029); the start of a CUDA kernel with one thread per point (decision 0060) | `mjit`, `ngjit`, `ngpjit`, `mcuda_jit`, `launch_per_point` |
 | `moraine/api/utils_/device.py` | GPU detection, numpy / cupy dispatch, available cores and memory | `is_cuda_available`, `get_array_module`, `get_mem_avail` |
 | `moraine/api/utils_/errors.py` | the error of wrong arguments, a ValueError that the command line reports as a usage error (decision 0052) | `ArgumentError` |
 | `moraine/api/utils_/chunk.py` | slices and halos for chunkwise processing of rasters and point clouds | `chunkwise_slicing_mapping`, `chunkwise_knn_mapping` |

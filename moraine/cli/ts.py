@@ -11,17 +11,17 @@ import numpy as np
 import zarr
 
 import moraine as mr
+from ..api.utils_.device import get_array_module
 from ..api.ts import _days, _date_list, _excluded, _periods, _velocity_design
 from .logging import mc_logger
 from .executor import Executor, Chunk
 from .utils_ import ArgumentError
 
 
-def _reference_column(pc_part, out_part, ref, method):
-    """subtract the reference value of one column of a point cloud, write it and return the reference value"""
-    out, value = mr.pc_reference(pc_part.read(), ref, method)
-    out_part.write(out)
-    return np.asarray(value).reshape(-1)
+def _reference_column(column, ref, method):
+    """one column of a point cloud minus its reference value, and the reference value"""
+    out, value = mr.pc_reference(column, ref, method)
+    return out, value.reshape(-1)
 
 
 @mc_logger
@@ -33,9 +33,10 @@ def pc_reference(
     method:str='median',
     ref_value:str=None,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Point cloud data relative to a reference: the reference value of every image is subtracted from it.
 
@@ -66,14 +67,18 @@ def pc_reference(
         unit of `pc`
     out_chunks : int, optional
         point chunk size of `out`, that of `pc` by default
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (images) a worker processes at the same time; a task holds two images of all points
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (images) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds two images of all points
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     if (ref_mask is None) == (ref_point is None):
         raise ArgumentError('give the reference with exactly one of `ref_mask` and `ref_point`')
     if method not in ('median', 'mean'):
@@ -108,12 +113,11 @@ def pc_reference(
 
     def part(path, col):
         return Chunk(path, (slice(0, n_points),) if col is None else (slice(0, n_points), col))
+    tasks = [([part(pc, col)], [part(out, col)]) for col in columns]
     # one task per image: the whole column in, the whole column out (whole chunks of `out`)
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
-        ref_shared = ex.put(ref)
-        values = ex.map(_reference_column, [(part(pc, col), part(out, col), ref_shared, method) for col in columns],
-                        desc='images')
-    values = np.concatenate(values)
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        values = ex.map_chunks(_reference_column, tasks, desc='images', ref=ex.put(ref), method=method)
+    values = np.concatenate([v[0] for v in values])
     logger.info(f'reference values: min {np.min(values):.4g}, median {np.median(values):.4g}, max {np.max(values):.4g}')
     if ref_value is not None:
         z = zarr.open(ref_value, mode='w', shape=values.shape, dtype=values.dtype, chunks=values.shape)
@@ -128,9 +132,10 @@ def pc_disp(
     out:str,
     wavelength:float,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Line of sight displacement in millimeters from unwrapped phase of point clouds.
 
@@ -148,14 +153,18 @@ def pc_disp(
         e.g. 0.0554658 for Sentinel-1)
     out_chunks : int, optional
         point chunk size of `out`, that of `pc` by default
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (images) a worker processes at the same time; a task holds two images of all points
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (images) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds two images of all points
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     wavelength = float(wavelength)
     if not 0 < wavelength < 1:
         raise ArgumentError(f'wavelength must be in meters, between 0 and 1, got {wavelength}')
@@ -174,7 +183,7 @@ def pc_disp(
     n_points = pc_zarr.shape[0]
     columns = [(slice(0, n_points), slice(k, k + 1)) for k in range(pc_zarr.shape[1])] if pc_zarr.ndim == 2 else [None]
     tasks = [([Chunk(pc, sl)], [Chunk(out, sl)]) for sl in columns]
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         ex.map_chunks(mr.pc_disp, tasks, desc='images', wavelength=wavelength)
     logger.info('done.')
 
@@ -190,9 +199,10 @@ def pc_sc_dem_error(
     dates:list[str],
     ref:int=0,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Spatially correlated DEM error of every point from its displacement time series, and the displacement without it.
 
@@ -235,15 +245,18 @@ def pc_sc_dem_error(
         `unwrap-correct-closure-pc`
     out_chunks : int, optional
         point chunk size of `dh` and `out`, that of `disp` by default; the points of a task
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 50 bytes per
-        point and image
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (blocks of `out_chunks` points) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 50 bytes per point and image (70 on the GPU)
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     disp_zarr = zarr.open(disp, mode='r'); logger.zarr_info(disp, disp_zarr)
     if disp_zarr.ndim != 2:
         raise ArgumentError(f'disp must have shape (n_points, nimages), got shape {disp_zarr.shape}')
@@ -278,7 +291,7 @@ def pc_sc_dem_error(
         points = slice(start, min(start + out_chunks, n_points))
         tasks.append(([Chunk(disp, (points, images)), Chunk(bperp, (points, images)), Chunk(slant_range, (points,)),
                        Chunk(theta, (points,))], [Chunk(dh, (points,)), Chunk(out, (points, images))]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         ex.map_chunks(mr.pc_sc_dem_error, tasks, desc='point blocks', dates=dates, ref=int(ref))
     values = dh_zarr[:]                 # 4 bytes per point, for the log
     values = values[np.isfinite(values)]
@@ -294,12 +307,13 @@ def pc_sc_dem_error(
 def _velocity_block(disp, mask, dates, exclude, periods):
     """`pc_velocity` of a block of points, and the sums of the squared residuals of every image over the points of
     `mask` (all points for None) with their numbers"""
+    xp = get_array_module(disp)
     velocity, velocity_std, rms, coef, residual = mr.pc_velocity(disp, dates, exclude, periods)
     if mask is not None:
         residual = residual[mask]
-    ok = np.isfinite(residual)
-    residual = np.where(ok, residual, 0)
-    sq = np.einsum('ik,ik->k', residual, residual, dtype=np.float64)
+    ok = xp.isfinite(residual)
+    residual = xp.where(ok, residual, 0)
+    sq = xp.einsum('ik,ik->k', residual, residual, dtype=np.float64)
     return velocity, velocity_std, rms, coef, sq, ok.sum(axis=0)
 
 
@@ -316,9 +330,10 @@ def pc_velocity(
     exclude:list[str]=None,
     periods:list[float]|str=None,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Velocity of every point from its displacement time series: least squares of a straight line in time, plus
     optional periodic terms.
@@ -366,15 +381,18 @@ def pc_velocity(
         semiannual terms; none by default (a straight line)
     out_chunks : int, optional
         point chunk size of the outputs, that of `disp` by default; the points of a task
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 30 bytes per
-        point and image
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (blocks of `out_chunks` points) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 30 bytes per point and image (50 on the GPU)
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     disp_zarr = zarr.open(disp, mode='r'); logger.zarr_info(disp, disp_zarr)
     if disp_zarr.ndim != 2:
         raise ArgumentError(f'disp must have shape (n_points, nimages), got shape {disp_zarr.shape}')
@@ -416,7 +434,7 @@ def pc_velocity(
                       [Chunk(velocity, (points,)), Chunk(velocity_std, (points,)),
                        None if rms is None else Chunk(rms, (points,)),
                        None if coef is None else Chunk(coef, (points, slice(0, p)))]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         sums = ex.map_chunks(_velocity_block, tasks, desc='point blocks', dates=dates,
                              exclude=list(np.asarray(dates)[excluded]), periods=periods)
 

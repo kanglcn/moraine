@@ -316,7 +316,7 @@ def test_cli_download_ionex(tmp_path, jpl_server):
     assert sorted(p.name for p in out.iterdir()) == ['JPLG0020.19I.gz', 'JPLG0140.19I.gz']
 
 
-def test_cli_pc_iono_tec(tmp_path):
+def test_cli_pc_iono_tec(tmp_path, gpu):
     """across midnight: the images take the maps of their days, which agree at 24:00 / 00:00 here"""
     ionex = tmp_path / 'ionex'
     ionex.mkdir()
@@ -332,12 +332,12 @@ def test_cli_pc_iono_tec(tmp_path):
     out = str(tmp_path / 'iono.zarr')
     imgs = ['2019-01-02T05:12:13Z', '2019-01-02T23:30:00Z', '2019-01-03T00:00:00Z', '2019-01-03T00:45:00Z']
     mc.pc_iono_tec(str(ionex), paths['lon'], paths['lat'], paths['theta'], paths['phi'], out, imgs, WAVELENGTH,
-                   ratio=0.9, ref=1, out_chunks=512)
+                   ratio=0.9, ref=1, out_chunks=512, cuda=gpu)
     z = zarr.open(out, mode='r')
     assert z.dtype == np.float32 and z.shape == (1000, 4) and z.chunks == (512, 1)
     expect = mr.pc_iono_tec(*(a.astype(np.float32) for a in (lon, lat, theta, phi)), imgs, WAVELENGTH,
                             np.stack(all_tec), all_times, LAT, LON, ratio=0.9, ref=1)
-    np.testing.assert_allclose(z[:], expect, rtol=0, atol=1e-5)
+    np.testing.assert_allclose(z[:], expect, rtol=0, atol=1e-4 if gpu else 1e-5)
     np.testing.assert_array_equal(z[:, 1], 0)
     # a day without file: a processing error
     with pytest.raises(ValueError, match=re.escape(f'{ionex}: no IONEX file of 1 of the 2 days of the images, e.g. '

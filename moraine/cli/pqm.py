@@ -37,7 +37,8 @@ def temp_coh(
         input: rslc stack or phase history, complex64, shape (n_points, nimages) or (nlines, width,
         nimages)
     t_coh : str, optional
-        output: temporal coherence, shape (n_points,) or (nlines, width)
+        output: temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1; nan where `intf` or `rslc` has a
+        value that is nan or 0 (no phase)
     image_pairs : np.ndarray, optional
         image pairs (reference, secondary) of `intf`, shape (n_image_pairs, 2); all image pairs by
         default
@@ -104,6 +105,7 @@ def pc_su_dem_error(
     out:str=None,
     max_dh:float=20.0,
     chunks:int=None,
+    cuda:bool=False,
     processes=None,
     n_workers=None,
     threads_per_worker=None,
@@ -137,10 +139,11 @@ def pc_su_dem_error(
     dh : str
         output: DEM error relative to the neighbourhood in meters, shape (n_points,), float32, chunks (chunks,): the
         height of the point minus that of its neighbourhood in `intf`, positive above it; nan where an input of the
-        point is not finite or the baselines of all its image pairs are equal
+        point is not finite, `intf` or `rslc` has a value of 0 (no phase) or the baselines of all its image pairs are
+        equal
     t_coh : str
         output: temporal coherence of the point without the term of `dh`, shape (n_points,), float32, chunks
-        (chunks,), 0 .. 1 (nan where an input is not finite)
+        (chunks,), 0 .. 1 (nan where an input is not finite or has no phase)
     wavelength : float
         radar wavelength in meters, between 0 and 1 (`radar_wavelength` of the metadata of `load-gamma-metadata`)
     image_pairs : np.ndarray, optional
@@ -153,13 +156,15 @@ def pc_su_dem_error(
         temporal coherence
     chunks : int, optional
         point chunk size of the outputs, that of `intf` by default; the points of a task
+    cuda : bool, default: False
+        if use cuda for processing, false by default
     processes : optional
-        use processes (True) or threads (False) for the workers. Default: False
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
     n_workers : optional
-        number of workers. Default: 1
+        number of workers. Default: 1 for cpu, one per GPU for cuda
     threads_per_worker : optional
-        tasks a worker runs at the same time. Default: 1 (a task uses all cores); a task holds about 50 bytes per
-        point and image
+        tasks a worker runs at the same time. Default: 1 (on the CPU a task uses all cores); a task holds about 50
+        bytes per point and image, on the GPU 1 GB more
     """
     logger = logging.getLogger(__name__)
     z = {}
@@ -189,7 +194,7 @@ def pc_su_dem_error(
                        Chunk(theta, (points,))],
                       [Chunk(dh, (points,)), Chunk(t_coh, (points,)),
                        Chunk(out, (points, slice(0, nimages))) if out is not None else None]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         ex.map_chunks(_su_dem_error_task, tasks, desc='point blocks', wavelength=float(wavelength),
                       image_pairs=image_pairs, max_dh=float(max_dh), with_phase=out is not None)
     values, coh = dh_zarr[:], t_coh_zarr[:]              # 8 bytes per point, for the log

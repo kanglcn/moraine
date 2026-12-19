@@ -5,11 +5,16 @@ __all__ = ['temp_coh', 'pc_su_dem_error']
 import math
 import numpy as np
 from .utils_.device import is_cuda_available, get_array_module
-from .utils_.jit import mcuda_jit
+from .utils_.jit import launch_per_point, mcuda_jit, ngjit, ngpjit
 from numba import prange
-from .utils_.jit import ngpjit, ngjit
 from .tnet import TempNet
 from .utils_.errors import ArgumentError
+
+@ngjit
+def _unit(z):
+    """z/|z|, nan for 0 (numba raises an error for the division)"""
+    a = abs(z)
+    return z/a if a > 0 else z*np.float32(np.nan)
 
 @ngpjit
 def _temp_coh_pc_numba(
@@ -34,12 +39,12 @@ def _temp_coh_pc_numba(
         # unit amplitude values in local variables: the inputs are not changed
         rslc_ = np.empty(nimages, dtype=rslc.dtype)
         for j in range(nimages):
-            rslc_[j] = rslc[i,j]/abs(rslc[i,j])
+            rslc_[j] = _unit(rslc[i,j])
         _t_coh = np.complex64(0.0)
         for j in range(n_image_pairs):
             n, k = image_pairs[j,0],image_pairs[j,1]
             rslc_intf_ = np.conjugate(rslc_[n])*rslc_[k]
-            diff_ph = intf[i,j]/abs(intf[i,j])*rslc_intf_
+            diff_ph = _unit(intf[i,j])*rslc_intf_
             _t_coh += diff_ph
         _t_coh = np.abs(_t_coh)/n_image_pairs
         temp_coh[i] = _t_coh
@@ -95,7 +100,8 @@ def temp_coh(
     Returns
     -------
     np.ndarray
-        temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1, numpy or cupy like `intf`
+        temporal coherence, shape (n_points,) or (nlines, width), float32, 0..1, numpy or cupy like `intf`; nan where
+        `intf` or `rslc` has a value that is nan or 0 (no phase)
     """
     xp = get_array_module(intf)
     if intf.ndim != rslc.ndim:
@@ -131,75 +137,14 @@ def temp_coh(
     return out_temp_coh
 
 
-@ngpjit
-def _su_dem_error_numba(intf, rslc, ref, sec, bperp, factor, max_dh, dh, t_coh):
-    """For every point the DEM error (m) that maximizes the temporal coherence of `rslc` relative to `intf`, and that
-    coherence; factor: phase in radians per meter of DEM error and meter of perpendicular baseline."""
-    n_points = rslc.shape[0]
-    n_pairs = ref.shape[0]
-    for i in prange(n_points):
-        diff = np.empty(n_pairs, dtype=np.complex128)     # filtered minus own phase of every image pair
-        a = np.empty(n_pairs, dtype=np.float64)           # its change per meter of DEM error
-        finite = np.isfinite(factor[i])
-        a_max = 0.0
-        for k in range(n_pairs):
-            x, u, v = intf[i, k], rslc[i, ref[k]], rslc[i, sec[k]]
-            d = x/abs(x)*np.conj(u)/abs(u)*v/abs(v)
-            diff[k] = d
-            a[k] = factor[i]*(bperp[i, ref[k]] - bperp[i, sec[k]])
-            if not (np.isfinite(d.real) and np.isfinite(d.imag) and np.isfinite(a[k])):
-                finite = False
-            elif abs(a[k]) > a_max:
-                a_max = abs(a[k])
-        if not finite:
-            dh[i] = np.nan
-            t_coh[i] = np.nan
-            continue
-        if a_max == 0.0:                                   # the baselines do not change: no DEM error to fit
-            s = 0j
-            for k in range(n_pairs):
-                s += diff[k]
-            dh[i] = np.nan
-            t_coh[i] = abs(s)/n_pairs
-            continue
-        # trials from -max_dh to max_dh, the phase of the pair with the largest baseline changing by at most pi/4
-        # from one trial to the next (as StaMPS), 0 among them; the phasors are rotated from trial to trial
-        half = int(math.ceil(max_dh/(math.pi/4/a_max)))
-        n_trials = 2*half + 1
-        step = max_dh/half
-        cur = np.empty(n_pairs, dtype=np.complex128)
-        rot = np.empty(n_pairs, dtype=np.complex128)
-        for k in range(n_pairs):
-            cur[k] = diff[k]*np.exp(-1j*a[k]*max_dh)
-            rot[k] = np.exp(1j*a[k]*step)
-        best, best_dh = -1.0, 0.0
-        for t in range(n_trials):
-            s = 0j
-            for k in range(n_pairs):
-                s += cur[k]
-                cur[k] *= rot[k]
-            if abs(s) > best:
-                best, best_dh = abs(s), -max_dh + t*step
-        # golden section search of the largest coherence within a step of the best trial (and the search range)
-        lo, hi = max(best_dh - step, -max_dh), min(best_dh + step, max_dh)
-        x1, x2 = hi - _GOLDEN*(hi - lo), lo + _GOLDEN*(hi - lo)
-        g1, g2 = _coherence_at(diff, a, x1), _coherence_at(diff, a, x2)
-        for _ in range(30):
-            if g1 >= g2:
-                hi, x2, g2 = x2, x1, g1
-                x1 = hi - _GOLDEN*(hi - lo)
-                g1 = _coherence_at(diff, a, x1)
-            else:
-                lo, x1, g1 = x1, x2, g2
-                x2 = lo + _GOLDEN*(hi - lo)
-                g2 = _coherence_at(diff, a, x2)
-        if max(g1, g2) > best:
-            best, best_dh = (g1, x1) if g1 >= g2 else (g2, x2)
-        dh[i] = best_dh
-        t_coh[i] = best/n_pairs
-
-
 _GOLDEN = (math.sqrt(5) - 1)/2
+_WORK_BYTES = 2**30            # GPU memory of the work arrays of the points computed at the same time
+
+
+@ngjit
+def _phasor(x):
+    """exp(i x)"""
+    return complex(math.cos(x), math.sin(x))
 
 
 @ngjit
@@ -207,24 +152,121 @@ def _coherence_at(diff, a, dh):
     """|sum of diff exp(i a dh)|"""
     s = 0j
     for k in range(diff.shape[0]):
-        s += diff[k]*np.exp(1j*a[k]*dh)
+        s += diff[k]*_phasor(a[k]*dh)
     return abs(s)
+
+
+@ngjit
+def _su_dem_error_point(i, intf, rslc, ref, sec, bperp, factor, max_dh, diff, a, cur, rot, dh, t_coh):
+    """For point i the DEM error (m) that maximizes the temporal coherence of `rslc` relative to `intf`, and that
+    coherence; factor: phase in radians per meter of DEM error and meter of perpendicular baseline; diff, cur, rot
+    (complex) and a (float): work arrays of shape (n_pairs,)."""
+    n_pairs = ref.shape[0]
+    finite = math.isfinite(factor[i])
+    a_max = 0.0
+    for k in range(n_pairs):
+        x, u, v = intf[i, k], rslc[i, ref[k]], rslc[i, sec[k]]
+        ax, au, av = abs(x), abs(u), abs(v)
+        if not (ax > 0 and au > 0 and av > 0):         # also nan; a value of 0 has no phase
+            finite = False
+            break
+        d = x/ax*u.conjugate()/au*v/av
+        diff[k] = d                                    # filtered minus own phase of the image pair
+        a[k] = factor[i]*(bperp[i, ref[k]] - bperp[i, sec[k]])         # its change per meter of DEM error
+        if not (math.isfinite(d.real) and math.isfinite(d.imag) and math.isfinite(a[k])):
+            finite = False
+            break
+        a_max = max(a_max, abs(a[k]))
+    if not finite:
+        dh[i] = math.nan
+        t_coh[i] = math.nan
+        return
+    if a_max == 0.0:                                   # the baselines do not change: no DEM error to fit
+        s = 0j
+        for k in range(n_pairs):
+            s += diff[k]
+        dh[i] = math.nan
+        t_coh[i] = abs(s)/n_pairs
+        return
+    # trials from -max_dh to max_dh, the phase of the pair with the largest baseline changing by at most pi/4
+    # from one trial to the next (as StaMPS), 0 among them; the phasors are rotated from trial to trial
+    half = max(int(math.ceil(max_dh/(math.pi/4/a_max))), 1)
+    n_trials = 2*half + 1
+    step = max_dh/half
+    for k in range(n_pairs):
+        cur[k] = diff[k]*_phasor(-a[k]*max_dh)
+        rot[k] = _phasor(a[k]*step)
+    best, best_dh = -1.0, 0.0
+    for t in range(n_trials):
+        s = 0j
+        for k in range(n_pairs):
+            s += cur[k]
+            cur[k] *= rot[k]
+        if abs(s) > best:
+            best, best_dh = abs(s), -max_dh + t*step
+    # golden section search of the largest coherence within a step of the best trial (and the search range)
+    lo, hi = max(best_dh - step, -max_dh), min(best_dh + step, max_dh)
+    x1, x2 = hi - _GOLDEN*(hi - lo), lo + _GOLDEN*(hi - lo)
+    g1, g2 = _coherence_at(diff, a, x1), _coherence_at(diff, a, x2)
+    for _ in range(30):
+        if g1 >= g2:
+            hi, x2, g2 = x2, x1, g1
+            x1 = hi - _GOLDEN*(hi - lo)
+            g1 = _coherence_at(diff, a, x1)
+        else:
+            lo, x1, g1 = x1, x2, g2
+            x2 = lo + _GOLDEN*(hi - lo)
+            g2 = _coherence_at(diff, a, x2)
+    if max(g1, g2) > best:
+        best, best_dh = (g1, x1) if g1 >= g2 else (g2, x2)
+    dh[i] = best_dh
+    t_coh[i] = best/n_pairs
+
+
+@ngjit
+def _remove_dem_error_point(i, rslc, bperp, factor, dh, out):
+    """`rslc` of point i without the phase of the DEM error `dh` (unchanged where dh is nan)"""
+    for k in range(rslc.shape[1]):
+        if math.isfinite(dh[i]):
+            out[i, k] = rslc[i, k]*_phasor(-factor[i]*bperp[i, k]*dh[i])
+        else:
+            out[i, k] = rslc[i, k]
+
+
+@ngpjit
+def _su_dem_error_numba(intf, rslc, ref, sec, bperp, factor, max_dh, dh, t_coh):
+    n_pairs = ref.shape[0]
+    for i in prange(rslc.shape[0]):
+        work = np.empty((3, n_pairs), dtype=np.complex128)
+        a = np.empty(n_pairs, dtype=np.float64)
+        _su_dem_error_point(i, intf, rslc, ref, sec, bperp, factor, max_dh, work[0], a, work[1], work[2], dh, t_coh)
 
 
 @ngpjit
 def _remove_dem_error_numba(rslc, bperp, factor, dh, out):
-    """`rslc` without the phase of the DEM error `dh` (unchanged where dh is nan)"""
     for i in prange(rslc.shape[0]):
-        for k in range(rslc.shape[1]):
-            if np.isfinite(dh[i]):
-                out[i, k] = rslc[i, k]*np.exp(-1j*factor[i]*bperp[i, k]*dh[i])
-            else:
-                out[i, k] = rslc[i, k]
+        _remove_dem_error_point(i, rslc, bperp, factor, dh, out)
+
+
+if is_cuda_available():
+    @mcuda_jit()
+    def _su_dem_error_cuda(intf, rslc, ref, sec, bperp, factor, max_dh, work, a, dh, t_coh):
+        # work (3, n_pairs, n_points) and a (n_pairs, n_points): the threads of a warp read neighbouring values
+        i = cuda.grid(1)
+        if i < rslc.shape[0]:
+            _su_dem_error_point(i, intf, rslc, ref, sec, bperp, factor, max_dh, work[0, :, i], a[:, i], work[1, :, i],
+                                work[2, :, i], dh, t_coh)
+
+    @mcuda_jit()
+    def _remove_dem_error_cuda(rslc, bperp, factor, dh, out):
+        i = cuda.grid(1)
+        if i < rslc.shape[0]:
+            _remove_dem_error_point(i, rslc, bperp, factor, dh, out)
 
 
 def _phase_per_m(slant_range, theta, wavelength):
     """phase in radians per meter of DEM error and meter of perpendicular baseline: 4 pi / (lambda R cos(theta))"""
-    return (4*np.pi/wavelength/(np.asarray(slant_range, dtype=np.float64)*np.cos(np.asarray(theta, dtype=np.float64))))
+    return 4*np.pi/wavelength/(slant_range.astype(np.float64)*np.cos(theta.astype(np.float64)))
 
 
 def _check_su_inputs(intf, rslc, bperp, slant_range, theta, wavelength, image_pairs, max_dh):
@@ -281,7 +323,7 @@ def pc_su_dem_error(
     ----------
     intf : np.ndarray
         filtered interferograms of the points, the phase of their neighbourhood, shape (n_points, n_pairs), complex64
-        (e.g. of `n2ft`)
+        (e.g. of `n2ft`), numpy or cupy; `rslc`, `bperp`, `slant_range` and `theta` likewise
     rslc : np.ndarray
         phase of the points (rslc or phase history), shape (n_points, nimages), complex64
     bperp : np.ndarray
@@ -304,28 +346,45 @@ def pc_su_dem_error(
     -------
     dh : np.ndarray
         DEM error relative to the neighbourhood in meters, shape (n_points,), float32: the height of the point minus
-        that of its neighbourhood in `intf`, positive above it; nan where an input of the point is not finite or the
-        baselines of all its image pairs are equal
+        that of its neighbourhood in `intf`, positive above it, numpy or cupy like `intf`; nan where an input of the
+        point is not finite, `intf` or `rslc` has a value of 0 (no phase) or the baselines of all its image pairs are
+        equal
     t_coh : np.ndarray
         temporal coherence of the point without the term of `dh`, shape (n_points,), float32, 0 .. 1 (nan where an
-        input is not finite)
+        input is not finite or has no phase)
     """
     image_pairs = _check_su_inputs(intf, rslc, bperp, slant_range, theta, wavelength, image_pairs, max_dh)
-    n_points = rslc.shape[0]
-    dh = np.empty(n_points, dtype=np.float32)
-    t_coh = np.empty(n_points, dtype=np.float32)
-    if n_points:
-        _su_dem_error_numba(np.ascontiguousarray(intf), np.ascontiguousarray(rslc), image_pairs[:, 0].copy(),
-                            image_pairs[:, 1].copy(), np.ascontiguousarray(bperp, dtype=np.float64),
-                            _phase_per_m(slant_range, theta, float(wavelength)), float(max_dh), dh, t_coh)
+    xp = get_array_module(rslc)
+    n_points, n_pairs = intf.shape
+    dh = xp.empty(n_points, dtype=np.float32)
+    t_coh = xp.empty(n_points, dtype=np.float32)
+    args = (xp.ascontiguousarray(intf), xp.ascontiguousarray(rslc), xp.asarray(image_pairs[:, 0].copy()),
+            xp.asarray(image_pairs[:, 1].copy()), xp.ascontiguousarray(bperp, dtype=np.float64),
+            _phase_per_m(slant_range, theta, float(wavelength)), float(max_dh))
+    if xp is np:
+        if n_points:
+            _su_dem_error_numba(*args, dh, t_coh)
+        return dh, t_coh
+    intf, rslc, ref, sec, bperp, factor, max_dh = args
+    batch = max(1, min(n_points, _WORK_BYTES//(56*max(n_pairs, 1))))        # points at a time, for the work arrays
+    work = xp.empty((3, n_pairs, batch), dtype=np.complex128)
+    a = xp.empty((n_pairs, batch), dtype=np.float64)
+    for start in range(0, n_points, batch):
+        part = slice(start, min(start + batch, n_points))
+        launch_per_point(_su_dem_error_cuda, part.stop - start, intf[part], rslc[part], ref, sec, bperp[part],
+                         factor[part], max_dh, work, a, dh[part], t_coh[part])
     return dh, t_coh
 
 
 def _remove_su_dem_error(rslc, bperp, slant_range, theta, wavelength, dh):
     """`rslc` without the phase of the DEM error `dh` of every point (unchanged where dh is nan), complex64"""
-    out = np.empty(rslc.shape, dtype=np.complex64)
-    if rslc.shape[0]:
-        _remove_dem_error_numba(np.ascontiguousarray(rslc), np.ascontiguousarray(bperp, dtype=np.float64),
-                                _phase_per_m(slant_range, theta, float(wavelength)),
-                                np.ascontiguousarray(dh, dtype=np.float64), out)
+    xp = get_array_module(rslc)
+    n_points = rslc.shape[0]
+    out = xp.empty(rslc.shape, dtype=np.complex64)
+    args = (xp.ascontiguousarray(rslc), xp.ascontiguousarray(bperp, dtype=np.float64),
+            _phase_per_m(slant_range, theta, float(wavelength)), xp.ascontiguousarray(dh, dtype=np.float64), out)
+    if xp is not np:
+        launch_per_point(_remove_dem_error_cuda, n_points, *args)
+    elif n_points:
+        _remove_dem_error_numba(*args)
     return out

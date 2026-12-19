@@ -2,11 +2,13 @@
 
 __all__ = ['unwrap_correct_closure_pc']
 
+import math
 import warnings
 
 import numpy as np
 from numba import prange
-from ..utils_.jit import mjit
+from ..utils_.device import get_array_module, is_cuda_available
+from ..utils_.jit import launch_per_point, mcuda_jit, mjit, ngjit
 from ..utils_.errors import ArgumentError
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -77,9 +79,10 @@ def _pred_cycle(pairs, pred, mark):
 
 
 @mjit(nopython=True, nogil=True)
-def _l1_fit(pairs, m, cost, order, parent, z):
+def _l1_fit(pairs, m, cost, order, parent, z, x, P, d, pred, mark):
     """Integer n of the images minimizing sum_k cost[k] |m[k] + n[a_k] - n[b_k]| on any graph of image pairs;
-    z = m + n[a] - n[b] (the correction of every pair at the optimum), into z.
+    z = m + n[a] - n[b] (the correction of every pair at the optimum), into z. Returns False if it did not converge
+    (it always does). x (n_pairs,) and P, d, pred, mark (nimages,): work arrays of integers.
 
     The potentials of the spanning forest first make z zero on its pairs, so that only pairs closing a loop
     that does not add up remain. Then the dual, a circulation x with |x_k| <= cost_k of least cost
@@ -87,7 +90,7 @@ def _l1_fit(pairs, m, cost, order, parent, z):
     negative); the final distances d are optimal potentials, n = -d."""
     V = order.shape[0]
     K = m.shape[0]
-    P = np.zeros(V, np.int64)
+    P[:] = 0
     for i in range(V):
         v = order[i]
         k = parent[v]
@@ -102,13 +105,10 @@ def _l1_fit(pairs, m, cost, order, parent, z):
         if z[k] != 0:
             open_loop = True
     if not open_loop:
-        return
+        return True
     # residual arcs: 2k from a to b (x_k up, cost -z_k), 2k + 1 from b to a (x_k down, cost z_k); the tail of
     # arc r is pairs[r >> 1, r & 1]
-    x = np.zeros(K, np.int64)
-    d = np.empty(V, np.int64)
-    pred = np.empty(V, np.int64)
-    mark = np.empty(V, np.int64)
+    x[:] = 0
     while True:
         d[:] = 0
         pred[:] = -1
@@ -137,7 +137,7 @@ def _l1_fit(pairs, m, cost, order, parent, z):
                 break
         if cyc < 0:
             if upd:
-                raise RuntimeError('l1 fit: no convergence')
+                return False
             break
         amount = np.int64(1) << 62
         v = cyc
@@ -162,89 +162,172 @@ def _l1_fit(pairs, m, cost, order, parent, z):
                 break
     for k in range(K):
         z[k] = z[k] - d[pairs[k, 0]] + d[pairs[k, 1]]
+    return True
+
+
+@ngjit
+def _closure_ts_point(i, ph, unw, unw_in, pairs, cost, order, parent, ref, ang, ki, vi, ts, frac, dev):
+    """Image phases of point i (`_closure_ts`); work arrays: ang (nimages,) float64, ki (3, n_pairs) and vi
+    (5, nimages) integers."""
+    K = pairs.shape[0]
+    V = ph.shape[1]
+    m, z, cyc = ki[0], ki[1], vi[4]
+    for j in range(V):
+        ang[j] = math.atan2(ph[i, j].imag, ph[i, j].real)
+    worst = 0.0
+    for k in range(K):
+        c = (unw[i, k] - (ang[pairs[k, 0]] - ang[pairs[k, 1]])) / _TWO_PI
+        if not math.isfinite(c):
+            ts[i, :] = math.nan
+            frac[i] = math.nan
+            dev[i] = 0.0
+            return
+        m[k] = -int(np.round(c))
+        worst = max(worst, abs(c + m[k]))
+    dev[i] = worst
+    if not _l1_fit(pairs, m, cost, order, parent, z, ki[2], vi[0], vi[1], vi[2], vi[3]):
+        dev[i] = math.nan
+    # N_a - N_b = z_k - m_k on every pair; integrated from the root along the spanning forest
+    cyc[:] = 0
+    for o in range(V):
+        v = order[o]
+        k = parent[v]
+        if k >= 0:
+            if pairs[k, 1] == v:
+                cyc[v] = cyc[pairs[k, 0]] - (z[k] - m[k])
+            else:
+                cyc[v] = cyc[pairs[k, 1]] + (z[k] - m[k])
+    for j in range(V):
+        ts[i, j] = ang[j] - ang[ref] + _TWO_PI * (cyc[j] - cyc[ref])
+    n_changed = 0
+    for k in range(K):
+        a = pairs[k, 0]
+        b = pairs[k, 1]
+        c_in = int(np.round((unw_in[i, k] - (ang[a] - ang[b])) / _TWO_PI))
+        if cyc[a] - cyc[b] != c_in:
+            n_changed += 1
+    frac[i] = n_changed / K
+
+
+@ngjit
+def _closure_estimate_point(i, ph, unw, pairs, cost, order, parent, ki, vi, d, frac, dev):
+    """Corrections of point i (`_closure_estimate`); work arrays: ki (3, n_pairs) and vi (5, nimages) integers."""
+    K = pairs.shape[0]
+    m, z = ki[0], ki[1]
+    worst = 0.0
+    for k in range(K):
+        za = ph[i, pairs[k, 0]]
+        zb = ph[i, pairs[k, 1]]
+        c = (unw[i, k] - (math.atan2(za.imag, za.real) - math.atan2(zb.imag, zb.real))) / _TWO_PI
+        if not math.isfinite(c):
+            d[i, :] = 0
+            frac[i] = math.nan
+            dev[i] = 0.0
+            return
+        m[k] = -int(np.round(c))
+        worst = max(worst, abs(c + m[k]))
+    dev[i] = worst
+    if not _l1_fit(pairs, m, cost, order, parent, z, ki[2], vi[0], vi[1], vi[2], vi[3]):
+        dev[i] = math.nan
+    n_changed = 0
+    for k in range(K):
+        d[i, k] = z[k]
+        if z[k] != 0:
+            n_changed += 1
+    frac[i] = n_changed / K
 
 
 @mjit(nopython=True, parallel=True)
+def _closure_ts_numba(ph, unw, unw_in, pairs, cost, order, parent, ref, ts, frac, dev):
+    for i in prange(unw.shape[0]):
+        ang = np.empty(ph.shape[1], np.float64)
+        ki = np.empty((3, pairs.shape[0]), np.int64)
+        vi = np.empty((5, ph.shape[1]), np.int64)
+        _closure_ts_point(i, ph, unw, unw_in, pairs, cost, order, parent, ref, ang, ki, vi, ts, frac, dev)
+
+
+@mjit(nopython=True, parallel=True)
+def _closure_estimate_numba(ph, unw, pairs, cost, order, parent, d, frac, dev):
+    for i in prange(unw.shape[0]):
+        ki = np.empty((3, pairs.shape[0]), np.int64)
+        vi = np.empty((5, ph.shape[1]), np.int64)
+        _closure_estimate_point(i, ph, unw, pairs, cost, order, parent, ki, vi, d, frac, dev)
+
+
+if is_cuda_available():
+    from numba import cuda
+
+    # the last axis of the work arrays are the points: the threads of a warp read neighbouring values
+    @mcuda_jit()
+    def _closure_ts_cuda(ph, unw, unw_in, pairs, cost, order, parent, ref, ang, ki, vi, ts, frac, dev):
+        i = cuda.grid(1)
+        if i < unw.shape[0]:
+            _closure_ts_point(i, ph, unw, unw_in, pairs, cost, order, parent, ref, ang[:, i], ki[:, :, i], vi[:, :, i],
+                              ts, frac, dev)
+
+    @mcuda_jit()
+    def _closure_estimate_cuda(ph, unw, pairs, cost, order, parent, ki, vi, d, frac, dev):
+        i = cuda.grid(1)
+        if i < unw.shape[0]:
+            _closure_estimate_point(i, ph, unw, pairs, cost, order, parent, ki[:, :, i], vi[:, :, i], d, frac, dev)
+
+
+_WORK_BYTES = 2**30         # GPU memory of the work arrays of the points computed at the same time
+
+
+def _batches(n_points, n_pairs, nimages):
+    """Slices of the points computed at the same time on the GPU, and the number of points of the largest."""
+    batch = max(1, min(n_points, _WORK_BYTES // (12 * n_pairs + 28 * nimages)))
+    return [slice(s, min(s + batch, n_points)) for s in range(0, n_points, batch)], batch
+
+
 def _closure_ts(ph, unw, unw_in, pairs, order, parent, ref):
     """Phase time series of a block of points (`ph` (n, nimages), `unw` (n, n_pairs) after the region correction,
     `unw_in` the input before it, same shape): unwrapped phase of every image relative to image `ref`,
     (n, nimages) float32, the fraction of the interferograms whose whole cycles in the result differ from
     `unw_in`, (n,) float32, and the largest distance of unw - (phi_a - phi_b) from whole cycles, in cycles. The
-    image pairs must connect all images (one root in `parent`)."""
-    n = unw.shape[0]
-    K = pairs.shape[0]
+    image pairs must connect all images (one root in `parent`). Both are nan at the points with a value that is not
+    finite."""
+    xp = get_array_module(ph)
+    n, K = unw.shape
     V = ph.shape[1]
-    ts = np.zeros((n, V), np.float32)
-    frac = np.zeros(n, np.float32)
-    dev = np.zeros(n, np.float64)
-    cost = np.ones(K, np.int64)
-    for i in prange(n):
-        ang = np.empty(V, np.float64)
-        for j in range(V):
-            ang[j] = np.arctan2(ph[i, j].imag, ph[i, j].real)
-        m = np.empty(K, np.int64)
-        worst = 0.0
-        for k in range(K):
-            c = (unw[i, k] - (ang[pairs[k, 0]] - ang[pairs[k, 1]])) / _TWO_PI
-            m[k] = -int(np.round(c))
-            worst = max(worst, abs(c + m[k]))
-        dev[i] = worst
-        z = np.empty(K, np.int64)
-        _l1_fit(pairs, m, cost, order, parent, z)
-        # N_a - N_b = z_k - m_k on every pair; integrated from the root along the spanning forest
-        cyc = np.zeros(V, np.int64)
-        for o in range(V):
-            v = order[o]
-            k = parent[v]
-            if k >= 0:
-                if pairs[k, 1] == v:
-                    cyc[v] = cyc[pairs[k, 0]] - (z[k] - m[k])
-                else:
-                    cyc[v] = cyc[pairs[k, 1]] + (z[k] - m[k])
-        for j in range(V):
-            ts[i, j] = ang[j] - ang[ref] + _TWO_PI * (cyc[j] - cyc[ref])
-        n_changed = 0
-        for k in range(K):
-            a = pairs[k, 0]
-            b = pairs[k, 1]
-            c_in = int(np.round((unw_in[i, k] - (ang[a] - ang[b])) / _TWO_PI))
-            if cyc[a] - cyc[b] != c_in:
-                n_changed += 1
-        frac[i] = n_changed / K
-    return ts, frac, dev.max() if n else 0.0
+    ts = xp.empty((n, V), np.float32)
+    frac = xp.empty(n, np.float32)
+    dev = xp.empty(n, np.float64)
+    net = [xp.asarray(a) for a in (pairs, np.ones(K, np.int64), order, parent)]
+    if xp is np:
+        _closure_ts_numba(ph, unw, unw_in, *net, ref, ts, frac, dev)
+    else:
+        parts, batch = _batches(n, K, V)
+        ang, ki, vi = xp.empty((V, batch)), xp.empty((3, K, batch), np.int32), xp.empty((5, V, batch), np.int32)
+        for p in parts:
+            launch_per_point(_closure_ts_cuda, p.stop - p.start, ph[p], unw[p], unw_in[p], *net, ref, ang, ki, vi,
+                             ts[p], frac[p], dev[p])
+    return ts, frac, float(dev.max()) if n else 0.0
 
 
-@mjit(nopython=True, parallel=True)
 def _closure_estimate(ph, unw, pairs, order, parent):
     """Per point corrections on a block of points (`ph` (n, nimages), `unw` (n, n_pairs)): whole cycles to add to
     every interferogram so that every loop of image pairs closes, (n, n_pairs) int8, the fraction of the
     interferograms to correct per point, (n,) float32, and the largest distance of unw - (phi_a - phi_b) from
-    whole cycles, in cycles (0 if `unw` rewraps to the interferograms of `ph`)."""
-    n = unw.shape[0]
-    K = pairs.shape[0]
-    d = np.zeros((n, K), np.int8)
-    frac = np.zeros(n, np.float32)
-    dev = np.zeros(n, np.float64)
-    cost = np.ones(K, np.int64)
-    for i in prange(n):
-        m = np.empty(K, np.int64)
-        worst = 0.0
-        for k in range(K):
-            za = ph[i, pairs[k, 0]]
-            zb = ph[i, pairs[k, 1]]
-            c = (unw[i, k] - (np.arctan2(za.imag, za.real) - np.arctan2(zb.imag, zb.real))) / _TWO_PI
-            m[k] = -int(np.round(c))
-            worst = max(worst, abs(c + m[k]))
-        dev[i] = worst
-        z = np.empty(K, np.int64)
-        _l1_fit(pairs, m, cost, order, parent, z)
-        n_changed = 0
-        for k in range(K):
-            d[i, k] = z[k]
-            if z[k] != 0:
-                n_changed += 1
-        frac[i] = n_changed / K
-    return d, frac, dev.max() if n else 0.0
+    whole cycles, in cycles (0 if `unw` rewraps to the interferograms of `ph`). No correction and the fraction nan at
+    the points with a value that is not finite."""
+    xp = get_array_module(ph)
+    n, K = unw.shape
+    V = ph.shape[1]
+    d = xp.empty((n, K), np.int8)
+    frac = xp.empty(n, np.float32)
+    dev = xp.empty(n, np.float64)
+    net = [xp.asarray(a) for a in (pairs, np.ones(K, np.int64), order, parent)]
+    if xp is np:
+        _closure_estimate_numba(ph, unw, *net, d, frac, dev)
+    else:
+        parts, batch = _batches(n, K, V)
+        ki, vi = xp.empty((3, K, batch), np.int32), xp.empty((5, V, batch), np.int32)
+        for p in parts:
+            launch_per_point(_closure_estimate_cuda, p.stop - p.start, ph[p], unw[p], *net, ki, vi, d[p], frac[p],
+                             dev[p])
+    return d, frac, float(dev.max()) if n else 0.0
 
 
 def _closure_regions(x, y, edges, max_edge_factor, min_region_points):
@@ -344,7 +427,7 @@ def unwrap_correct_closure_pc(
     pc_y : np.ndarray
         y coordinate, shape (n_points,), in the same unit as `pc_x`
     ph : np.ndarray
-        wrapped phase history (complex), shape (n_points, nimages)
+        wrapped phase history (complex), shape (n_points, nimages), numpy or cupy; `unw` likewise
     unw : np.ndarray
         unwrapped phase of the interferograms in radians, shape (n_points, n_pairs), e.g. from `mcf_pc` or
         `emcf_pc`; rewrapped, it must be the phase of ph[:, reference] * conj(ph[:, secondary])
@@ -364,21 +447,23 @@ def unwrap_correct_closure_pc(
     -------
     ts : np.ndarray
         unwrapped phase of every image relative to image `ref` in radians, shape (n_points, nimages),
-        np.float32; ts[:, ref] is 0; rewrapped, ts[:, j] is the phase of ph[:, j] * conj(ph[:, ref]); the
-        corrected interferogram (a, b) is ts[:, a] - ts[:, b]
+        np.float32, numpy or cupy like `ph`; ts[:, ref] is 0; rewrapped, ts[:, j] is the phase of
+        ph[:, j] * conj(ph[:, ref]); the corrected interferogram (a, b) is ts[:, a] - ts[:, b]; nan at the points
+        where `ph` or `unw` has a value that is not finite, as the two fractions
     misclosure_fraction : np.ndarray
         fraction of the interferograms of every point that do not fit the loops before the correction,
-        shape (n_points,), np.float32, 0..1; 0 where every loop closes
+        shape (n_points,), np.float32, numpy or cupy like `ph`, 0..1; 0 where every loop closes
     change_fraction : np.ndarray
         fraction of the interferograms of every point whose whole cycles in the result differ from `unw`,
-        shape (n_points,), np.float32, 0..1; 0 where `unw` was kept; large values mark points whose input
-        unwrapping was poor (e.g. to be masked)
+        shape (n_points,), np.float32, numpy or cupy like `ph`, 0..1; 0 where `unw` was kept; large values mark
+        points whose input unwrapping was poor (e.g. to be masked)
     region : np.ndarray
-        region of every point, shape (n_points,), np.int32: 0 .. n_regions - 1, or -1 for the points of
+        region of every point, shape (n_points,), np.int32, numpy: 0 .. n_regions - 1, or -1 for the points of
         regions smaller than `min_region_points`, corrected one by one (e.g. to be masked)
     """
-    ph = np.ascontiguousarray(ph)
-    unw = np.asarray(unw)
+    xp = get_array_module(ph)
+    ph = xp.ascontiguousarray(ph)
+    unw = xp.ascontiguousarray(unw, dtype=np.float32)
     pairs = np.asarray(image_pairs)
     if ph.ndim != 2 or unw.ndim != 2 or unw.shape[0] != ph.shape[0]:
         raise ArgumentError(f'ph (n_points, nimages) and unw (n_points, n_pairs) do not match: {ph.shape}, {unw.shape}')
@@ -395,20 +480,23 @@ def unwrap_correct_closure_pc(
     pairs = np.ascontiguousarray(pairs, dtype=np.int64)
     order, parent, n_loops = _pair_forest(pairs, ph.shape[1])
     _check_connected(parent)
-    unw_cor = np.array(unw, dtype=np.float32)
+    unw_cor = unw
     x = np.asarray(pc_x, dtype=np.float64)
     y = np.asarray(pc_y, dtype=np.float64)
     edges = _mcf_edges(x, y)[3]
     region, n_regions = _closure_regions(x, y, edges, float(max_edge_factor), int(min_region_points))
     if n_loops == 0:
         warnings.warn('the image pairs close no loop: nothing to correct')
-        misclosure_fraction = np.zeros(ph.shape[0], np.float32)
+        misclosure_fraction = xp.zeros(ph.shape[0], np.float32)
     else:
-        d, misclosure_fraction, dev = _closure_estimate(ph, unw_cor, pairs, order, parent)
+        d, misclosure_fraction, dev = _closure_estimate(ph, unw, pairs, order, parent)
         _check_rewrap(dev)
+        if xp is np:
+            unw_cor = unw.copy()
+        else:                   # the medians of the regions on the CPU
+            unw_cor, d = xp.asnumpy(unw), xp.asnumpy(d)
         _closure_apply_all(unw_cor, d, region, n_regions)
-    ts, change_fraction, dev = _closure_ts(ph, unw_cor, np.asarray(unw, dtype=np.float32), pairs, order, parent,
-                                           int(ref))
+    ts, change_fraction, dev = _closure_ts(ph, xp.asarray(unw_cor), unw, pairs, order, parent, int(ref))
     _check_rewrap(dev)
     return ts, misclosure_fraction, change_fraction, region
 
@@ -420,5 +508,7 @@ def _check_connected(parent):
 
 
 def _check_rewrap(dev, name='unw'):
+    if dev != dev:              # nan of the point functions
+        raise RuntimeError('l1 fit: no convergence')
     if dev > 0.1:
         raise ValueError(f'{name} does not rewrap to the interferograms of ph (up to {dev:.2f} cycles off)')

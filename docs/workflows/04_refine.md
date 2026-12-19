@@ -60,9 +60,10 @@ every image `pc_bperp.zarr` (n_points, nimages) float32 m, 0 for the reference i
 The points gained by the DEM error relative to the neighbourhood are PS candidates, 11 % of them more than 15 m
 above or below their neighbourhood (p05 -14.3, p50 2.6, p95 16.4 m).
 
-Run time: about 50 s with an A100 (n2ft 30 s for 91 image pairs, `pc-su-dem-error` 4.2 s for 675 687 candidates).
-Large data (10 million candidates, 92 images, 91 image pairs, `max_dh = 20`): `pc-su-dem-error` 51 s and 1.3 GB peak
-memory, with the phase output.
+Run time: about 50 s with an A100 (n2ft 30 s for 91 image pairs, `pc-su-dem-error` 6 s for 675 687 candidates, of which
+about 3 s start the GPU worker; 3.6 s on 128 CPU cores).
+Large data (10 million candidates, 92 images, 91 image pairs, `max_dh = 100`, with the phase output): `pc-su-dem-error`
+37 s with an A100, 45 s on 128 CPU cores and 66 s on 16; 1.3 GB peak memory on the CPU.
 
 ## Figures
 

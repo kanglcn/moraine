@@ -130,3 +130,8 @@ API 函数：载入 GAMMA 结果、金字塔，以及对内存中的数组一行
 API 函数接受 numpy 或 cupy 数组，按类型分派（`moraine.api.utils_.get_array_module`）；CLI 函数和命令用 `cuda`
 参数（每块 GPU 一个 worker 进程，从 cupy 的内存池分配）。只有 `CUDA_VISIBLE_DEVICES` 列出了 GPU 才会用它。影像很多
 （超过约 150 景）时，相位连接在多核 CPU 上可能比单块 GPU 更快；指南里有数字。
+
+每个点各自计算的步骤（DEM 误差、位移、参考、速度、大气和潮汐改正、闭合改正）同样两边都能跑。数组已经在 GPU 上时，这些
+函数大多比 128 个 CPU 核快 4 到 76 倍。命令的提速要小得多，因为时间主要花在读写文件上：1000 万点、92 景时，
+`pc-su-dem-error`、`pc-tropo-powerlaw` 和 `pc-tropo-era5` 在一块 A100 上比 16 核快 1.8 到 2.4 倍，比 128 核快 1.1 到
+1.4 倍；其余命令和 CPU 差不多，或者慢几秒。只有几十万点时 CPU 更快：启动 GPU worker 就要约 3 秒。数字见决策 0060。

@@ -303,6 +303,14 @@ def loops_close(unw, ph, pairs):
     return frac == 0
 
 
+def l1_fit(pairs, m, c, order, parent):
+    """The corrections z of `_l1_fit`."""
+    K, V = len(pairs), len(order)
+    z = np.empty(K, np.int64)
+    assert _l1_fit(pairs, m, c, order, parent, z, np.empty(K, np.int64), *np.empty((4, V), np.int64))
+    return z
+
+
 def l1_fit_lp(pairs, m, c, n_images):
     """min over n of sum c |m + n_a - n_b| by linear programming (the constraint matrix is totally unimodular)."""
     from scipy.optimize import linprog
@@ -328,11 +336,9 @@ def test_l1_fit_optimal_on_any_network():
             for _ in range(15):
                 m = (rng.integers(-2, 3, len(pairs)) * (rng.random(len(pairs)) < 0.3)).astype(np.int64)
                 c = rng.integers(1, 20, len(pairs)).astype(np.int64)
-                z = np.empty(len(pairs), np.int64)
-                _l1_fit(pairs, m, c, order, parent, z)
+                z = l1_fit(pairs, m, c, order, parent)
                 assert np.isclose(np.sum(c * np.abs(z)), l1_fit_lp(pairs, m, c, nimg)), (name, nimg)
-                check = np.empty(len(pairs), np.int64)
-                _l1_fit(pairs, -(z - m), np.ones(len(pairs), np.int64), order, parent, check)
+                check = l1_fit(pairs, -(z - m), np.ones(len(pairs), np.int64), order, parent)
                 assert not check.any(), (name, nimg)              # z - m = n_a - n_b closes every loop
                 if loops == 0:
                     assert not z.any()
@@ -360,8 +366,7 @@ def test_emcf_temporal_step_closes_and_is_optimal(mode):
         g = np.angle((ph[q, a] * ph[p, a].conj()) * (ph[q, b_] * ph[p, b_].conj()).conj())
         m = np.rint((dimg[a] - dimg[b_] - g) / (2 * np.pi)).astype(np.int64)
         z = cycles[s].astype(np.int64)
-        check = np.empty(len(pairs), np.int64)
-        _l1_fit(pairs, -(z - m), np.ones(len(pairs), np.int64), order, parent, check)
+        check = l1_fit(pairs, -(z - m), np.ones(len(pairs), np.int64), order, parent)
         assert not check.any()
         assert np.isclose(np.sum(cost * np.abs(z)), l1_fit_lp(pairs, m, cost.astype(float), len(t)))
 
@@ -560,6 +565,24 @@ def test_closure_after_unwrapping_islands():
     assert w1 < 0.9 * w0 and e1 <= e0 * 1.01                             # measured 2026-09-30: 0.033 -> 0.027
 
 
+def test_closure_points_with_values_that_are_not_finite():
+    """nan at the points where `unw` or `ph` has a value that is not finite; the other points as without them."""
+    d, pairs, exact = islands_exact()
+    wrong = exact.copy()
+    wrong[d['island'] == 1, 4] += 2 * np.pi
+    expected = mr.unwrap_correct_closure_pc(d['x'], d['y'], d['ph'], wrong, pairs)
+    ph = d['ph'].copy()
+    wrong[7, 3] = np.nan
+    wrong[8] = np.nan
+    wrong[9, 0] = np.inf
+    ph[11, 5] = np.nan
+    result = mr.unwrap_correct_closure_pc(d['x'], d['y'], ph, wrong, pairs)
+    bad = [7, 8, 9, 11]
+    for r, e in zip(result[:3], expected):
+        assert np.isnan(r[bad]).all()
+        np.testing.assert_array_equal(np.delete(r, bad, axis=0), np.delete(e, bad, axis=0))
+
+
 def test_closure_without_loops_and_errors():
     d, pairs, exact = islands_exact()
     seq = np.c_[np.arange(11), np.arange(1, 12)]
@@ -681,20 +704,21 @@ def _islands_files(tmp_path, chunk):
     return d, pairs, unw, paths
 
 
-@pytest.mark.parametrize('chunk', [97, 100000])
-def test_cli_unwrap_correct_closure_pc(tmp_path, chunk):
-    """The command equals the API, with blocks much smaller than the point cloud and with one block; the
-    optional outputs are written and the temporary zarr removed."""
+@pytest.mark.parametrize('chunk, out_chunks', [(97, None), (97, 150), (500, 97), (100000, None)])
+def test_cli_unwrap_correct_closure_pc(tmp_path, chunk, out_chunks):
+    """The command equals the API, with blocks much smaller than the point cloud and with one block, and output chunks
+    that are not those of the input; the optional outputs are written and the temporary zarr removed."""
     import zarr
     import moraine.cli as mc
     d, pairs, unw, paths = _islands_files(tmp_path, chunk)
     out = str(tmp_path / 'ts.zarr')
     mc.unwrap_correct_closure_pc(paths['gix'], paths['ph'], paths['unw'], pairs, out, range_pixel_spacing=1.0,
-                                 azimuth_pixel_spacing=1.0, ref=2, misclosure_fraction=str(tmp_path / 'mis.zarr'),
+                                 azimuth_pixel_spacing=1.0, ref=2, out_chunks=out_chunks,
+                                 misclosure_fraction=str(tmp_path / 'mis.zarr'),
                                  change_fraction=str(tmp_path / 'chg.zarr'), region=str(tmp_path / 'region.zarr'))
     ts, mis, chg, region = mr.unwrap_correct_closure_pc(d['x'], d['y'], d['ph'], unw, pairs, ref=2)
     z = zarr.open(out, mode='r')
-    assert z.dtype == np.float32 and z.chunks == (chunk, 1) and z.shape == d['ph'].shape
+    assert z.dtype == np.float32 and z.chunks == (out_chunks or chunk, 1) and z.shape == d['ph'].shape
     np.testing.assert_array_equal(z[:], ts)
     np.testing.assert_array_equal(zarr.open(str(tmp_path / 'mis.zarr'), mode='r')[:], mis)
     np.testing.assert_array_equal(zarr.open(str(tmp_path / 'chg.zarr'), mode='r')[:], chg)

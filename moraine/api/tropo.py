@@ -13,9 +13,10 @@ from pathlib import Path
 import numpy as np
 from numba import prange
 
+from .utils_.device import get_array_module, is_cuda_available
 from .utils_.errors import ArgumentError
 from .utils_.times import _times
-from .utils_.jit import ngjit, ngpjit
+from .utils_.jit import launch_per_point, mcuda_jit, ngjit, ngpjit
 
 # Refractivity 1e6 (n - 1) = k1 Pd / T + k2 e / T + k3 e / T^2 with the constants of PyAPS (Jolivet et al., 2011),
 # split into the hydrostatic part k1 Rd rho, whose integral follows from the pressure alone, and the wet part
@@ -142,33 +143,47 @@ def _column_delay(h, ln_p, hz, nw, wc):
     return pres, 1e-6 * part + wc[lev + 1]
 
 
+@ngjit
+def _zenith_delay(x, y, h, lon0, dlon, lat0, dlat, ln_p, hz, nw, wc):
+    """zenith delay (m) at longitude x, latitude y (degrees) and height h (m above the geoid)"""
+    n_lat, n_lon = hz.shape[0], hz.shape[1]
+    if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(h)):
+        return math.nan
+    fy = (y - lat0) / dlat
+    fx = (x - lon0) / dlon
+    iy = min(max(int(math.floor(fy)), 0), n_lat - 2)
+    ix = min(max(int(math.floor(fx)), 0), n_lon - 2)
+    wy = fy - iy
+    wx = fx - ix
+    pres = 0.0
+    wet = 0.0
+    for a in range(2):
+        for b in range(2):
+            w = (wy if a else 1.0 - wy) * (wx if b else 1.0 - wx)
+            if w == 0.0:
+                continue
+            p_node, wet_node = _column_delay(h, ln_p, hz[iy + a, ix + b], nw[iy + a, ix + b], wc[iy + a, ix + b])
+            pres += w * p_node
+            wet += w * wet_node
+    # hydrostatic delay from the pressure: the mean gravity of the air column (Saastamoinen, 1972)
+    gm = 9.784 * (1.0 - 0.00266 * math.cos(2.0 * math.radians(y)) - 0.00028e-3 * h)
+    return 1e-6 * _K1 * _RD * pres / gm + wet
+
+
 @ngpjit
 def _zenith_delay_numba(lon, lat, hgt, lon0, dlon, lat0, dlat, ln_p, hz, nw, wc, out):
-    n_lat, n_lon = hz.shape[0], hz.shape[1]
     for i in prange(lon.shape[0]):
-        x, y, h = lon[i], lat[i], hgt[i]
-        if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(h)):
-            out[i] = np.nan
-            continue
-        fy = (y - lat0) / dlat
-        fx = (x - lon0) / dlon
-        iy = min(max(int(math.floor(fy)), 0), n_lat - 2)
-        ix = min(max(int(math.floor(fx)), 0), n_lon - 2)
-        wy = fy - iy
-        wx = fx - ix
-        pres = 0.0
-        wet = 0.0
-        for a in range(2):
-            for b in range(2):
-                w = (wy if a else 1.0 - wy) * (wx if b else 1.0 - wx)
-                if w == 0.0:
-                    continue
-                p_node, wet_node = _column_delay(h, ln_p, hz[iy + a, ix + b], nw[iy + a, ix + b], wc[iy + a, ix + b])
-                pres += w * p_node
-                wet += w * wet_node
-        # hydrostatic delay from the pressure: the mean gravity of the air column (Saastamoinen, 1972)
-        gm = 9.784 * (1.0 - 0.00266 * math.cos(2.0 * math.radians(y)) - 0.00028e-3 * h)
-        out[i] = 1e-6 * _K1 * _RD * pres / gm + wet
+        out[i] = _zenith_delay(lon[i], lat[i], hgt[i], lon0, dlon, lat0, dlat, ln_p, hz, nw, wc)
+
+
+if is_cuda_available():
+    from numba import cuda
+
+    @mcuda_jit()
+    def _zenith_delay_cuda(lon, lat, hgt, lon0, dlon, lat0, dlat, ln_p, hz, nw, wc, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            out[i] = _zenith_delay(lon[i], lat[i], hgt[i], lon0, dlon, lat0, dlat, ln_p, hz, nw, wc)
 
 
 def _grid_axis(values, name):
@@ -183,6 +198,82 @@ def _grid_axis(values, name):
     if not step > 0 or np.abs(np.diff(v) - step).max() > 1e-6 * step:
         raise ValueError(f'{name} must be equally spaced and increasing or decreasing')
     return v[0], step, bool(flip)
+
+
+def _era5_points(lon, lat, hgt)->tuple:
+    """checked longitude, latitude and height of the points, float64 (n_points,), numpy or cupy like `lon`"""
+    xp = get_array_module(lon)
+    pts = [xp.asarray(a) for a in (lon, lat, hgt)]
+    for name, a in zip(('lon', 'lat', 'hgt'), pts):
+        if a.ndim != 1 or a.shape != pts[0].shape:
+            raise ArgumentError(f'lon, lat and hgt must have one shape (n_points,), got {name} of shape {a.shape}')
+        if not np.issubdtype(a.dtype, np.floating):
+            raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
+    return tuple(a.astype(np.float64) for a in pts)
+
+
+def _era5_levels(pressure, grid_lon, grid_lat)->tuple:
+    """checked pressure, float64 (n_levels,), and (first, step, number, flip) of the longitudes and of the latitudes of
+    the grid"""
+    pressure = np.asarray(pressure, dtype=np.float64)
+    if pressure.ndim != 1 or pressure.size < 2:
+        raise ArgumentError(f'pressure must have shape (n_levels,) with n_levels >= 2, got shape {pressure.shape}')
+    if not np.all(pressure > 0) or np.unique(pressure).size != pressure.size:
+        raise ValueError('pressure must be (n_levels,) different positive pressures in pascals')
+    axes = []
+    for name, values in (('grid_lon', grid_lon), ('grid_lat', grid_lat)):
+        first, step, flip = _grid_axis(values, name)
+        axes.append((first, step, len(values), flip))
+    return pressure, *axes
+
+
+def _era5_columns(pressure, lon_axis, lat_axis, geopotential, temperature, specific_humidity):
+    """`_columns` of the checked fields of one time"""
+    shape = (pressure.size, lat_axis[2], lon_axis[2])
+    fields = []
+    for name, a in (('geopotential', geopotential), ('temperature', temperature),
+                    ('specific_humidity', specific_humidity)):
+        a = np.asarray(a)
+        if a.shape != shape:
+            raise ArgumentError(f'{name} must have shape (n_levels, n_lat, n_lon) = {shape}, got {a.shape}')
+        if not np.all(np.isfinite(a)):
+            raise ValueError(f'{name} has values that are not finite')
+        if lat_axis[3]:
+            a = a[:, ::-1]
+        if lon_axis[3]:
+            a = a[:, :, ::-1]
+        fields.append(a)
+    if not np.all(fields[1] > 0):
+        raise ValueError('temperature must be in kelvin, positive')
+    return _columns(pressure, lat_axis[0] + lat_axis[1] * np.arange(shape[1]), *fields)
+
+
+def _lon_in_grid(x, y, h, lon_axis, lat_axis):
+    """the longitudes x (float64) in the convention of the grid; ValueError for points outside the grid"""
+    lon0, dlon, n_lon = lon_axis[:3]
+    lat0, dlat, n_lat = lat_axis[:3]
+    x = lon0 + np.mod(x - lon0, 360.0)
+    x = np.where(np.isclose(x, lon0 + 360.0, rtol=0, atol=1e-9), lon0, x)
+    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(h)
+    tol = 1e-9
+    outside = ok & ((x > lon0 + dlon * (n_lon - 1) + tol) | (y < lat0 - tol) | (y > lat0 + dlat * (n_lat - 1) + tol))
+    if outside.any():
+        raise ValueError(f'{int(outside.sum())} points are outside the grid (longitude {lon0:.4f} to '
+                         f'{lon0 + dlon * (n_lon - 1):.4f}, latitude {lat0:.4f} to {lat0 + dlat * (n_lat - 1):.4f})')
+    return x
+
+
+def _delay_from_columns(x, y, h, lon_axis, lat_axis, columns, ln_p):
+    """zenith delay (m) of the points (float64, numpy or cupy, the longitudes of `_lon_in_grid`) from the profiles of
+    the grid nodes (`_columns`)"""
+    xp = get_array_module(x)
+    out = xp.empty(x.shape, dtype=np.float64)
+    args = (x, y, h, *lon_axis[:2], *lat_axis[:2], xp.asarray(ln_p), *(xp.asarray(a) for a in columns), out)
+    if xp is np:
+        _zenith_delay_numba(*args)
+    else:
+        launch_per_point(_zenith_delay_cuda, x.size, *args)
+    return out
 
 
 def era5_zenith_delay(
@@ -201,7 +292,7 @@ def era5_zenith_delay(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     hgt : np.ndarray
@@ -225,60 +316,19 @@ def era5_zenith_delay(
     Returns
     -------
     ztd : np.ndarray
-        zenith delay in meters, shape (n_points,), float64: the hydrostatic plus the wet delay of the atmosphere
-        above the point, positive; nan where `lon`, `lat` or `hgt` is nan
+        zenith delay in meters, shape (n_points,), float64, numpy or cupy like `lon`: the hydrostatic plus the wet
+        delay of the atmosphere above the point, positive; nan where `lon`, `lat` or `hgt` is nan
 
     Raises
     ------
     ValueError
         when a point is outside the grid
     """
-    pts = [np.asarray(a) for a in (lon, lat, hgt)]
-    for name, a in zip(('lon', 'lat', 'hgt'), pts):
-        if a.ndim != 1 or a.shape != pts[0].shape:
-            raise ArgumentError(f'lon, lat and hgt must have one shape (n_points,), got {name} of shape {a.shape}')
-        if not np.issubdtype(a.dtype, np.floating):
-            raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
-    pressure = np.asarray(pressure, dtype=np.float64)
-    if pressure.ndim != 1 or pressure.size < 2:
-        raise ArgumentError(f'pressure must have shape (n_levels,) with n_levels >= 2, got shape {pressure.shape}')
-    if not np.all(pressure > 0) or np.unique(pressure).size != pressure.size:
-        raise ValueError('pressure must be (n_levels,) different positive pressures in pascals')
-    lon0, dlon, flip_lon = _grid_axis(grid_lon, 'grid_lon')
-    lat0, dlat, flip_lat = _grid_axis(grid_lat, 'grid_lat')
-    shape = (pressure.size, len(grid_lat), len(grid_lon))
-    fields = []
-    for name, a in (('geopotential', geopotential), ('temperature', temperature),
-                    ('specific_humidity', specific_humidity)):
-        a = np.asarray(a)
-        if a.shape != shape:
-            raise ArgumentError(f'{name} must have shape (n_levels, n_lat, n_lon) = {shape}, got {a.shape}')
-        if not np.all(np.isfinite(a)):
-            raise ValueError(f'{name} has values that are not finite')
-        if flip_lat:
-            a = a[:, ::-1]
-        if flip_lon:
-            a = a[:, :, ::-1]
-        fields.append(a)
-    if not np.all(fields[1] > 0):
-        raise ValueError('temperature must be in kelvin, positive')
-    grid_lat = lat0 + dlat * np.arange(shape[1])
-    (hz, nw, wc), ln_p = _columns(pressure, grid_lat, *fields)
-
-    x = np.asarray(pts[0], dtype=np.float64)
-    x = lon0 + np.mod(x - lon0, 360.0)              # longitudes in the convention of the grid
-    x = np.where(np.isclose(x, lon0 + 360.0, rtol=0, atol=1e-9), lon0, x)
-    y = np.asarray(pts[1], dtype=np.float64)
-    h = np.asarray(pts[2], dtype=np.float64)
-    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(h)
-    tol = 1e-9
-    outside = ok & ((x > lon0 + dlon * (shape[2] - 1) + tol) | (y < lat0 - tol) | (y > lat0 + dlat * (shape[1] - 1) + tol))
-    if outside.any():
-        raise ValueError(f'{int(outside.sum())} points are outside the grid (longitude {lon0:.4f} to '
-                         f'{lon0 + dlon * (shape[2] - 1):.4f}, latitude {lat0:.4f} to {lat0 + dlat * (shape[1] - 1):.4f})')
-    out = np.empty(x.shape, dtype=np.float64)
-    _zenith_delay_numba(x, y, h, lon0, dlon, lat0, dlat, ln_p, hz, nw, wc, out)
-    return out
+    x, y, h = _era5_points(lon, lat, hgt)
+    pressure, lon_axis, lat_axis = _era5_levels(pressure, grid_lon, grid_lat)
+    columns, ln_p = _era5_columns(pressure, lon_axis, lat_axis, geopotential, temperature, specific_humidity)
+    x = _lon_in_grid(x, y, h, lon_axis, lat_axis)
+    return _delay_from_columns(x, y, h, lon_axis, lat_axis, columns, ln_p)
 
 
 def pc_tropo_era5(
@@ -305,7 +355,7 @@ def pc_tropo_era5(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     hgt : np.ndarray
@@ -342,9 +392,9 @@ def pc_tropo_era5(
     -------
     tropo : np.ndarray
         line of sight displacement in millimeters that the troposphere causes in every image relative to the image
-        `ref`, shape (n_points, nimages), float32: minus the change of the delay, positive towards the satellite (a
-        smaller delay); the column of `ref` is 0; the displacement corrected for the troposphere is `disp` - `tropo`;
-        nan where `lon`, `lat`, `hgt` or `theta` of the point is nan
+        `ref`, shape (n_points, nimages), float32, numpy or cupy like `lon`: minus the change of the delay, positive
+        towards the satellite (a smaller delay); the column of `ref` is 0; the displacement corrected for the
+        troposphere is `disp` - `tropo`; nan where `lon`, `lat`, `hgt` or `theta` of the point is nan
 
     Raises
     ------
@@ -358,17 +408,8 @@ def pc_tropo_era5(
     if isinstance(ref, (bool, np.bool_)) or not isinstance(ref, (int, np.integer)) or not 0 <= ref < nimages:
         raise ArgumentError(f'ref must be the index of one of the {nimages} images, got {ref!r}')
     geoid = _geoid(geoid)
-    theta = np.asarray(theta)
-    if theta.ndim != 1 or theta.shape != np.shape(lon):
-        raise ArgumentError(f'theta must have the shape (n_points,) of lon, got shape {theta.shape}')
-    if not np.issubdtype(theta.dtype, np.floating):
-        raise ArgumentError(f'theta must be floating point, got {theta.dtype}')
-    th = theta.astype(np.float64)
-    with np.errstate(invalid='ignore'):
-        bad = np.isfinite(th) & ~((th > 0) & (th <= np.pi / 2 + 1e-6))
-    if bad.any():
-        raise ValueError('theta must be the elevation angle of the look vector in radians, between 0 and pi/2; got '
-                         f'{int(bad.sum())} values outside')
+    xp = get_array_module(lon)
+    scale = _slant_scale(theta, np.shape(lon), xp)
 
     t_era = _times(era5_times)
     if len(set(t_era)) != len(t_era):
@@ -392,18 +433,20 @@ def pc_tropo_era5(
         raise ValueError(f'no ERA5 fields of {len(hours)} hours that the images need: '
                          f'{", ".join(f"{h:%Y-%m-%d %H:00}" for h in hours[:5])}{" ..." if len(hours) > 5 else ""}')
 
-    h = np.asarray(hgt, dtype=np.float64) - geoid
+    x, y, h = _era5_points(lon, lat, xp.asarray(hgt, dtype=np.float64) - geoid)
+    pressure, lon_axis, lat_axis = _era5_levels(pressure, grid_lon, grid_lat)
+    x = _lon_in_grid(x, y, h, lon_axis, lat_axis)
 
     def delay(k):
         """zenith delay of image k, m"""
         idx, w = plan[k]
-        d = [era5_zenith_delay(lon, lat, h, pressure, grid_lon, grid_lat, geopotential[i], temperature[i],
-                               specific_humidity[i]) for i in idx]
+        d = [_delay_from_columns(x, y, h, lon_axis, lat_axis,
+                                 *_era5_columns(pressure, lon_axis, lat_axis, geopotential[i], temperature[i],
+                                                specific_humidity[i])) for i in idx]
         return d[0] if len(d) == 1 else (1 - w) * d[0] + w * d[1]
 
-    scale = -1000.0 / np.sin(th)            # m of zenith delay -> mm of line of sight displacement
     d_ref = delay(ref)
-    out = np.empty((th.size, nimages), dtype=np.float32)
+    out = xp.empty((x.size, nimages), dtype=np.float32)
     for k in range(nimages):
         d = d_ref if k == ref else delay(k)
         out[:, k] = (d - d_ref) * scale + 0.0          # + 0.0: 0 instead of -0 in the column of `ref`
@@ -477,32 +520,43 @@ def read_gacos(path)->dict:
     return {'ztd': ztd, 'lon': x0 + dx * np.arange(width), 'lat': y0 + dy * np.arange(length)}
 
 
+@ngjit
+def _ztd(x, y, ztd, lon0, dlon, lat0, dlat):
+    """delay of a map at longitude x and latitude y, bilinear over the nodes with a value: the nodes without (the sea
+    next to the coast) are left out and the weights of the others scaled to a sum of 1; nan where none has a value"""
+    if not (math.isfinite(x) and math.isfinite(y)):
+        return math.nan
+    ny, nx = ztd.shape
+    fy = (y - lat0) / dlat
+    fx = (x - lon0) / dlon
+    iy = min(max(int(math.floor(fy)), 0), ny - 2)
+    ix = min(max(int(math.floor(fx)), 0), nx - 2)
+    wy = min(max(fy - iy, 0.0), 1.0)
+    wx = min(max(fx - ix, 0.0), 1.0)
+    total = 0.0
+    weight = 0.0
+    for a in range(2):
+        for b in range(2):
+            w = (wy if a else 1.0 - wy) * (wx if b else 1.0 - wx)
+            v = ztd[iy + a, ix + b]
+            if w > 0.0 and math.isfinite(v) and v > 0.0:
+                total += w * v
+                weight += w
+    return total / weight if weight > 0.0 else math.nan
+
+
 @ngpjit
 def _ztd_numba(lon, lat, ztd, lon0, dlon, lat0, dlat, out):
-    ny, nx = ztd.shape
     for i in prange(lon.shape[0]):
-        out[i] = np.nan
-        if not (math.isfinite(lon[i]) and math.isfinite(lat[i])):
-            continue
-        fy = (lat[i] - lat0) / dlat
-        fx = (lon[i] - lon0) / dlon
-        iy = min(max(int(math.floor(fy)), 0), ny - 2)
-        ix = min(max(int(math.floor(fx)), 0), nx - 2)
-        wy = min(max(fy - iy, 0.0), 1.0)
-        wx = min(max(fx - ix, 0.0), 1.0)
-        # bilinear over the nodes with a value: nodes without (the sea next to the coast) are left out and the
-        # weights of the others scaled to a sum of 1
-        total = 0.0
-        weight = 0.0
-        for a in range(2):
-            for b in range(2):
-                w = (wy if a else 1.0 - wy) * (wx if b else 1.0 - wx)
-                v = ztd[iy + a, ix + b]
-                if w > 0.0 and math.isfinite(v) and v > 0.0:
-                    total += w * v
-                    weight += w
-        if weight > 0.0:
-            out[i] = total / weight
+        out[i] = _ztd(lon[i], lat[i], ztd, lon0, dlon, lat0, dlat)
+
+
+if is_cuda_available():
+    @mcuda_jit()
+    def _ztd_cuda(lon, lat, ztd, lon0, dlon, lat0, dlat, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            out[i] = _ztd(lon[i], lat[i], ztd, lon0, dlon, lat0, dlat)
 
 
 def _even_axis(values, name, n)->tuple:
@@ -516,8 +570,9 @@ def _even_axis(values, name, n)->tuple:
     return float(v[0]), float(step)
 
 
-def _gacos_ztd(lon, lat, ztd, lon0, dlon, lat0, dlat)->np.ndarray:
-    """zenith total delay of a map at the points, float64; ValueError for points outside the map"""
+def _gacos_ztd(lon, lat, ztd, lon0, dlon, lat0, dlat):
+    """zenith total delay of a map at the points (float64, numpy or cupy), float64; ValueError for points outside the
+    map"""
     ny, nx = ztd.shape
     tol = 1e-9
     with np.errstate(invalid='ignore'):
@@ -528,14 +583,19 @@ def _gacos_ztd(lon, lat, ztd, lon0, dlon, lat0, dlat)->np.ndarray:
         south, north = sorted((lat0, lat0 + dlat * (ny - 1)))
         raise ValueError(f'{int(outside.sum())} points are outside the map (longitude {west:.4f} to {east:.4f}, '
                          f'latitude {south:.4f} to {north:.4f})')
-    out = np.empty(lon.shape, dtype=np.float64)
-    _ztd_numba(lon, lat, ztd, lon0, dlon, lat0, dlat, out)
+    xp = get_array_module(lon)
+    out = xp.empty(lon.shape, dtype=np.float64)
+    if xp is np:
+        _ztd_numba(lon, lat, ztd, lon0, dlon, lat0, dlat, out)
+    else:
+        launch_per_point(_ztd_cuda, lon.size, lon, lat, xp.ascontiguousarray(xp.asarray(ztd)), lon0, dlon, lat0, dlat,
+                         out)
     return out
 
 
-def _slant_scale(theta, shape)->np.ndarray:
-    """-1000 / sin(theta): m of zenith delay -> mm of line of sight displacement"""
-    theta = np.asarray(theta)
+def _slant_scale(theta, shape, xp=np):
+    """-1000 / sin(theta): m of zenith delay -> mm of line of sight displacement, numpy or cupy (xp)"""
+    theta = xp.asarray(theta)
     if theta.shape != shape:
         raise ArgumentError(f'theta must have the shape (n_points,) of lon, got shape {theta.shape}')
     if not np.issubdtype(theta.dtype, np.floating):
@@ -566,7 +626,7 @@ def pc_tropo_gacos(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     theta : np.ndarray
@@ -586,9 +646,9 @@ def pc_tropo_gacos(
     -------
     tropo : np.ndarray
         line of sight displacement in millimeters that the troposphere causes in every image relative to the image
-        `ref`, shape (n_points, nimages), float32: minus the change of the delay, positive towards the satellite (a
-        smaller delay); the column of `ref` is 0; the displacement corrected for the troposphere is `disp` - `tropo`;
-        nan where `lon`, `lat` or `theta` of the point is nan, or the four nodes around it have no value in the map of
+        `ref`, shape (n_points, nimages), float32, numpy or cupy like `lon`: minus the change of the delay, positive
+        towards the satellite (a smaller delay); the column of `ref` is 0; the displacement corrected for the
+        troposphere is `disp` - `tropo`; nan where `lon`, `lat` or `theta` of the point is nan, or the four nodes around it have no value in the map of
         the image or of `ref`
 
     Raises
@@ -596,14 +656,15 @@ def pc_tropo_gacos(
     ValueError
         when a point is outside the maps
     """
-    lon, lat = np.asarray(lon), np.asarray(lat)
+    xp = get_array_module(lon)
+    lon, lat = xp.asarray(lon), xp.asarray(lat)
     for name, a in (('lon', lon), ('lat', lat)):
         if a.ndim != 1 or a.shape != lon.shape:
             raise ArgumentError(f'lon and lat must have one shape (n_points,), got {name} of shape {a.shape}')
         if not np.issubdtype(a.dtype, np.floating):
             raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
-    scale = _slant_scale(theta, lon.shape)
-    ztd = np.asarray(ztd)
+    scale = _slant_scale(theta, lon.shape, xp)
+    ztd = xp.asarray(ztd)
     if ztd.ndim != 3 or not np.issubdtype(ztd.dtype, np.floating):
         raise ArgumentError(f'ztd must be floating point of shape (nimages, ny, nx), got {ztd.dtype} of shape '
                             f'{ztd.shape}')
@@ -616,7 +677,7 @@ def pc_tropo_gacos(
     lat0, dlat = _even_axis(ztd_lat, 'ztd_lat', ztd.shape[1])
     x, y = lon.astype(np.float64), lat.astype(np.float64)
     d_ref = _gacos_ztd(x, y, ztd[ref], lon0, dlon, lat0, dlat)
-    out = np.empty((lon.size, nimages), dtype=np.float32)
+    out = xp.empty((lon.size, nimages), dtype=np.float32)
     for k in range(nimages):
         d = d_ref if k == ref else _gacos_ztd(x, y, ztd[k], lon0, dlon, lat0, dlat)
         out[:, k] = (d - d_ref) * scale + 0.0          # + 0.0: 0 instead of -0 in the column of `ref`
@@ -630,8 +691,8 @@ def _powerlaw_x(hgt, geoid, alpha, h0):
     alpha, h0 = float(alpha), float(h0)
     if not 0 < alpha <= 5:
         raise ArgumentError(f'alpha must be the exponent of the power law, between 0 and 5, got {alpha}')
-    h = np.asarray(hgt, dtype=np.float64) - _geoid(geoid)
-    top = np.nanmax(h) if np.isfinite(h).any() else -np.inf
+    h = hgt.astype(np.float64) - _geoid(geoid)
+    top = float(np.nanmax(h)) if np.isfinite(h).any() else -np.inf
     if alpha != 1 and not h0 > top:
         raise ArgumentError(f'h0 must be above the highest point ({top:.1f} m above the geoid), got {h0}')
     return (h0 - h) ** alpha
@@ -642,7 +703,7 @@ def _estimation_points(x, mask):
     height"""
     est = np.isfinite(x)
     if mask is not None:
-        est &= np.asarray(mask)
+        est &= mask
     if est.sum() < 3:
         raise ValueError(f'the power law needs at least 3 points with a height in the mask, got {int(est.sum())}')
     return est, float(np.median(x[est]))
@@ -651,21 +712,22 @@ def _estimation_points(x, mask):
 def _powerlaw_column(d, x, est, x_m):
     """the stratified troposphere of one image (n_points,) or (n_points, 1) float32, and (K, standard deviation of K)
     float64 (2,): the least squares of d = c + K x over the points `est` with a value"""
-    d = np.asarray(d)
+    xp = get_array_module(d)
+    x, est = xp.asarray(x), xp.asarray(est)
     d1 = d.reshape(d.shape[0], -1)[:, 0].astype(np.float64)
     sel = est & np.isfinite(d1)
     n = int(sel.sum())
     if n < 3:
         raise ValueError(f'the power law needs at least 3 points of the mask with a value in every image, got {n}')
     xs, ds = x[sel], d1[sel]
-    if not np.ptp(xs) > 1e-9 * np.abs(xs).max():         # a relative test: the mean of equal values may round
+    if not float(xs.max() - xs.min()) > 1e-9 * float(np.abs(xs).max()):         # a relative test: the mean of equal values may round
         raise ValueError('the points of the mask all have the same height: the power law needs points at different '
                          'heights')
     xc = xs - xs.mean()
     sxx = float(xc @ xc)
     k = float(xc @ (ds - ds.mean())) / sxx
     res = ds - ds.mean() - k * xc
-    std = float(np.sqrt((res @ res) / max(n - 2, 1) / sxx))
+    std = math.sqrt(float(res @ res) / max(n - 2, 1) / sxx)
     tropo = (k * (x - x_m)).astype(np.float32) + np.float32(0)
     return tropo.reshape(d.shape), np.array([k, std])
 
@@ -689,8 +751,9 @@ def pc_tropo_powerlaw(
     Parameters
     ----------
     disp : np.ndarray
-        line of sight displacement in millimeters, shape (n_points,) or (n_points, n), floating point: of every image
-        relative to a reference image, e.g. `pc_disp`, or the displacement corrected with `pc_tropo_era5`
+        line of sight displacement in millimeters, shape (n_points,) or (n_points, n), floating point, numpy or cupy:
+        of every image relative to a reference image, e.g. `pc_disp`, or the displacement corrected with
+        `pc_tropo_era5`
     hgt : np.ndarray
         height of the points in meters, shape (n_points,), floating point: above the WGS84 ellipsoid, or above the
         geoid with `geoid` 0
@@ -709,34 +772,36 @@ def pc_tropo_powerlaw(
     -------
     tropo : np.ndarray
         line of sight displacement in millimeters that the troposphere stratified with height causes, same shape as
-        `disp`, float32; 0 at the median height of the points of `mask` and 0 in an image that is 0 everywhere (the
-        reference image); the corrected displacement is `disp` - `tropo`; nan where `hgt` is nan
+        `disp`, float32, numpy or cupy like `disp`; 0 at the median height of the points of `mask` and 0 in an image
+        that is 0 everywhere (the reference image); the corrected displacement is `disp` - `tropo`; nan where `hgt` is
+        nan
     k : np.ndarray
         K and its standard deviation of every image in millimeters per meter^alpha, shape (n, 2), or (2,) for `disp`
-        of shape (n_points,), float64
+        of shape (n_points,), float64, numpy
 
     Raises
     ------
     ValueError
         when the points of `mask` with a value are fewer than 3 or all at the same height
     """
-    disp = np.asarray(disp)
+    xp = get_array_module(disp)
+    disp = xp.asarray(disp)
     if disp.ndim not in (1, 2):
         raise ArgumentError(f'disp must have shape (n_points,) or (n_points, n), got shape {disp.shape}')
     if not np.issubdtype(disp.dtype, np.floating):
         raise ArgumentError(f'disp must be floating point, got {disp.dtype}')
-    hgt = np.asarray(hgt)
+    hgt = xp.asarray(hgt)
     if hgt.shape != disp.shape[:1] or not np.issubdtype(hgt.dtype, np.floating):
         raise ArgumentError(f'hgt must be floating point of shape ({disp.shape[0]},), got {hgt.dtype} {hgt.shape}')
     if mask is not None:
-        mask = np.asarray(mask)
+        mask = xp.asarray(mask)
         if mask.dtype != bool or mask.shape != hgt.shape:
             raise ArgumentError(f'mask must be bool of shape ({disp.shape[0]},), got {mask.dtype} {mask.shape}')
     x = _powerlaw_x(hgt, geoid, alpha, h0)
     est, x_m = _estimation_points(x, mask)
     if disp.ndim == 1:
         return _powerlaw_column(disp, x, est, x_m)
-    tropo = np.empty(disp.shape, dtype=np.float32)
+    tropo = xp.empty(disp.shape, dtype=np.float32)
     k = np.empty((disp.shape[1], 2))
     for j in range(disp.shape[1]):
         tropo[:, j], k[j] = _powerlaw_column(disp[:, j], x, est, x_m)
