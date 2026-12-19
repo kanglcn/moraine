@@ -56,6 +56,7 @@ moraine/api/       numpy / cupy arrays in memory              (API layer)
 | `moraine/api/utils_/chunk.py` | slices and halos for chunkwise processing of rasters and point clouds | `chunkwise_slicing_mapping`, `chunkwise_knn_mapping` |
 | `moraine/api/utils_/coord.py` | regular coordinate grid, coordinate <-> grid index, rasterization | `Coord` |
 | `moraine/api/utils_/gamma_io.py` | read / write GAMMA binary files | `read_gamma_image` |
+| `moraine/api/utils_/isce2_io.py` | read the metadata of the swaths (XML) and the images (rasterio) of ISCE2 topsStack | `read_isce2_swath`, `read_isce2_image` |
 | `moraine/api/utils_/orbit.py` | perpendicular baselines at points on the ground from the orbit state vectors, independent of the SAR processor | `bperp` |
 | `moraine/api/utils_/times.py` | times of images: naive UTC datetimes from datetimes, numpy.datetime64 or ISO 8601 text | |
 | `moraine/api/utils_/expr.py` | elementwise expressions of named arrays, the `operation` of `math`, `pc-logic-ras`, `pc-logic-pc` (decision 0045) | `evaluate` |
@@ -105,6 +106,7 @@ moraine/api/       numpy / cupy arrays in memory              (API layer)
 | `moraine/cli/executor.py` | `Executor`: the workers of a command (threads of the process, spawned processes, one per GPU) running tasks on zarr chunks (`Chunk`, `chunk_task`) | |
 | `moraine/cli/utils_.py` | small helpers (clean output directories, write TOML files: `meta.toml`, `bounds.toml`); `ArgumentError` of `moraine/api/utils_/errors.py`, also importable from here | |
 | `moraine/cli/load.py` | load GAMMA results (runs GAMMA programs; the perpendicular baselines from the orbits of the par files) | `load-gamma-*` |
+| `moraine/cli/load_isce2.py` | load the Sentinel-1 stacks of ISCE2 topsStack (decision 0061); the same outputs as the GAMMA loader | `load-isce2-*` |
 | `moraine/cli/transform.py` | coordinate transformation (pyproj) | `transform` |
 | `moraine/cli/tnet.py` | image pair files | `image-pairs` |
 | `moraine/cli/math.py` | elementwise expressions of zarr arrays | `math` |

@@ -1,4 +1,4 @@
-"""Module for loading result from other software"""
+"""Load the results of GAMMA"""
 
 
 __all__ = ['load_gamma_flatten_rslc', 'load_gamma_lat_lon_hgt', 'load_gamma_look_vector', 'load_gamma_range',
@@ -383,6 +383,13 @@ def _read_gamma_center_time(par):
     center = Decimal(values['center_time'][0])   # s of that day, read exactly (no float rounding)
     return day + datetime.timedelta(microseconds=round(center*1000000))
 
+def _merca_bbox(lonlat_bbox):
+    """[west, south, east, north] in web mercator (m) of a box in degrees"""
+    x0, y0, xm, ym = lonlat_bbox
+    web_x0, web_xm = (lon*20037508.34/180 for lon in (x0, xm))
+    web_y0, web_ym = (math.log(math.tan((90+lat)*math.pi/360))/(math.pi/180)*20037508.34/180 for lat in (y0, ym))
+    return [web_x0, web_y0, web_xm, web_ym]
+
 @mc_logger
 def load_gamma_metadata(rslc_dir:str,
                         dem_par:str,
@@ -431,9 +438,7 @@ def load_gamma_metadata(rslc_dir:str,
     y0, ym = cor_lat+(geo_nlines-1)*pos_lat, cor_lat
     lonlat_bbox = [x0, y0, xm, ym]
     meta['lonlat_bbox'] = lonlat_bbox
-    web_x0, web_xm = (lon*20037508.34/180 for lon in (x0, xm))
-    web_y0, web_ym = (math.log(math.tan((90+lat)*math.pi/360))/(math.pi/180)*20037508.34/180 for lat in (y0, ym))
-    meta['merca_bbox'] = [web_x0, web_y0, web_xm, web_ym]
+    meta['merca_bbox'] = _merca_bbox(lonlat_bbox)
 
     with tempfile.TemporaryDirectory() as temp_dir:        
         temp_dir = Path(temp_dir)
@@ -482,6 +487,35 @@ def _read_gamma_orbit(par):
         raise ValueError(f'{par}: incomplete orbit state vectors')
     return (t0 + dt*np.arange(n), np.array([pos[k] for k in range(1, n+1)]),
             np.array([vel[k] for k in range(1, n+1)]))
+
+def _bperp_zarr(orbits, ref, lat_zarr, lon_zarr, hgt_zarr, bperp_zarr, shape, chunks, cuda, processes, n_workers,
+                threads_per_worker):
+    """write the perpendicular baseline of every image at every pixel to `bperp_zarr`; `orbits`: (orbit_time, orbit_pos,
+    orbit_vel) of `moraine.api.utils_.orbit.bperp`; `shape`: (nlines, width) of the images, None: that of `lat_zarr`"""
+    logger = logging.getLogger(__name__)
+    orbit_time, orbit_pos, orbit_vel = orbits
+    nimages = len(orbit_time)
+    lat = zarr.open(lat_zarr, mode='r')
+    nlines, width = shape if shape is not None else lat.shape
+    for name, path in (('lat_zarr', lat_zarr), ('lon_zarr', lon_zarr), ('hgt_zarr', hgt_zarr)):
+        found = zarr.open(path, mode='r').shape
+        if found != (nlines, width):
+            raise ArgumentError(f'{name} {path} has the shape {found}, {"the images" if shape is not None else "lat_zarr"} '
+                                f'({nlines}, {width})')
+    if chunks is None: chunks = lat.chunks
+    chunks = tuple(chunks)
+    out = zarr.open(bperp_zarr, mode='w', shape=(nlines, width, nimages), dtype=np.float32, chunks=(*chunks, 1))
+    logger.zarr_info(bperp_zarr, out)
+    # one task per (azimuth, range) chunk: the coordinates of its pixels in, their perpendicular baselines out
+    tasks = [([Chunk(lon_zarr, sl), Chunk(lat_zarr, sl), Chunk(hgt_zarr, sl)],
+              [Chunk(bperp_zarr, (*sl, slice(0, nimages)))]) for sl in all_chunk_slices((nlines, width), chunks)]
+    logger.info(f'perpendicular baseline of {len(tasks)} chunks of {chunks}')
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        ex.map_chunks(_bperp, tasks, desc='perpendicular baseline', orbit_time=orbit_time, orbit_pos=orbit_pos,
+                      orbit_vel=orbit_vel, ref=ref)
+    c = (nlines//2, width//2)
+    centre = out[c[0], c[1]]
+    logger.info(f'perpendicular baseline at the scene centre {c} (m): ' + ', '.join(f'{b:.2f}' for b in centre))
 
 @mc_logger
 def load_gamma_bperp(rslc_dir:str,
@@ -542,23 +576,6 @@ def load_gamma_bperp(rslc_dir:str,
     logger.info(f'number of images: {nimages}, reference: {reference}, state vectors per image: {orbit_time.shape[1]}')
 
     width, nlines = _rdc_width_nlines(pars[ref])
-    lat = zarr.open(lat_zarr, mode='r')
-    for name, path in (('lat_zarr', lat_zarr), ('lon_zarr', lon_zarr), ('hgt_zarr', hgt_zarr)):
-        shape = zarr.open(path, mode='r').shape
-        if shape != (nlines, width):
-            raise ArgumentError(f'{name} {path} has the shape {shape}, the images ({nlines}, {width})')
-    if chunks is None: chunks = lat.chunks
-    chunks = tuple(chunks)
-    out = zarr.open(bperp_zarr, mode='w', shape=(nlines, width, nimages), dtype=np.float32, chunks=(*chunks, 1))
-    logger.zarr_info(bperp_zarr, out)
-    # one task per (azimuth, range) chunk: the coordinates of its pixels in, their perpendicular baselines out
-    tasks = [([Chunk(lon_zarr, sl), Chunk(lat_zarr, sl), Chunk(hgt_zarr, sl)],
-              [Chunk(bperp_zarr, (*sl, slice(0, nimages)))]) for sl in all_chunk_slices((nlines, width), chunks)]
-    logger.info(f'perpendicular baseline of {len(tasks)} chunks of {chunks}')
-    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
-        ex.map_chunks(_bperp, tasks, desc='perpendicular baseline', orbit_time=orbit_time, orbit_pos=orbit_pos,
-                      orbit_vel=orbit_vel, ref=ref)
-    c = (nlines//2, width//2)
-    centre = out[c[0], c[1]]
-    logger.info(f'perpendicular baseline at the scene centre {c} (m): ' + ', '.join(f'{b:.2f}' for b in centre))
+    _bperp_zarr((orbit_time, orbit_pos, orbit_vel), ref, lat_zarr, lon_zarr, hgt_zarr, bperp_zarr, (nlines, width),
+                chunks, cuda, processes, n_workers, threads_per_worker)
     logger.info('done.')

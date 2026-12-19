@@ -124,6 +124,7 @@ plugins:
             Talk to an agent: 与 AI 对话
             Workflows: 工作流
             01 Load GAMMA results: 01 载入 GAMMA 结果
+            01 Load ISCE2 stacks (instead of GAMMA): 01 载入 ISCE2 结果（代替 GAMMA）
             02 PS candidates: 02 PS 候选点
             03 DS processing: 03 DS 处理
             04 Merge and refine: 04 合并与精化
@@ -192,6 +193,7 @@ nav:
   - Workflows:
       - workflows/index.md
       - 01 Load GAMMA results: workflows/01_load.md
+      - 01 Load ISCE2 stacks (instead of GAMMA): workflows/01_load_isce2.md
       - 02 PS candidates: workflows/02_ps.md
       - 03 DS processing: workflows/03_ds.md
       - 04 Merge and refine: workflows/04_refine.md
@@ -209,6 +211,7 @@ nav:
       - cli/index.md
       - Built-in commands: cli/builtin.md
       - load: cli/load.md
+      - load_isce2: cli/load_isce2.md
       - transform: cli/transform.md
       - tnet: cli/tnet.md
       - math: cli/math.md

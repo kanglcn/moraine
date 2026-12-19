@@ -31,6 +31,20 @@ def image_sums(values):
         out[0, k], out[1, k], out[2, k] = ok.sum(), col.sum(), (col * col).sum()
     return out
 
+def _bbox(bbox, name='bbox')->tuple:
+    """(west, south, east, north) in degrees from a list of 4 numbers or text with commas or spaces; `name`: of the
+    argument, for the errors"""
+    if isinstance(bbox, str):
+        bbox = bbox.replace('[', ' ').replace(']', ' ').replace(',', ' ').split()
+    try:
+        w, s, e, n = (float(v) for v in bbox)
+    except (TypeError, ValueError):
+        raise ArgumentError(f'{name} must be [west, south, east, north] in degrees, got {bbox!r}') from None
+    if not (-180 <= w < e <= 360 and e - w <= 360 and -90 <= s < n <= 90):
+        raise ArgumentError(f'{name} must be [west, south, east, north] in degrees with west < east and south < '
+                            f'north, got {[w, s, e, n]}')
+    return w, s, e, n
+
 def write_toml(path, table):
     """Write a TOML file of top-level keys and their values.
 

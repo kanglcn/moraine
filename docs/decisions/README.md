@@ -68,6 +68,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0058](0058-troposphere-from-gacos.md) | Troposphere from the zenith delay maps of GACOS, without the nodes of the sea | Accepted |
 | [0059](0059-examples-of-one-topic.md) | The example of the products is split: one topic per file, every correction a file of its own | Accepted |
 | [0060](0060-per-point-steps-on-cpu-and-gpu.md) | Steps that solve a small problem per point run on the CPU and on the GPU, from one function per point | Accepted |
+| [0061](0061-load-isce2-stacks.md) | Every processor has its own loader that writes the same raw/ files; ISCE2 topsStack | Accepted |
 
 ## Writing a record
 

@@ -63,6 +63,14 @@ python -c "import moraine; moraine.download_dl_model()"
 pip install 'moraine[era5]'
 ```
 
+## ISCE2 结果
+
+载入 ISCE2 topsStack 的结果（[ISCE2 的 01](../workflows/01_load_isce2.md)）需要 rasterio，不需要 ISCE2 本身：
+
+```bash
+pip install 'moraine[isce2]'
+```
+
 ## GAMMA
 
 载入 GAMMA 结果（`load-gamma-*`）要运行 GAMMA 程序（`create_offset`、`phase_sim_orb`、`mkgrid`、`pt2geo`、`geocode`、

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+Stacks of ISCE2 (decision 0061). New commands `load-isce2-metadata`, `load-isce2-rslc`, `load-isce2-geometry` and `load-isce2-bperp` load the Sentinel-1 stacks of ISCE2 topsStack (`stackSentinel.py -W slc`) and `examples/01_load_isce2.toml` runs them instead of `examples/01_load.toml`: the same files in `WORK/raw/`, so the other pipelines run without a change. Only the part of the images with the area `lonlat_bbox` is loaded. They need rasterio (`pip install 'moraine[isce2]'`), not ISCE2. The files every loader writes are part of the contract of the data conventions
+
 The steps that compute every point on its own run on the GPU too (decision 0060). New argument `cuda` (False by default) of `pc-su-dem-error`, `unwrap-correct-closure-pc`, `pc-disp`, `pc-reference`, `pc-sc-dem-error`, `pc-velocity`, `pc-tropo-era5`, `pc-tropo-gacos`, `pc-tropo-powerlaw`, `pc-solid-tide`, `pc-iono-tec` and `load-gamma-bperp`; their array functions take numpy or cupy arrays. `examples/04_refine.toml`, which has `cuda = true` for all its steps, now runs `pc-su-dem-error` on the GPU. The results are those of the CPU up to rounding
 
 Values without phase at some points: `unwrap-correct-closure-pc` (API `unwrap_correct_closure_pc`) never ended when `unw_ph` had a nan; the points with a value of `ph` or `unw_ph` that is not finite are now nan in the image phases and the two fractions, the others are corrected, and the command logs a warning with their number. `temp_coh` and `pc_su_dem_error` raised a SystemError on the CPU for a value of 0 in the interferograms or the images; they give nan at these points, as on the GPU

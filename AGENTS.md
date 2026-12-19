@@ -25,6 +25,7 @@ request before running anything.
   (`docs/workflows/06_troposphere.md`). The user sets the account up; never read or write the key.
 - Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`,
   `mkgrid`, `pt2geo`, `geocode`, `base_calc`); check with `which base_calc` first.
+- Loading stacks of ISCE2 topsStack (`load-isce2-*`) needs rasterio (`pip install -e '.[isce2]'`), not ISCE2.
 - Everything else runs on CPU with numba.
 
 ## Running processing
@@ -45,6 +46,9 @@ request before running anything.
    | `examples/08_dem_error.toml` | `docs/workflows/08_dem_error.md` | DEM error (m), displacement without it |
    | `examples/09_velocity.toml` | `docs/workflows/09_velocity.md` | velocity (mm per year) and its standard deviation |
    | `examples/10_export.toml` | `docs/workflows/10_export.md` | GeoPackage of the points for QGIS |
+
+   For stacks of ISCE2 topsStack run `examples/01_load_isce2.toml` (guide `docs/workflows/01_load_isce2.md`) instead of
+   `01_load`; it writes the same files.
 
    Optional corrections: `examples/06_gacos.toml` (instead of `06_troposphere`, with maps the user requests from GACOS),
    `examples/06_tide.toml` and `examples/06_ionosphere.toml`, each with its guide in `docs/workflows/`; the last two are

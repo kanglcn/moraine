@@ -26,7 +26,7 @@ from ..api.utils_.times import _times
 from ..api.tropo import _era5_hours, _geoid, _powerlaw_x, _estimation_points, _powerlaw_column
 from ..api.tropo import _gacos_grid, _gacos_values, _gacos_ztd, _slant_scale
 from .logging import mc_logger
-from .utils_ import ArgumentError, image_sums
+from .utils_ import ArgumentError, _bbox, image_sums
 from .executor import Executor, Chunk
 
 _DATASET = 'reanalysis-era5-pressure-levels'
@@ -40,20 +40,6 @@ _TOL = 1e-6                     # degrees
 def _era5_path(era5_dir, hour)->Path:
     """the file of one hour (naive UTC datetime) in `era5_dir`"""
     return Path(era5_dir) / f'era5_{hour:%Y%m%d_%H}.nc'
-
-
-def _bbox(bbox)->tuple:
-    """(west, south, east, north) in degrees from a list of 4 numbers or text with commas or spaces"""
-    if isinstance(bbox, str):
-        bbox = bbox.replace('[', ' ').replace(']', ' ').replace(',', ' ').split()
-    try:
-        w, s, e, n = (float(v) for v in bbox)
-    except (TypeError, ValueError):
-        raise ArgumentError(f'bbox must be [west, south, east, north] in degrees, got {bbox!r}') from None
-    if not (-180 <= w < e <= 360 and e - w <= 360 and -90 <= s < n <= 90):
-        raise ArgumentError(f'bbox must be [west, south, east, north] in degrees with west < east and south < '
-                            f'north, got {[w, s, e, n]}')
-    return w, s, e, n
 
 
 def _area(bbox)->list:
