@@ -12,8 +12,9 @@ import math
 import numpy as np
 from numba import prange
 
+from .utils_.device import get_array_module, is_cuda_available
 from .utils_.errors import ArgumentError
-from .utils_.jit import ngjit, ngpjit
+from .utils_.jit import launch_per_point, mcuda_jit, ngjit, ngpjit
 from .utils_.orbit import _geodetic_to_ecef
 from .utils_.times import _times
 
@@ -160,6 +161,8 @@ def _pierce(lon, lat, theta, phi, rs):
     # |p + s l| = rs with p inside the sphere: s = -p.l + sqrt((p.l)^2 - |p|^2 + rs^2); there (p + s l).l = sqrt(...)
     b = x * lx + y * ly + z * lz
     root = math.sqrt(b * b - (x * x + y * y + z * z) + rs * rs)
+    if not math.isfinite(root):                 # a nan input (min and max do not keep it on the GPU)
+        return math.nan, math.nan, math.nan
     s = root - b
     qx, qy, qz = x + s * lx, y + s * ly, z + s * lz
     return math.atan2(qy, qx) / _DEG, math.asin(min(max(qz / rs, -1.0), 1.0)) / _DEG, rs / root
@@ -191,6 +194,18 @@ def _vtec(tec, m, w, shift0, shift1, lon, lat, lon0, dlon, lat0, dlat):
             + w * _bilinear(tec, m + 1, lon + shift1, lat, lon0, dlon, lat0, dlat))
 
 
+@ngjit
+def _los_point(i, lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, ref, out):
+    """line of sight displacement of point i in every image relative to the image ref; scale: its unit per TEC unit
+    along the line of sight"""
+    plon, plat, mapping = _pierce(lon[i], lat[i], theta[i], phi[i], rs)
+    s_ref = mapping * _vtec(tec, m[ref], w[ref], shift0[ref], shift1[ref], plon, plat, lon0, dlon, lat0, dlat)
+    for k in range(m.shape[0]):
+        s = mapping * _vtec(tec, m[k], w[k], shift0[k], shift1[k], plon, plat, lon0, dlon, lat0, dlat)
+        out[i, k] = scale * (s - s_ref)
+    out[i, ref] = s_ref - s_ref               # 0 or nan: the GPU rounds s and s_ref differently
+
+
 @ngpjit
 def _pierce_numba(lon, lat, theta, phi, rs, ipp_lon, ipp_lat, mapping):
     for i in prange(lon.shape[0]):
@@ -205,18 +220,35 @@ def _vtec_numba(lon, lat, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, out
 
 @ngpjit
 def _los_numba(lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, ref, out):
-    nimages = m.shape[0]
     for i in prange(lon.shape[0]):
-        plon, plat, mapping = _pierce(lon[i], lat[i], theta[i], phi[i], rs)
-        s_ref = mapping * _vtec(tec, m[ref], w[ref], shift0[ref], shift1[ref], plon, plat, lon0, dlon, lat0, dlat)
-        for k in range(nimages):
-            s = mapping * _vtec(tec, m[k], w[k], shift0[k], shift1[k], plon, plat, lon0, dlon, lat0, dlat)
-            out[i, k] = scale * (s - s_ref)
+        _los_point(i, lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, ref, out)
 
 
-def _float_points(name, a, shape=None)->np.ndarray:
-    """a 1D floating point array of points as float64"""
-    a = np.asarray(a)
+if is_cuda_available():
+    from numba import cuda
+
+    @mcuda_jit()
+    def _pierce_cuda(lon, lat, theta, phi, rs, ipp_lon, ipp_lat, mapping):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            ipp_lon[i], ipp_lat[i], mapping[i] = _pierce(lon[i], lat[i], theta[i], phi[i], rs)
+
+    @mcuda_jit()
+    def _vtec_cuda(lon, lat, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            out[i] = _vtec(tec, m, w, shift0, shift1, lon[i], lat[i], lon0, dlon, lat0, dlat)
+
+    @mcuda_jit()
+    def _los_cuda(lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, ref, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _los_point(i, lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, ref, out)
+
+
+def _float_points(xp, name, a, shape=None):
+    """a 1D floating point array of points as float64, numpy or cupy (xp)"""
+    a = xp.asarray(a)
     if not np.issubdtype(a.dtype, np.floating):
         raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
     if a.ndim != 1 or (shape is not None and a.shape != shape):
@@ -311,7 +343,7 @@ def pierce_point(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     theta : np.ndarray
@@ -332,17 +364,22 @@ def pierce_point(
     ipp_lat : np.ndarray
         latitude of the pierce points in degrees (on the sphere), shape (n_points,), float64
     mapping : np.ndarray
-        mapping factor, 1 or more, shape (n_points,), float64; all three nan where the inputs of the point are nan
+        mapping factor, 1 or more, shape (n_points,), float64; all three numpy or cupy like `lon`, nan where the inputs
+        of the point are nan
     """
-    lon = _float_points('lon', lon)
-    lat = _float_points('lat', lat, lon.shape)
-    theta = _float_points('theta', theta, lon.shape)
-    phi = _float_points('phi', phi, lon.shape)
+    xp = get_array_module(lon)
+    lon = _float_points(xp, 'lon', lon)
+    lat = _float_points(xp, 'lat', lat, lon.shape)
+    theta = _float_points(xp, 'theta', theta, lon.shape)
+    phi = _float_points(xp, 'phi', phi, lon.shape)
     rs = _shell(height, radius)
     _check_points(lon, lat, theta, phi)
-    out = [np.empty(lon.shape) for _ in range(3)]
-    _pierce_numba(lon, lat, theta, phi, rs, *out)
-    return tuple(out)
+    out = tuple(xp.empty(lon.shape) for _ in range(3))
+    if xp is np:
+        _pierce_numba(lon, lat, theta, phi, rs, *out)
+    else:
+        launch_per_point(_pierce_cuda, lon.shape[0], lon, lat, theta, phi, rs, *out)
+    return out
 
 
 def ionex_vtec(
@@ -363,7 +400,7 @@ def ionex_vtec(
     ----------
     lon : np.ndarray
         longitude of the positions in degrees (e.g. the pierce points of `pierce_point`), shape (n_points,), floating
-        point
+        point, numpy or cupy
     lat : np.ndarray
         latitude of the positions in degrees, shape (n_points,), floating point
     time : datetime or str
@@ -383,19 +420,24 @@ def ionex_vtec(
     Returns
     -------
     vtec : np.ndarray
-        vertical total electron content in TEC units (1e16 electrons per square meter), shape (n_points,), float64;
-        nan where the position is nan or outside the maps, or a map has no value next to it
+        vertical total electron content in TEC units (1e16 electrons per square meter), shape (n_points,), float64,
+        numpy or cupy like `lon`; nan where the position is nan or outside the maps, or a map has no value next to it
     """
-    lon = _float_points('lon', lon)
-    lat = _float_points('lat', lat, lon.shape)
+    xp = get_array_module(lon)
+    lon = _float_points(xp, 'lon', lon)
+    lat = _float_points(xp, 'lat', lat, lon.shape)
     t = _times(time)
     if len(t) != 1:
         raise ArgumentError(f'time must be one time, got {len(t)}')
     tec, t_maps, (lon0, dlon, lat0, dlat) = _maps(tec, tec_times, tec_lat, tec_lon)
     m, w, shift0, shift1 = _at_times(np.array([(t[0] - _EPOCH).total_seconds()]), t_maps)
-    out = np.empty(lon.shape)
-    _vtec_numba(lon, lat, tec, int(m[0]), float(w[0]), float(shift0[0]), float(shift1[0]), lon0, dlon, lat0, dlat,
-                out)
+    out = xp.empty(lon.shape)
+    args = (lon, lat, xp.asarray(tec), int(m[0]), float(w[0]), float(shift0[0]), float(shift1[0]), lon0, dlon, lat0,
+            dlat, out)
+    if xp is np:
+        _vtec_numba(*args)
+    else:
+        launch_per_point(_vtec_cuda, lon.shape[0], *args)
     return out
 
 
@@ -425,7 +467,7 @@ def pc_iono_tec(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     theta : np.ndarray
@@ -462,14 +504,16 @@ def pc_iono_tec(
     -------
     iono : np.ndarray
         line of sight displacement in millimeters that the ionosphere causes in every image relative to the image
-        `ref`, shape (n_points, nimages), float32, positive towards the satellite (more electrons); the column of
-        `ref` is 0; the displacement corrected for the ionosphere is `disp` - `iono`; nan where `lon`, `lat`, `theta`
-        or `phi` of the point is nan, or its pierce point is outside the maps or next to a node without value
+        `ref`, shape (n_points, nimages), float32, numpy or cupy like `lon`, positive towards the satellite (more
+        electrons); the column of `ref` is 0; the displacement corrected for the ionosphere is `disp` - `iono`; nan
+        where `lon`, `lat`, `theta` or `phi` of the point is nan, or its pierce point is outside the maps or next to a
+        node without value
     """
-    lon = _float_points('lon', lon)
-    lat = _float_points('lat', lat, lon.shape)
-    theta = _float_points('theta', theta, lon.shape)
-    phi = _float_points('phi', phi, lon.shape)
+    xp = get_array_module(lon)
+    lon = _float_points(xp, 'lon', lon)
+    lat = _float_points(xp, 'lat', lat, lon.shape)
+    theta = _float_points(xp, 'theta', theta, lon.shape)
+    phi = _float_points(xp, 'phi', phi, lon.shape)
     t_img = _times(times)
     nimages = len(t_img)
     if nimages == 0:
@@ -483,8 +527,13 @@ def pc_iono_tec(
     _check_points(lon, lat, theta, phi)
     m, w, shift0, shift1 = _at_times(np.array([(t - _EPOCH).total_seconds() for t in t_img]), t_maps)
     scale = 1000 * ratio * _K * _TECU * wavelength ** 2 / _C ** 2          # mm per TEC unit along the line of sight
-    out = np.empty((lon.shape[0], nimages), dtype=np.float32)
-    _los_numba(lon, lat, theta, phi, rs, tec, m, w, shift0, shift1, lon0, dlon, lat0, dlat, scale, int(ref), out)
+    out = xp.empty((lon.shape[0], nimages), dtype=np.float32)
+    args = (lon, lat, theta, phi, rs, *(xp.asarray(a) for a in (tec, m, w, shift0, shift1)), lon0, dlon, lat0, dlat,
+            scale, int(ref), out)
+    if xp is np:
+        _los_numba(*args)
+    else:
+        launch_per_point(_los_cuda, lon.shape[0], *args)
     return out
 
 

@@ -8,7 +8,8 @@ import math
 import numpy as np
 from numba import prange
 
-from .jit import ngjit, ngpjit
+from .device import get_array_module, is_cuda_available
+from .jit import launch_per_point, mcuda_jit, ngjit, ngpjit
 from .errors import ArgumentError
 
 # WGS84 ellipsoid
@@ -145,51 +146,62 @@ def _zero_doppler(tt, pos, vel, px, py, pz):
     sx, sy, sz, vx, vy, vz, ax, ay, az = _hermite(t, k, tt, pos, vel)
     return t, sx, sy, sz, vx, vy, vz
 
+@ngjit
+def _bperp_point(i, lon, lat, hgt, tt, pos, vel, ref, out):
+    """perpendicular baseline (m) of every image at point i"""
+    nimages = tt.shape[0]
+    lo = lon[i]
+    la = lat[i]
+    h = np.float64(hgt[i])
+    for j in range(nimages):
+        out[i, j] = np.nan
+    if not (math.isfinite(lo) and math.isfinite(la) and math.isfinite(h)):
+        return
+    px, py, pz, upx, upy, upz = _geodetic_to_ecef(lo, la, h)
+    t, rx, ry, rz, rvx, rvy, rvz = _zero_doppler(tt[ref], pos[ref], vel[ref], px, py, pz)
+    if not math.isfinite(t):
+        return
+    # line of sight u from the reference satellite to P, its velocity w, n = u x w pointing upwards at P
+    ux = px - rx
+    uy = py - ry
+    uz = pz - rz
+    r = math.sqrt(ux*ux + uy*uy + uz*uz)
+    ux /= r
+    uy /= r
+    uz /= r
+    w = math.sqrt(rvx*rvx + rvy*rvy + rvz*rvz)
+    wx = rvx/w
+    wy = rvy/w
+    wz = rvz/w
+    nx = uy*wz - uz*wy
+    ny = uz*wx - ux*wz
+    nz = ux*wy - uy*wx
+    nn = math.sqrt(nx*nx + ny*ny + nz*nz)
+    if nx*upx + ny*upy + nz*upz < 0:
+        nn = -nn
+    nx /= nn
+    ny /= nn
+    nz /= nn
+    for j in range(nimages):
+        if j == ref:
+            out[i, j] = 0
+            continue
+        t, sx, sy, sz, vx, vy, vz = _zero_doppler(tt[j], pos[j], vel[j], px, py, pz)
+        out[i, j] = (sx - rx)*nx + (sy - ry)*ny + (sz - rz)*nz
+
 @ngpjit
 def _bperp_numba(lon, lat, hgt, tt, pos, vel, ref, out):
-    n_points = lon.shape[0]
-    nimages = tt.shape[0]
-    for i in prange(n_points):
-        lo = lon[i]
-        la = lat[i]
-        h = np.float64(hgt[i])
-        if not (np.isfinite(lo) and np.isfinite(la) and np.isfinite(h)):
-            for j in range(nimages):
-                out[i, j] = np.nan
-            continue
-        px, py, pz, upx, upy, upz = _geodetic_to_ecef(lo, la, h)
-        t, rx, ry, rz, rvx, rvy, rvz = _zero_doppler(tt[ref], pos[ref], vel[ref], px, py, pz)
-        if not np.isfinite(t):
-            for j in range(nimages):
-                out[i, j] = np.nan
-            continue
-        # line of sight u from the reference satellite to P, its velocity w, n = u x w pointing upwards at P
-        ux = px - rx
-        uy = py - ry
-        uz = pz - rz
-        r = math.sqrt(ux*ux + uy*uy + uz*uz)
-        ux /= r
-        uy /= r
-        uz /= r
-        w = math.sqrt(rvx*rvx + rvy*rvy + rvz*rvz)
-        wx = rvx/w
-        wy = rvy/w
-        wz = rvz/w
-        nx = uy*wz - uz*wy
-        ny = uz*wx - ux*wz
-        nz = ux*wy - uy*wx
-        nn = math.sqrt(nx*nx + ny*ny + nz*nz)
-        if nx*upx + ny*upy + nz*upz < 0:
-            nn = -nn
-        nx /= nn
-        ny /= nn
-        nz /= nn
-        for j in range(nimages):
-            if j == ref:
-                out[i, j] = 0
-                continue
-            t, sx, sy, sz, vx, vy, vz = _zero_doppler(tt[j], pos[j], vel[j], px, py, pz)
-            out[i, j] = (sx - rx)*nx + (sy - ry)*ny + (sz - rz)*nz
+    for i in prange(lon.shape[0]):
+        _bperp_point(i, lon, lat, hgt, tt, pos, vel, ref, out)
+
+if is_cuda_available():
+    from numba import cuda
+
+    @mcuda_jit()
+    def _bperp_cuda(lon, lat, hgt, tt, pos, vel, ref, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _bperp_point(i, lon, lat, hgt, tt, pos, vel, ref, out)
 
 def bperp(
     lon:np.ndarray,
@@ -205,7 +217,7 @@ def bperp(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points (WGS84), degrees, float64, any shape
+        longitude of the points (WGS84), degrees, float64, any shape, numpy or cupy
     lat : np.ndarray
         latitude of the points (WGS84), degrees, float64, shape of `lon`
     hgt : np.ndarray
@@ -224,14 +236,16 @@ def bperp(
     Returns
     -------
     np.ndarray
-        perpendicular baseline, meters, float32, shape (`lon.shape`, nimages): the component of the position of the
-        satellite of each image relative to that of the reference image, each when it sees the point (zero Doppler),
-        perpendicular to the line of sight of the reference and to its flight direction, positive upwards; 0 for the
-        reference image; nan where `lon`, `lat` or `hgt` is nan or the point is not seen within the times of an orbit
+        perpendicular baseline, meters, float32, shape (`lon.shape`, nimages), numpy or cupy like `lon`: the component
+        of the position of the satellite of each image relative to that of the reference image, each when it sees the
+        point (zero Doppler), perpendicular to the line of sight of the reference and to its flight direction, positive
+        upwards; 0 for the reference image; nan where `lon`, `lat` or `hgt` is nan or the point is not seen within the
+        times of an orbit
     """
-    lon = np.asarray(lon, dtype=np.float64)
-    lat = np.asarray(lat, dtype=np.float64)
-    hgt = np.asarray(hgt)
+    xp = get_array_module(lon)
+    lon = xp.asarray(lon, dtype=np.float64)
+    lat = xp.asarray(lat, dtype=np.float64)
+    hgt = xp.asarray(hgt)
     if lat.shape != lon.shape or hgt.shape != lon.shape:
         raise ArgumentError(f'lon, lat and hgt must have the same shape, not {lon.shape}, {lat.shape}, {hgt.shape}')
     orbit_time = np.ascontiguousarray(orbit_time, dtype=np.float64)
@@ -248,7 +262,11 @@ def bperp(
     n_out = int(np.ceil((orbit_time[:, -1] - orbit_time[:, 0]).max()/_STEP)) + 1
     orbit_time, orbit_pos, orbit_vel = (np.ascontiguousarray(np.stack(a)) for a in
                                         zip(*(_resample(*o, n_out) for o in zip(orbit_time, orbit_pos, orbit_vel))))
-    out = np.empty((lon.size, nimages), dtype=np.float32)
-    _bperp_numba(np.ascontiguousarray(lon).reshape(-1), np.ascontiguousarray(lat).reshape(-1),
-                 np.ascontiguousarray(hgt).reshape(-1), orbit_time, orbit_pos, orbit_vel, ref, out)
+    out = xp.empty((lon.size, nimages), dtype=np.float32)
+    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (lon, lat, hgt)),
+            *(xp.asarray(a) for a in (orbit_time, orbit_pos, orbit_vel)), ref, out)
+    if xp is np:
+        _bperp_numba(*args)
+    else:
+        launch_per_point(_bperp_cuda, lon.size, *args)
     return out.reshape(*lon.shape, nimages)

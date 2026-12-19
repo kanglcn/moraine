@@ -67,6 +67,8 @@ markers = [
     "data: needs the local test data set (skipped otherwise)",
     "slow: slow tests",
 ]
+# a numba loop over the points that silently runs on one core, e.g. because of a raise inside it
+filterwarnings = ['error:(?s).*will not be executed in parallel']
 
 [tool.ruff]
 extend-exclude = ["nbs", ".ipynb_checkpoints"]

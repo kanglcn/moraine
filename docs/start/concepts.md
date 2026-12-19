@@ -156,3 +156,11 @@ API functions accept numpy or cupy arrays and dispatch on the type (`moraine.api
 CLI functions and commands take `cuda` (one worker process per GPU, allocating from cupy's memory pool). A GPU is used only when
 `CUDA_VISIBLE_DEVICES` names one. The phase linking of many images (more than about 150) can be faster on a
 machine with many CPU cores than on one GPU; the guides give the numbers.
+
+The steps that compute every point on its own (DEM error, displacement, reference, velocity, the corrections of the
+atmosphere and the tides, closure correction) run on both too. With arrays already on the GPU most of these functions are
+4 to 76 times faster than on 128 CPU cores. Their commands gain less, because reading and writing the files takes most
+of the time: with 10 million points and 92 images `pc-su-dem-error`, `pc-tropo-powerlaw` and `pc-tropo-era5` are 1.8 to
+2.4 times faster on one A100 than on 16 cores and 1.1 to 1.4 times faster than on 128; the other commands take about as long
+as on the CPU or a few seconds more. With a few hundred thousand points the CPU is faster: starting the GPU worker takes
+about 3 s. The numbers are in decision 0060.

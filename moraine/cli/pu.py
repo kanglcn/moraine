@@ -10,6 +10,8 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 import moraine as mr
 from ..api.ts import _days
+from ..api.unwrap import closure as _closure
+from ..api.utils_.device import get_array_module
 from .logging import mc_logger
 from .zarr_ import parallel_read_zarr
 from .executor import Executor, Chunk
@@ -340,6 +342,26 @@ def emcf_pc(
     logger.info('done.')
 
 
+def _closure_estimate_task(ph, unw, image_pairs, order, parent):
+    """per point corrections of a block of points and the fraction of the interferograms of every point to correct"""
+    xp = get_array_module(ph)
+    d, fraction, dev = _closure._closure_estimate(xp.ascontiguousarray(ph), xp.ascontiguousarray(unw, dtype=np.float32),
+                                                  image_pairs, order, parent)
+    _closure._check_rewrap(dev, 'unw_ph')
+    return d, fraction
+
+
+def _closure_ts_task(ph, cor, unw, image_pairs, order, parent, ref):
+    """image phases of a block of points from its corrected interferograms, and the fraction of the interferograms of
+    every point that differ from `unw`"""
+    xp = get_array_module(ph)
+    ts, fraction, dev = _closure._closure_ts(xp.ascontiguousarray(ph), xp.ascontiguousarray(cor, dtype=np.float32),
+                                             xp.ascontiguousarray(unw, dtype=np.float32), image_pairs, order, parent,
+                                             ref)
+    _closure._check_rewrap(dev, 'unw_ph')
+    return ts, fraction
+
+
 @mc_logger
 def unwrap_correct_closure_pc(
     gix:str,
@@ -357,6 +379,7 @@ def unwrap_correct_closure_pc(
     min_region_points:int=30,
     n_workers:int=None,
     out_chunks:int=None,
+    cuda:bool=False,
 ):
     """Correction of unwrapping errors of point cloud interferograms by phase closure, to the unwrapped phase of
     every image.
@@ -419,12 +442,13 @@ def unwrap_correct_closure_pc(
         half of the available memory allow
     out_chunks : int, optional
         point chunk size of the outputs, same as `unw_ph` by default
+    cuda : bool, default: False
+        use all GPUs for the corrections of the points and the image phases; the regions and the correction of the
+        interferograms stay on the CPU
     """
     import shutil
     import warnings
-    from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
-    from ..api.unwrap import closure as _closure
     from ..api.unwrap.emcf import _image_pairs
     from ..api.unwrap.mcf import _mcf_edges
     from ..api.utils_ import get_mem_avail, get_n_cpus_avail
@@ -480,47 +504,35 @@ def unwrap_correct_closure_pc(
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True)
     block = unw_zarr.chunks[0]
-    starts = list(range(0, n_points, block))
 
-    def per_block(stacks, kernel, desc):
-        """Map `kernel(sl, ph rows, rows of every stack)` over the blocks of points (one chunk of every image and
-        interferogram); the next block is read while the current one is computed (the kernels are parallel
-        themselves)."""
-        def read_block(start):
-            sl = slice(start, min(start + block, n_points))
-            return sl, ph_zarr[sl], [s[sl] for s in stacks]
+    def per_block(kernel, inputs, output, size, desc, **kwargs):
+        """`kernel` on blocks of `size` points with all images and interferograms: the `inputs` and the `output` are
+        paths of stacks; returns the per point results of all points. The kernels are parallel themselves: 2 tasks at
+        a time on the CPU, one reads while the other computes."""
+        blocks = [slice(s, min(s + size, n_points)) for s in range(0, n_points, size)]
+        logger.info(f'{desc}: {len(blocks)} blocks of {size} points')
+        tasks = [([Chunk(p, (sl, slice(None))) for p in inputs], [Chunk(output, (sl, slice(None)))]) for sl in blocks]
+        with Executor(cuda=cuda, threads_per_worker=1 if cuda else 2) as ex:
+            return np.concatenate([r[0] for r in ex.map_chunks(
+                kernel, tasks, desc='point blocks', image_pairs=pairs, order=order, parent=parent, **kwargs)])
 
-        logger.info(f'{desc}: {len(starts)} blocks of {block} points')
-        with ThreadPoolExecutor(max_workers=1) as reader:
-            future = reader.submit(read_block, starts[0])
-            for j in range(len(starts)):
-                sl, ph_rows, rows = future.result()
-                if j + 1 < len(starts):
-                    future = reader.submit(read_block, starts[j + 1])
-                kernel(sl, np.ascontiguousarray(ph_rows),
-                       *[np.ascontiguousarray(r, dtype=np.float32) for r in rows])
-
-    mis = np.zeros(n_points, np.float32)
     if n_loops == 0:
         warnings.warn('the image pairs close no loop: nothing to correct')
         logger.warning('the image pairs close no loop: nothing to correct')
-        cor_zarr = unw_zarr
+        mis = np.zeros(n_points, np.float32)
+        cor = unw_ph
     else:
         # per point corrections, per block of points
-        d_zarr = zarr.open(str(tmp / 'd.zarr'), mode='w', shape=(n_points, n_pairs), dtype=np.int8,
+        d_zarr_path = str(tmp / 'd.zarr')
+        d_zarr = zarr.open(d_zarr_path, mode='w', shape=(n_points, n_pairs), dtype=np.int8,
                            chunks=(block, 1))
-
-        def estimate(sl, ph_rows, unw_rows):
-            d, mis[sl], dev = _closure._closure_estimate(ph_rows, unw_rows, pairs, order, parent)
-            _closure._check_rewrap(dev, 'unw_ph')
-            d_zarr[sl] = d
-
-        per_block([unw_zarr], estimate, 'per point corrections')
+        mis = per_block(_closure_estimate_task, [ph, unw_ph], d_zarr_path, block, 'per point corrections')
         logger.info(f'loops do not close at {np.mean(mis > 0):.1%} of the points, mean fraction of interferograms '
                     f'that do not fit {np.nanmean(mis):.3f}')
 
         # correction per region and interferogram, in threads
-        cor_zarr = zarr.open(str(tmp / 'cor.zarr'), mode='w', shape=(n_points, n_pairs), dtype=np.float32,
+        cor = str(tmp / 'cor.zarr')
+        cor_zarr = zarr.open(cor, mode='w', shape=(n_points, n_pairs), dtype=np.float32,
                              chunks=(block, 1))
 
         def correct(k):
@@ -538,15 +550,9 @@ def unwrap_correct_closure_pc(
         logger.zarr_info(misclosure_fraction, z)
         z[:] = mis
 
-    # image phases, per block of points
-    chg = np.empty(n_points, np.float32)
-
-    def image_phases(sl, ph_rows, cor_rows, unw_rows):
-        ts_rows, chg[sl], dev = _closure._closure_ts(ph_rows, cor_rows, unw_rows, pairs, order, parent, int(ref))
-        _closure._check_rewrap(dev, 'unw_ph')
-        ts_zarr[sl] = ts_rows
-
-    per_block([cor_zarr, unw_zarr], image_phases, 'image phases')
+    # image phases, per block of points (whole chunks of `ts`)
+    chg = per_block(_closure_ts_task, [ph, cor, unw_ph], ts, out_chunks * max(1, round(block / out_chunks)),
+                    'image phases', ref=int(ref))
     logger.info(f'unw_ph changed at {np.mean(chg > 0):.1%} of the points, mean fraction of changed interferograms '
                 f'{np.nanmean(chg):.4f}')
     if np.isnan(chg).any():

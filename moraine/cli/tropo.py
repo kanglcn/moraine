@@ -21,11 +21,12 @@ import numpy as np
 import zarr
 
 import moraine as mr
+from ..api.utils_.device import get_array_module
 from ..api.utils_.times import _times
 from ..api.tropo import _era5_hours, _geoid, _powerlaw_x, _estimation_points, _powerlaw_column
 from ..api.tropo import _gacos_grid, _gacos_values, _gacos_ztd, _slant_scale
 from .logging import mc_logger
-from .utils_ import ArgumentError
+from .utils_ import ArgumentError, image_sums
 from .executor import Executor, Chunk
 
 _DATASET = 'reanalysis-era5-pressure-levels'
@@ -421,14 +422,9 @@ def download_era5(
 # ---------------------------------------------------------------- delay of point clouds
 
 def _tropo_task(lon, lat, hgt, theta, **kwargs):
-    """the troposphere of a block of points, and per image the number, sum and sum of squares of its finite values"""
+    """the troposphere of a block of points, and its sums per image"""
     tropo = mr.pc_tropo_era5(lon, lat, hgt, theta, **kwargs)
-    stats = np.zeros((3, tropo.shape[1]))
-    for k in range(tropo.shape[1]):            # one column at a time: no copy of the whole block
-        col = tropo[:, k]
-        col = col[np.isfinite(col)].astype(np.float64)
-        stats[:, k] = col.size, col.sum(), (col * col).sum()
-    return tropo, stats
+    return tropo, image_sums(tropo)
 
 
 @mc_logger
@@ -443,9 +439,10 @@ def pc_tropo_era5(
     geoid:float,
     ref:int=0,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Line of sight displacement caused by the troposphere at the points, from ERA5, relative to a reference image.
 
@@ -484,15 +481,18 @@ def pc_tropo_era5(
         the image the displacement is relative to, 0 .. nimages - 1: the `ref` of `unwrap-correct-closure-pc`
     out_chunks : int, optional
         point chunk size of `out`, that of `lon` by default; the points of a task
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 4 bytes per
-        point and image
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (blocks of `out_chunks` points) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 4 bytes per point and image
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     lon_zarr = zarr.open(lon, mode='r'); logger.zarr_info(lon, lon_zarr)
     n_points = lon_zarr.shape[0]
     for name, path in (('lon', lon), ('lat', lat), ('hgt', hgt), ('theta', theta)):
@@ -545,7 +545,7 @@ def pc_tropo_era5(
     for start in range(0, n_points, out_chunks):
         points = slice(start, min(start + out_chunks, n_points))
         tasks.append(([Chunk(p, (points,)) for p in (lon, lat, hgt, theta)], [Chunk(out, (points, images))]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         stats = ex.map_chunks(
             _tropo_task, tasks, desc='point blocks', times=t_img, geoid=geoid, era5_times=hours,
             pressure=first['pressure'], grid_lon=first['lon'], grid_lat=first['lat'], ref=int(ref),
@@ -581,17 +581,16 @@ def _gacos_dates(dates)->list:
 
 def _gacos_task(lon, lat, theta, paths, grid, ref):
     """the troposphere of a block of points from the GACOS maps of the images, with one window of one map in memory
-    at a time; per image the number, sum and sum of squares of its finite values, and the number of points without a
-    value in an image"""
+    at a time; its sums per image, and the number of points without a value in an image"""
+    xp = get_array_module(lon)
     width, length, x0, dx, y0, dy = grid
     x, y = lon.astype(np.float64), lat.astype(np.float64)
-    scale = _slant_scale(theta, x.shape)
+    scale = _slant_scale(theta, x.shape, xp)
     nimages = len(paths)
-    out = np.full((x.size, nimages), np.nan, dtype=np.float32)
-    stats = np.zeros((3, nimages))
-    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(scale)
+    out = xp.full((x.size, nimages), np.nan, dtype=np.float32)
+    ok = xp.isfinite(x) & xp.isfinite(y) & xp.isfinite(scale)
     if not ok.any():
-        return out, stats, 0
+        return out, image_sums(out), np.zeros(1, dtype=int)
     fx, fy = (x[ok] - x0) / dx, (y[ok] - y0) / dy
     tol = 1e-9
     outside = (fx < -tol) | (fx > width - 1 + tol) | (fy < -tol) | (fy > length - 1 + tol)
@@ -613,11 +612,8 @@ def _gacos_task(lon, lat, theta, paths, grid, ref):
     d_ref = ztd(ref)
     for k in range(nimages):
         d = d_ref if k == ref else ztd(k)
-        col = ((d - d_ref) * scale + 0.0).astype(np.float32)
-        out[:, k] = col
-        col = col[np.isfinite(col)].astype(np.float64)
-        stats[:, k] = col.size, col.sum(), (col * col).sum()
-    return out, stats, int((ok & np.isnan(out).any(axis=1)).sum())
+        out[:, k] = (d - d_ref) * scale + 0.0
+    return out, image_sums(out), (ok & xp.isnan(out).any(axis=1)).sum().reshape(1)
 
 
 @mc_logger
@@ -630,9 +626,10 @@ def pc_tropo_gacos(
     dates:list[str],
     ref:int=0,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Line of sight displacement caused by the troposphere at the points, from the zenith delay maps of GACOS, relative to a reference image.
 
@@ -665,15 +662,18 @@ def pc_tropo_gacos(
         the image the displacement is relative to, 0 .. nimages - 1: the `ref` of `unwrap-correct-closure-pc`
     out_chunks : int, optional
         point chunk size of `out`, that of `lon` by default; the points of a task
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (blocks of `out_chunks` points) a worker processes at the same time; a task holds about 4 bytes per
-        point and image and the part of one map around its points
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (blocks of `out_chunks` points) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 4 bytes per point and image and the part of one map around its points
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     lon_zarr = zarr.open(lon, mode='r'); logger.zarr_info(lon, lon_zarr)
     n_points = lon_zarr.shape[0]
     for name, path in (('lon', lon), ('lat', lat), ('theta', theta)):
@@ -716,11 +716,11 @@ def pc_tropo_gacos(
     for start in range(0, n_points, out_chunks):
         points = slice(start, min(start + out_chunks, n_points))
         tasks.append(([Chunk(p, (points,)) for p in (lon, lat, theta)], [Chunk(out, (points, images))]))
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         results = ex.map_chunks(_gacos_task, tasks, desc='point blocks', paths=[str(p) for p in paths], grid=grid,
                                 ref=int(ref))
     count, total, squares = np.sum([r[0] for r in results], axis=0)
-    no_value = sum(r[1] for r in results)
+    no_value = sum(int(r[1][0]) for r in results)
     if no_value:
         logger.warning(f'{no_value} points have no delay in an image (the nodes around them have no value, e.g. the '
                        'sea): nan')
@@ -744,9 +744,10 @@ def pc_tropo_powerlaw(
     alpha:float=1.6,
     h0:float=10000.0,
     out_chunks:int=None,
-    processes=False,
-    n_workers=1,
-    threads_per_worker=4,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
     """Line of sight displacement caused by the troposphere stratified with height, from the displacement itself.
 
@@ -786,14 +787,18 @@ def pc_tropo_powerlaw(
         point; not used with alpha 1
     out_chunks : int, optional
         point chunk size of `out`, that of `disp` by default
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 4
-        tasks (images) a worker processes at the same time; a task holds about 50 bytes per point
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks (images) a worker runs at the same time. Default: 4 for cpu, 1 for cuda; a task
+        holds about 50 bytes per point
     """
     logger = logging.getLogger(__name__)
+    if threads_per_worker is None and not cuda: threads_per_worker = 4
     disp_zarr = zarr.open(disp, mode='r'); logger.zarr_info(disp, disp_zarr)
     if disp_zarr.ndim != 2 or not np.issubdtype(disp_zarr.dtype, np.floating):
         raise ArgumentError(f'disp must be floating point of shape (n_points, nimages), got {disp_zarr.dtype} '
@@ -817,7 +822,7 @@ def pc_tropo_powerlaw(
     logger.zarr_info(out, out_zarr)
     points = slice(0, n_points)
     tasks = [([Chunk(disp, (points, slice(j, j + 1)))], [Chunk(out, (points, slice(j, j + 1)))]) for j in range(nimages)]
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         res = ex.map_chunks(_powerlaw_column, tasks, desc='images', x=ex.put(x), est=ex.put(est), x_m=x_m)
     kk = np.stack([r[0] for r in res])
     # the slope at the median height: d/dh of K (h0 - h)^alpha, mm per 100 m

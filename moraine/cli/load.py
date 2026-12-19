@@ -491,6 +491,7 @@ def load_gamma_bperp(rslc_dir:str,
                      hgt_zarr:str,
                      bperp_zarr:str,
                      chunks:tuple[int,int]=None,
+                     cuda:bool=False,
                      processes=None,
                      n_workers=None,
                      threads_per_worker=None,
@@ -518,10 +519,12 @@ def load_gamma_bperp(rslc_dir:str,
         upwards; 0 for the reference image; nan where the latitude, longitude or height is nan
     chunks : tuple[int, int], optional
         data processing chunk size, same as `lat_zarr` by default
+    cuda : bool, default: False
+        if use cuda for processing, false by default
     processes : optional
-        use processes (True) or threads (False) for the workers. Default: False
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
     n_workers : optional
-        number of workers. Default: 1
+        number of workers. Default: 1 for cpu, one per GPU for cuda
     threads_per_worker : optional
         tasks a worker runs at the same time. Default: 1
     """
@@ -552,7 +555,7 @@ def load_gamma_bperp(rslc_dir:str,
     tasks = [([Chunk(lon_zarr, sl), Chunk(lat_zarr, sl), Chunk(hgt_zarr, sl)],
               [Chunk(bperp_zarr, (*sl, slice(0, nimages)))]) for sl in all_chunk_slices((nlines, width), chunks)]
     logger.info(f'perpendicular baseline of {len(tasks)} chunks of {chunks}')
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
         ex.map_chunks(_bperp, tasks, desc='perpendicular baseline', orbit_time=orbit_time, orbit_pos=orbit_pos,
                       orbit_vel=orbit_vel, ref=ref)
     c = (nlines//2, width//2)

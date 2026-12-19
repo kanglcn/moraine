@@ -8,8 +8,9 @@ import math
 import numpy as np
 from numba import prange
 
+from .utils_.device import get_array_module, is_cuda_available
 from .utils_.errors import ArgumentError
-from .utils_.jit import ngjit, ngpjit
+from .utils_.jit import launch_per_point, mcuda_jit, ngjit, ngpjit
 from .utils_.times import _times
 
 # The displacement is that of the IERS Conventions (2010), section 7.1.1 (Mathews et al., 1997), as computed by their
@@ -260,30 +261,58 @@ def _ecef(lon, lat):
             (-sl, cl, 0.0), (-sp * cl, -sp * sl, cp), (cp * cl, cp * sl, sp))
 
 
+@ngjit
+def _enu_point(i, lon, lat, sun, moon, step2, out):
+    """east, north, up displacement (m) of point i at one time"""
+    x, y, z, e, n, u = _ecef(lon[i], lat[i])
+    dx, dy, dz = _displacement(x, y, z, sun, moon, step2)
+    out[i, 0] = e[0] * dx + e[1] * dy + e[2] * dz
+    out[i, 1] = n[0] * dx + n[1] * dy + n[2] * dz
+    out[i, 2] = u[0] * dx + u[1] * dy + u[2] * dz
+
+
+@ngjit
+def _los_point(i, lon, lat, theta, phi, sun, moon, step2, ref, out):
+    """line of sight displacement (mm) of point i in every image relative to the image ref"""
+    x, y, z, e, n, u = _ecef(lon[i], lat[i])
+    ce, cn, cu = math.cos(theta[i]) * math.cos(phi[i]), math.cos(theta[i]) * math.sin(phi[i]), math.sin(theta[i])
+    lx = ce * e[0] + cn * n[0] + cu * u[0]
+    ly = ce * e[1] + cn * n[1] + cu * u[1]
+    lz = ce * e[2] + cn * n[2] + cu * u[2]
+    dx, dy, dz = _displacement(x, y, z, sun[ref], moon[ref], step2[ref])
+    d_ref = lx * dx + ly * dy + lz * dz
+    for k in range(sun.shape[0]):
+        dx, dy, dz = _displacement(x, y, z, sun[k], moon[k], step2[k])
+        out[i, k] = 1000 * (lx * dx + ly * dy + lz * dz - d_ref)
+    out[i, ref] = d_ref - d_ref               # 0 or nan: the GPU rounds the two differently
+
+
 @ngpjit
 def _enu_numba(lon, lat, sun, moon, step2, out):
     for i in prange(lon.shape[0]):
-        x, y, z, e, n, u = _ecef(lon[i], lat[i])
-        dx, dy, dz = _displacement(x, y, z, sun, moon, step2)
-        out[i, 0] = e[0] * dx + e[1] * dy + e[2] * dz
-        out[i, 1] = n[0] * dx + n[1] * dy + n[2] * dz
-        out[i, 2] = u[0] * dx + u[1] * dy + u[2] * dz
+        _enu_point(i, lon, lat, sun, moon, step2, out)
 
 
 @ngpjit
 def _los_numba(lon, lat, theta, phi, sun, moon, step2, ref, out):
-    nimages = sun.shape[0]
     for i in prange(lon.shape[0]):
-        x, y, z, e, n, u = _ecef(lon[i], lat[i])
-        ce, cn, cu = math.cos(theta[i]) * math.cos(phi[i]), math.cos(theta[i]) * math.sin(phi[i]), math.sin(theta[i])
-        lx = ce * e[0] + cn * n[0] + cu * u[0]
-        ly = ce * e[1] + cn * n[1] + cu * u[1]
-        lz = ce * e[2] + cn * n[2] + cu * u[2]
-        dx, dy, dz = _displacement(x, y, z, sun[ref], moon[ref], step2[ref])
-        d_ref = lx * dx + ly * dy + lz * dz
-        for k in range(nimages):
-            dx, dy, dz = _displacement(x, y, z, sun[k], moon[k], step2[k])
-            out[i, k] = 1000 * (lx * dx + ly * dy + lz * dz - d_ref)
+        _los_point(i, lon, lat, theta, phi, sun, moon, step2, ref, out)
+
+
+if is_cuda_available():
+    from numba import cuda
+
+    @mcuda_jit()
+    def _enu_cuda(lon, lat, sun, moon, step2, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _enu_point(i, lon, lat, sun, moon, step2, out)
+
+    @mcuda_jit()
+    def _los_cuda(lon, lat, theta, phi, sun, moon, step2, ref, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _los_point(i, lon, lat, theta, phi, sun, moon, step2, ref, out)
 
 
 def _bodies(sun, moon)->tuple:
@@ -292,9 +321,9 @@ def _bodies(sun, moon)->tuple:
             np.column_stack([moon, np.full(len(moon), _MASS_MOON)]))
 
 
-def _float_points(name, a, shape=None)->np.ndarray:
-    """a 1D floating point array of points as float64"""
-    a = np.asarray(a)
+def _float_points(xp, name, a, shape=None):
+    """a 1D floating point array of points as float64, numpy or cupy (xp)"""
+    a = xp.asarray(a)
     if not np.issubdtype(a.dtype, np.floating):
         raise ArgumentError(f'{name} must be floating point, got {a.dtype}')
     if a.ndim != 1 or (shape is not None and a.shape != shape):
@@ -325,7 +354,7 @@ def solid_tide(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     time : datetime or str
@@ -335,11 +364,12 @@ def solid_tide(
     Returns
     -------
     tide : np.ndarray
-        east, north and up displacement of the points in meters, shape (n_points, 3), float64; nan where `lon` or
-        `lat` is nan
+        east, north and up displacement of the points in meters, shape (n_points, 3), float64, numpy or cupy like
+        `lon`; nan where `lon` or `lat` is nan
     """
-    lon = _float_points('lon', lon)
-    lat = _float_points('lat', lat, lon.shape)
+    xp = get_array_module(lon)
+    lon = _float_points(xp, 'lon', lon)
+    lat = _float_points(xp, 'lat', lat, lon.shape)
     t = _times(time)
     if len(t) != 1:
         raise ArgumentError(f'time must be one time, got {len(t)}')
@@ -347,8 +377,12 @@ def solid_tide(
     _check_lon_lat(lon, lat)
     sun, moon, step2 = _image_terms(t)
     sun, moon = _bodies(sun, moon)
-    out = np.empty((lon.shape[0], 3))
-    _enu_numba(lon, lat, sun[0], moon[0], step2[0], out)
+    out = xp.empty((lon.shape[0], 3))
+    args = (lon, lat, *(xp.asarray(a[0]) for a in (sun, moon, step2)), out)
+    if xp is np:
+        _enu_numba(*args)
+    else:
+        launch_per_point(_enu_cuda, lon.shape[0], *args)
     return out
 
 
@@ -368,7 +402,7 @@ def pc_solid_tide(
     Parameters
     ----------
     lon : np.ndarray
-        longitude of the points in degrees, shape (n_points,), floating point
+        longitude of the points in degrees, shape (n_points,), floating point, numpy or cupy
     lat : np.ndarray
         latitude of the points in degrees, shape (n_points,), floating point
     theta : np.ndarray
@@ -387,14 +421,15 @@ def pc_solid_tide(
     -------
     tide : np.ndarray
         line of sight displacement in millimeters that the solid earth tides cause in every image relative to the
-        image `ref`, shape (n_points, nimages), float32, positive towards the satellite; the column of `ref` is 0; the
-        displacement corrected for the tides is `disp` - `tide`; nan where `lon`, `lat`, `theta` or `phi` of the point
-        is nan
+        image `ref`, shape (n_points, nimages), float32, numpy or cupy like `lon`, positive towards the satellite; the
+        column of `ref` is 0; the displacement corrected for the tides is `disp` - `tide`; nan where `lon`, `lat`,
+        `theta` or `phi` of the point is nan
     """
-    lon = _float_points('lon', lon)
-    lat = _float_points('lat', lat, lon.shape)
-    theta = _float_points('theta', theta, lon.shape)
-    phi = _float_points('phi', phi, lon.shape)
+    xp = get_array_module(lon)
+    lon = _float_points(xp, 'lon', lon)
+    lat = _float_points(xp, 'lat', lat, lon.shape)
+    theta = _float_points(xp, 'theta', theta, lon.shape)
+    phi = _float_points(xp, 'phi', phi, lon.shape)
     t_img = _times(times)
     nimages = len(t_img)
     if nimages == 0:
@@ -411,6 +446,10 @@ def pc_solid_tide(
             raise ValueError('phi must be the orientation angle of the look vector in radians, between -2 pi and 2 pi')
     sun, moon, step2 = _image_terms(t_img)
     sun, moon = _bodies(sun, moon)
-    out = np.empty((lon.shape[0], nimages), dtype=np.float32)
-    _los_numba(lon, lat, theta, phi, sun, moon, step2, int(ref), out)
+    out = xp.empty((lon.shape[0], nimages), dtype=np.float32)
+    args = (lon, lat, theta, phi, *(xp.asarray(a) for a in (sun, moon, step2)), int(ref), out)
+    if xp is np:
+        _los_numba(*args)
+    else:
+        launch_per_point(_los_cuda, lon.shape[0], *args)
     return out

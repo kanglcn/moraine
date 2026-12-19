@@ -86,3 +86,10 @@ def mcuda_jit(**options):
         finally:
             numba.config.CACHE_DIR = old
     return decorate
+
+def launch_per_point(kernel, n_points, *args, block_size=256):
+    """Launch a GPU kernel with one thread per point: the thread `cuda.grid(1)` computes the point of that index and
+    returns when there is none. Nothing is launched for 0 points."""
+    if n_points:
+        n_blocks = max((n_points+block_size-1)//block_size, 128)        # numba-cuda warns of fewer blocks
+        kernel[n_blocks, block_size](*args)

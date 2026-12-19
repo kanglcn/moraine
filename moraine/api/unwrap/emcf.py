@@ -58,6 +58,7 @@ def _emcf_temporal(ph, p, q, pairs, pair_cost, order, parent):
     K = pairs.shape[0]
     V = ph.shape[1]
     out = np.zeros((n, K), np.int8)
+    failed = np.zeros(n, np.bool_)
     for i in prange(n):
         pi_ = p[i]
         qi = q[i]
@@ -77,9 +78,12 @@ def _emcf_temporal(ph, p, q, pairs, pair_cost, order, parent):
         if not nonzero:
             continue
         z = np.empty(K, np.int64)
-        _l1_fit(pairs, m, pair_cost, order, parent, z)
+        v = np.empty((4, V), np.int64)
+        failed[i] = not _l1_fit(pairs, m, pair_cost, order, parent, z, np.empty(K, np.int64), v[0], v[1], v[2], v[3])
         for k in range(K):
             out[i, k] = z[k]
+    if failed.any():                         # not in the loop: a raise there makes numba run it on one core
+        raise RuntimeError('l1 fit: no convergence')
     return out
 
 

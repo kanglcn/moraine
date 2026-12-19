@@ -10,6 +10,7 @@ import shutil
 
 import numpy as np
 
+from ..api.utils_.device import get_array_module
 from ..api.utils_.errors import ArgumentError     # noqa: F401  (also importable from here)
 
 def mk_clean_dir(path):
@@ -17,6 +18,18 @@ def mk_clean_dir(path):
     if path.exists():
         shutil.rmtree(path)
     path.mkdir(parents=True,exist_ok=True)
+
+def image_sums(values):
+    """Per image the number, the sum and the sum of squares of the finite `values` (n_points, nimages), shape
+    (3, nimages), float64; numpy or cupy like `values`."""
+    xp = get_array_module(values)
+    out = xp.zeros((3, values.shape[1]))
+    for k in range(values.shape[1]):           # one column at a time: no copy of the whole block
+        col = values[:, k]
+        ok = xp.isfinite(col)
+        col = xp.where(ok, col, 0).astype(np.float64)
+        out[0, k], out[1, k], out[2, k] = ok.sum(), col.sum(), (col * col).sum()
+    return out
 
 def write_toml(path, table):
     """Write a TOML file of top-level keys and their values.

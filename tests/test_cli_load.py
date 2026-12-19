@@ -168,15 +168,15 @@ def _synthetic_gamma(tmp_path, n_sv=(15, 15, 15)):
     return rslc_dir, rasters, orbits
 
 
-def test_load_gamma_bperp_synthetic(tmp_path):
+def test_load_gamma_bperp_synthetic(tmp_path, gpu):
     from moraine.api.utils_.orbit import bperp
     rslc_dir, rasters, orbits = _synthetic_gamma(tmp_path)
-    mc.load_gamma_bperp(str(rslc_dir), '20200113', *rasters, str(tmp_path / 'bperp.zarr'))
+    mc.load_gamma_bperp(str(rslc_dir), '20200113', *rasters, str(tmp_path / 'bperp.zarr'), cuda=gpu)
     out = zarr.open(str(tmp_path / 'bperp.zarr'), mode='r')
     assert out.shape == (_NL, _W, 3) and out.chunks == (8, 16, 1) and out.dtype == np.float32
     lat, lon, hgt = (zarr.open(r, mode='r')[:] for r in rasters)
     t, pos, vel = (np.stack(a) for a in zip(*orbits))
-    np.testing.assert_array_equal(out[:], bperp(lon, lat, hgt, t, pos, vel, ref=1))
+    np.testing.assert_allclose(out[:], bperp(lon, lat, hgt, t, pos, vel, ref=1), rtol=0, atol=1e-4 if gpu else 0)
     assert (out[:, :, 1][~np.isnan(lat)] == 0).all() and np.isnan(out[3, 4]).all()
     assert np.isfinite(out[:, :, 0][~np.isnan(lat)]).all()
 

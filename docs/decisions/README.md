@@ -67,6 +67,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0057](0057-ionosphere-from-global-ionosphere-maps.md) | Ionosphere from the global ionosphere maps of JPL, at the pierce point of every point | Accepted |
 | [0058](0058-troposphere-from-gacos.md) | Troposphere from the zenith delay maps of GACOS, without the nodes of the sea | Accepted |
 | [0059](0059-examples-of-one-topic.md) | The example of the products is split: one topic per file, every correction a file of its own | Accepted |
+| [0060](0060-per-point-steps-on-cpu-and-gpu.md) | Steps that solve a small problem per point run on the CPU and on the GPU, from one function per point | Accepted |
 
 ## Writing a record
 
