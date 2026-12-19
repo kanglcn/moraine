@@ -96,48 +96,38 @@ def test_load_gamma_look_vector(gamma, tmp_path):
 
 @pytest.mark.slow
 def test_load_gamma_flatten_rslc(gamma, tmp_path):
-    # phase_sim_orb takes ~50 s per image; reuse the simulated orbital phases of the sample data
-    # (data/gamma/sim_orb/<ref>_<date>.sim_orb), which load_gamma_flatten_rslc skips if present
-    (tmp_path / 'scratch').mkdir()
-    for f in sorted((gamma / 'sim_orb').glob('*.sim_orb')):
-        (tmp_path / 'scratch' / f.name).symlink_to(f)
-    mc.load_gamma_flatten_rslc(str(gamma / 'rslc'), REF, str(gamma / 'geocoding' / '20210802.hgt'),
-                               str(tmp_path / 'scratch'), str(tmp_path / 'rslc.zarr'), chunks=(1000, 1000))
+    """The flattened images are those of GAMMA's `phase_sim_orb`, rslc exp(i sim_orb), besides one phase per image: at
+    most 0.0165 rad apart, from the 3 range pixels and 2 lines between the pixel positions of `phase_sim_orb` and those
+    of the geocoding (load-gamma-lat-lon-hgt)"""
+    from moraine.api.utils_.gamma_io import read_gamma_image
+    sim_orb, g = data_path('gamma', 'sim_orb'), gamma / 'geocoding'
+    rasters = [str(tmp_path / f) for f in ('lat.zarr', 'lon.zarr', 'hgt.zarr')]
+    mc.load_gamma_lat_lon_hgt(str(g / '20210802.diff_par'), str(gamma / 'rslc' / f'{REF}.rslc.par'),
+                              str(gamma / 'DEM' / 'dem_seg_par'), str(g / '20210802.hgt'), str(tmp_path / 'scratch'),
+                              *rasters)
+    mc.load_gamma_flatten_rslc(str(gamma / 'rslc'), REF, *rasters, str(tmp_path / 'rslc.zarr'))
     z = zarr.open(str(tmp_path / 'rslc.zarr'), mode='r')
-    assert z.shape == (NLINES, WIDTH, NIMAGES)
-    assert np.iscomplexobj(z[:10, :10, 0])
+    assert z.shape == (NLINES, WIDTH, NIMAGES) and z.chunks == (1000, 1000, 1) and z.dtype == np.complex64
+    for k, file in enumerate(sorted((gamma / 'rslc').glob('*.rslc'))):
+        flat, slc = z[:, :, k], read_gamma_image(str(file), WIDTH, dtype='fcomplex')
+        expected = slc*np.exp(1j*read_gamma_image(str(sim_orb / f'{REF}_{file.stem}.sim_orb'), WIDTH, dtype='float'))
+        ok = np.isfinite(expected)
+        np.testing.assert_array_equal(np.isfinite(flat), ok)
+        assert ok.mean() > 0.9
+        d = flat[ok].astype(np.complex128)*expected[ok].conj()
+        assert np.abs(np.angle(d*np.exp(-1j*np.angle(d.sum())))).max() < 0.0165, file.stem
+        np.testing.assert_allclose(np.abs(flat[ok]), np.abs(slc[ok]), rtol=1e-6)
+        if file.stem == REF:
+            np.testing.assert_array_equal(flat[ok], slc[ok])
 
 
-class _Stop(Exception):
-    pass
-
-
-def test_load_gamma_flatten_rslc_gamma_threads(tmp_path, monkeypatch):
-    rslc_dir = data_path('gamma', 'rslc')
-    commands = []
-
-    def system(command):
-        commands.append(command)
-        if 'phase_sim_orb' in command:
-            raise _Stop
-
-    monkeypatch.setattr(os, 'system', system)
-    for kwargs, threads in (({'gamma_threads': 3}, 3), ({}, min(64, os.cpu_count() or 1))):
-        commands.clear()
-        with pytest.raises(_Stop):
-            mc.load_gamma_flatten_rslc(str(rslc_dir), REF, str(tmp_path / 'hgt'), str(tmp_path / 'scratch'),
-                                       str(tmp_path / 'rslc.zarr'), **kwargs)
-        assert commands[-1].startswith(f'OMP_NUM_THREADS={threads} phase_sim_orb ')
-        assert not any('OMP_NUM_THREADS' in c for c in commands if 'create_offset' in c)
-
-
-# perpendicular baseline: synthetic GAMMA par files with straight orbits along z (no GAMMA needed)
+# flattening and perpendicular baseline: synthetic GAMMA files with straight orbits along z (no GAMMA needed)
 _DATES = ['20200101', '20200113', '20200125']
-_NL, _W = 20, 30
+_NL, _W, _FREQ = 20, 30, 5.405e9
 
 
 def _write_par(path, nlines, width, t0, pos, vel, dt=10.0):
-    lines = [f'range_samples:   {width}', f'azimuth_lines:   {nlines}', f'number_of_state_vectors:   {len(pos)}',
+    lines = [f'range_samples:   {width}', f'azimuth_lines:   {nlines}', f'radar_frequency:   {_FREQ!r}   Hz', f'number_of_state_vectors:   {len(pos)}',
              f'time_of_first_state_vector:   {float(t0)!r}   s', f'state_vector_interval:   {float(dt)!r}   s']
     for k, (p, v) in enumerate(zip(pos, vel), 1):
         lines.append(f'state_vector_position_{k}:  {float(p[0])!r}  {float(p[1])!r}  {float(p[2])!r}   m   m   m')
@@ -166,6 +156,55 @@ def _synthetic_gamma(tmp_path, n_sv=(15, 15, 15)):
     for name, x in (('lat', lat), ('lon', lon), ('hgt', hgt)):
         rasters.append(write_zarr(tmp_path / f'{name}.zarr', x, (8, 16)))
     return rslc_dir, rasters, orbits
+
+
+def _synthetic_rslc(rslc_dir, rasters, orbits):
+    """write the images of one scatterer per pixel, whose phase is that of its range: the straight orbits along z see a
+    point at its z, so the range is the distance in the x-y plane; return the reflectivity of the scatterers"""
+    from moraine.api.utils_.orbit import _geodetic_to_ecef
+    lat, lon, hgt = (zarr.open(r, mode='r')[:].astype(np.float64) for r in rasters)
+    P = np.array([[_geodetic_to_ecef(*p)[:3] for p in zip(*line)] for line in zip(lon, lat, hgt)])
+    rng = np.random.default_rng(1)
+    s = rng.uniform(0.1, 2, (_NL, _W))*np.exp(1j*rng.uniform(-np.pi, np.pi, (_NL, _W)))
+    lam = 299792458.0/_FREQ
+    for date, (_, pos, _) in zip(_DATES, orbits):
+        R = np.hypot(P[:, :, 0] - pos[0, 0], P[:, :, 1] - pos[0, 1])
+        slc = np.nan_to_num(s*np.exp(-4j*np.pi/lam*R))
+        slc[5, 6 + int(date[-1])] = 0                                                  # no data
+        slc.astype('>c8').tofile(rslc_dir / f'{date}.rslc')
+    return s
+
+
+def test_load_gamma_flatten_rslc_synthetic(tmp_path, gpu):
+    """Flattened, the images have the phase of the reference image: the interferograms of a scene without change are 0"""
+    rslc_dir, rasters, orbits = _synthetic_gamma(tmp_path, n_sv=(15, 14, 15))   # any number of state vectors per image
+    s = _synthetic_rslc(rslc_dir, rasters, orbits)
+    mc.load_gamma_flatten_rslc(str(rslc_dir), '20200113', *rasters, str(tmp_path / 'rslc.zarr'), chunks=(7, 11), cuda=gpu)
+    z = zarr.open(str(tmp_path / 'rslc.zarr'), mode='r')
+    assert z.shape == (_NL, _W, 3) and z.chunks == (7, 11, 1) and z.dtype == np.complex64
+    out, ref = z[:], np.fromfile(rslc_dir / '20200113.rslc', '>c8').reshape(_NL, _W)
+    nan = np.zeros((_NL, _W, 3), bool)
+    nan[3, 4] = True                                                                  # no coordinates
+    for k, date in enumerate(_DATES):
+        nan[5, 6 + int(date[-1]), k] = True
+    np.testing.assert_array_equal(np.isnan(out), nan)
+    np.testing.assert_array_equal(out[:, :, 1][~nan[:, :, 1]], ref[~nan[:, :, 1]])    # the reference is not changed
+    for k in (0, 2):
+        intf = (out[:, :, k]*ref.conj())[~nan[:, :, 1] & ~nan[:, :, k]]
+        np.testing.assert_allclose(intf, (np.abs(s)**2)[~nan[:, :, 1] & ~nan[:, :, k]], rtol=1e-5, atol=1e-5)
+
+
+def test_load_gamma_flatten_rslc_errors(tmp_path):
+    """wrong inputs are found before the output is made"""
+    rslc_dir, rasters, orbits = _synthetic_gamma(tmp_path)
+    out = tmp_path / 'rslc.zarr'
+    zarr.open(str(tmp_path / 'bad.zarr'), mode='w', shape=(3, 3), dtype=np.float32)
+    with pytest.raises(ArgumentError, match=r'hgt_zarr .* has the shape \(3, 3\), the images \(20, 30\)'):
+        mc.load_gamma_flatten_rslc(str(rslc_dir), '20200113', *rasters[:2], str(tmp_path / 'bad.zarr'), str(out))
+    _write_par(rslc_dir / '20200125.rslc.par', _NL, _W + 1, *orbits[2][0][:1], *orbits[2][1:])
+    with pytest.raises(ValueError, match='20200125.rslc.par: the image has not the size of the reference'):
+        mc.load_gamma_flatten_rslc(str(rslc_dir), '20200113', *rasters, str(out))
+    assert not out.exists()
 
 
 def test_load_gamma_bperp_synthetic(tmp_path, gpu):
@@ -202,24 +241,24 @@ def test_reference_date_is_checked(tmp_path, capsys, monkeypatch):
     a date of RSLC_DIR", an ArgumentError, on the command line a usage error (exit code 2). They failed with
     "ValueError: '2020-01-13' is not in list" (load-gamma-flatten-rslc) and with a FileNotFoundError of the par file of
     the reference (load-gamma-metadata), processing errors (exit code 1)."""
-    rslc_dir, _, _ = _synthetic_gamma(tmp_path)
+    rslc_dir, rasters, _ = _synthetic_gamma(tmp_path)
     for par in rslc_dir.glob('*.rslc.par'):          # the date and time of the image, for load-gamma-metadata
         par.write_text(par.read_text() + f'date:  {par.name[:4]} {par.name[4:6]} {par.name[6:8]}\n'
                                          'center_time:  18743.925965   s\n')
     monkeypatch.setattr(os, 'system', lambda command: pytest.fail(f'GAMMA is run: {command}'))
-    scratch, rslc, meta = tmp_path / 'scratch', tmp_path / 'rslc.zarr', tmp_path / 'meta' / 'meta.toml'
+    rslc, meta = tmp_path / 'rslc.zarr', tmp_path / 'meta' / 'meta.toml'
     for reference in ('2020-01-13', '20200102'):
         error = f'reference {reference} is not a date of {rslc_dir}'
         with pytest.raises(ArgumentError, match=f'^{error}$'):
-            mc.load_gamma_flatten_rslc(str(rslc_dir), reference, str(tmp_path / 'hgt'), str(scratch), str(rslc))
+            mc.load_gamma_flatten_rslc(str(rslc_dir), reference, *rasters, str(rslc))
         with pytest.raises(ArgumentError, match=f'^{error}$'):
             mc.load_gamma_metadata(str(rslc_dir), str(tmp_path / 'dem_par'), reference, str(meta))
-        for argv in (['load-gamma-flatten-rslc', '--hgt', str(tmp_path / 'hgt'), '--scratch_dir', str(scratch),
+        for argv in (['load-gamma-flatten-rslc', *(a for n, r in zip(('lat', 'lon', 'hgt'), rasters) for a in (f'--{n}_zarr', r)),
                       '--rslc', str(rslc)],
                      ['load-gamma-metadata', '--dem_par', str(tmp_path / 'dem_par'), '--meta_file', str(meta)]):
             assert main([*argv, '--rslc_dir', str(rslc_dir), '--reference', reference, '--json', '-q']) == 2, argv
             assert json_out(capsys) == {'version': 1, 'ok': False, 'error': error}
-        assert not scratch.exists() and not rslc.exists() and not meta.parent.exists()
+        assert not rslc.exists() and not meta.parent.exists()
 
 
 def test_load_gamma_bperp(gamma, tmp_path, monkeypatch):
@@ -320,7 +359,7 @@ def test_load_gamma_bperp_phase_sim_orb(sim_500):
 @pytest.mark.slow
 def test_dem_error_phase_sim_orb(gamma, sim_500):
     """The DEM error term of `pc_sc_dem_error` is that of GAMMA's simulated phase. The flattened rslc of image j is
-    rslc_j exp(i sim_j), sim_j by phase_sim_orb from the DEM (`load-gamma-flatten-rslc`), so a scatterer dh above the
+    rslc_j exp(i sim_j), sim_j from the DEM (`load-gamma-flatten-rslc`, as by phase_sim_orb), so a scatterer dh above the
     DEM shifts the phase of image j relative to the reference of the co-registration by -(sim_j(h + dh) - sim_j(h)).
     `pc_disp` of that phase must be c_j dh, c_j = 1000 B_perp / (R cos(theta)) mm per m (0 for the reference) with
     the slant range R of the reference and the elevation theta of the look vector of the 01 step. They agree to 6e-5

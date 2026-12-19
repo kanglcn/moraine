@@ -163,7 +163,7 @@ pytest -m "not slow" tests/test_architecture.py tests/test_docs.py tests/test_de
 pytest -m "not slow"          # about 4 min, more when numba compiles anew; GPU tests run when a GPU is visible
                               # (with a GPU the process leaves through os._exit after the report: numba-cuda 0.30
                               # crashes in the interpreter teardown; the exit code is still the test result)
-pytest -m slow                # CLI processing chain and GAMMA loading, about 3 min (15 min more without data/gamma/sim_orb); the manual build
+pytest -m slow                # CLI processing chain and GAMMA loading, about 3 min; the manual build
 git diff --check              # whitespace errors
 ```
 
@@ -173,8 +173,8 @@ git diff --check              # whitespace errors
 - Commands used by `examples/`: run the affected examples end to end on the sample data set
   `data/CampiFlegrei/gamma` (decision 0038; `data/gamma` is the data of the tests).
 - Tests that need the sample data are skipped without it; say so when you report. `MORAINE_TEST_DATA` points to the
-  sample data (default: `data/` of the repository) with `rslc.zarr` and the GAMMA results `gamma/`; with
-  `gamma/sim_orb/`, the simulated orbital phases, the GAMMA loading test takes seconds instead of about 15 min.
+  sample data (default: `data/` of the repository) with `rslc.zarr` and the GAMMA results `gamma/`; without
+  `gamma/sim_orb/`, the simulated phases of GAMMA's `phase_sim_orb`, the flattening is not compared with GAMMA.
 
 ### Pre-commit hook
 

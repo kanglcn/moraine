@@ -12,15 +12,6 @@ reference = "20200707"            # reference date of the flattened rslc stack
 geo = "20200707"                  # date prefix of the geocoding files (hgt, diff_par, lt_fine, lv_theta, lv_phi)
 
 [[step]]
-name = "rslc"
-run = "load-gamma-flatten-rslc"
-rslc_dir = "${gamma}/rslc"
-reference = "${reference}"
-hgt = "${gamma}/geocoding/${geo}.hgt"
-scratch_dir = "raw/scratch"
-rslc = "raw/rslc.zarr"
-
-[[step]]
 name = "lat_lon_hgt"
 run = "load-gamma-lat-lon-hgt"
 diff_par = "${gamma}/geocoding/${geo}.diff_par"
@@ -31,6 +22,16 @@ scratch_dir = "raw/scratch"
 lat_zarr = "raw/lat.zarr"
 lon_zarr = "raw/lon.zarr"
 hgt_zarr = "raw/hgt.zarr"
+
+[[step]]
+name = "rslc"                     # without the phase of the flat earth and the topography, from the orbits
+run = "load-gamma-flatten-rslc"
+rslc_dir = "${gamma}/rslc"
+reference = "${reference}"
+lat_zarr = "raw/lat.zarr"
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
+rslc = "raw/rslc.zarr"
 
 [[step]]
 name = "bperp"                    # perpendicular baseline of every image at every pixel, from the orbits

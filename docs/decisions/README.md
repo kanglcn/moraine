@@ -69,6 +69,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0059](0059-examples-of-one-topic.md) | The example of the products is split: one topic per file, every correction a file of its own | Accepted |
 | [0060](0060-per-point-steps-on-cpu-and-gpu.md) | Steps that solve a small problem per point run on the CPU and on the GPU, from one function per point | Accepted |
 | [0061](0061-load-isce2-stacks.md) | Every processor has its own loader that writes the same raw/ files; ISCE2 topsStack | Accepted |
+| [0062](0062-flattening-from-the-orbits.md) | The phase of the flat earth and the topography is computed from the orbits by moraine | Accepted |
 
 ## Writing a record
 
