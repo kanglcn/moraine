@@ -23,8 +23,8 @@ request before running anything.
   NSF NCAR archive on AWS by default (no account, about 170 MB per hour over the network), or with `source = "cds"`
   from the Copernicus Climate Data Store with the user's own account, its API key in `~/.cdsapirc`
   (`docs/workflows/06_troposphere.md`). The user sets the account up; never read or write the key.
-- Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`,
-  `mkgrid`, `pt2geo`, `geocode`, `base_calc`); check with `which base_calc` first.
+- Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`mkgrid`, `pt2geo`, `geocode`,
+  `base_calc`); check with `which base_calc` first.
 - Loading stacks of ISCE2 topsStack (`load-isce2-*`) needs rasterio (`pip install -e '.[isce2]'`), not ISCE2.
 - Everything else runs on CPU with numba.
 

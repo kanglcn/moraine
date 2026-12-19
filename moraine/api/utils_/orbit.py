@@ -1,7 +1,7 @@
-"""Satellite orbits: the perpendicular baseline of every image at points on the ground, from the state vectors of the
+"""Satellite orbits: slant ranges and perpendicular baselines at points on the ground, from the state vectors of the
 orbits, independent of the SAR processor"""
 
-__all__ = ['bperp']
+__all__ = ['slant_range', 'bperp']
 
 import math
 
@@ -37,6 +37,10 @@ _E2 = _F*(2 - _F)
 # baseline is b.n with n pointing upwards at P (n.up = sin of the incidence angle > 0): moving a pixel up by dh on its
 # range circle changes the range of the satellite of image j relative to that of the reference by
 # -b.n dh / (R sin(incidence)).
+#
+# An image resampled to the grid of the reference has at a pixel P the phase -4 pi/lambda R_j(P) of its own range (the
+# resampling moves the values and leaves their phase). Multiplied by exp(i 4 pi/lambda (R_j(P) - R_ref(P))) it has the
+# phase of the range of the reference, so the interferograms keep neither the flat earth nor the topography.
 
 _STEP = 1.0     # s, time step of the resampled orbits
 _ORDER = 8      # state vectors in the Lagrange interpolation
@@ -203,6 +207,126 @@ if is_cuda_available():
         if i < lon.shape[0]:
             _bperp_point(i, lon, lat, hgt, tt, pos, vel, ref, out)
 
+@ngjit
+def _slant_range_point(i, lon, lat, hgt, tt, pos, vel, out):
+    """range (m) from the satellite of one orbit to point i"""
+    lo = lon[i]
+    la = lat[i]
+    h = np.float64(hgt[i])
+    out[i] = np.nan
+    if not (math.isfinite(lo) and math.isfinite(la) and math.isfinite(h)):
+        return
+    px, py, pz, upx, upy, upz = _geodetic_to_ecef(lo, la, h)
+    t, sx, sy, sz, vx, vy, vz = _zero_doppler(tt, pos, vel, px, py, pz)
+    out[i] = math.sqrt((sx - px)**2 + (sy - py)**2 + (sz - pz)**2)
+
+@ngpjit
+def _slant_range_numba(lon, lat, hgt, tt, pos, vel, out):
+    for i in prange(lon.shape[0]):
+        _slant_range_point(i, lon, lat, hgt, tt, pos, vel, out)
+
+@ngjit
+def _flatten_point(i, slc, rho, ref_rho, k, out):
+    """value i of an image with the phase of the range of the reference; k: radians per meter"""
+    a = k*(rho[i] - ref_rho[i])
+    out[i] = slc[i]*complex(math.cos(a), math.sin(a))
+
+@ngpjit
+def _flatten_numba(slc, rho, ref_rho, k, out):
+    for i in prange(slc.shape[0]):
+        _flatten_point(i, slc, rho, ref_rho, k, out)
+
+if is_cuda_available():
+    @mcuda_jit()
+    def _slant_range_cuda(lon, lat, hgt, tt, pos, vel, out):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _slant_range_point(i, lon, lat, hgt, tt, pos, vel, out)
+
+    @mcuda_jit()
+    def _flatten_cuda(slc, rho, ref_rho, k, out):
+        i = cuda.grid(1)
+        if i < slc.shape[0]:
+            _flatten_point(i, slc, rho, ref_rho, k, out)
+
+def slant_range(
+    lon:np.ndarray,
+    lat:np.ndarray,
+    hgt:np.ndarray,
+    orbit_time:np.ndarray,
+    orbit_pos:np.ndarray,
+    orbit_vel:np.ndarray,
+)->np.ndarray:
+    """Slant range from the satellite of one image to points on the ground, from its orbit.
+
+    Parameters
+    ----------
+    lon : np.ndarray
+        longitude of the points (WGS84), degrees, float64, any shape, numpy or cupy
+    lat : np.ndarray
+        latitude of the points (WGS84), degrees, float64, shape of `lon`
+    hgt : np.ndarray
+        height of the points above the WGS84 ellipsoid, meters, float32 or float64, shape of `lon`
+    orbit_time : np.ndarray
+        times of the orbit state vectors, seconds, float64, shape (n_state_vectors,), at least 4, increasing
+    orbit_pos : np.ndarray
+        satellite positions at these times in earth centred, earth fixed coordinates (WGS84), meters, float64, shape
+        (n_state_vectors, 3)
+    orbit_vel : np.ndarray
+        satellite velocities at these times, meters per second, float64, shape (n_state_vectors, 3)
+
+    Returns
+    -------
+    np.ndarray
+        distance from the satellite to the point when the satellite sees it (zero Doppler), meters, float64, shape of
+        `lon`, numpy or cupy like `lon`; nan where `lon`, `lat` or `hgt` is nan or the point is not seen within the
+        times of the orbit
+    """
+    xp = get_array_module(lon)
+    lon, lat, hgt = _points(xp, lon, lat, hgt)
+    orbit = tuple(np.ascontiguousarray(a, dtype=np.float64) for a in (orbit_time, orbit_pos, orbit_vel))
+    nsv = orbit[0].size
+    if orbit[0].shape != (nsv,) or orbit[1].shape != (nsv, 3) or orbit[2].shape != (nsv, 3):
+        raise ArgumentError('orbit_time, orbit_pos and orbit_vel must have the shapes (n_state_vectors,), '
+                            f'(n_state_vectors, 3) and (n_state_vectors, 3), not {", ".join(str(a.shape) for a in orbit)}')
+    _check_times(orbit[0][None])
+    n_out = int(np.ceil((orbit[0][-1] - orbit[0][0])/_STEP)) + 1
+    out = xp.empty(lon.size, dtype=np.float64)
+    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (lon, lat, hgt)),
+            *(xp.asarray(np.ascontiguousarray(a)) for a in _resample(*orbit, n_out)), out)
+    if xp is np:
+        _slant_range_numba(*args)
+    else:
+        launch_per_point(_slant_range_cuda, lon.size, *args)
+    return out.reshape(lon.shape)
+
+def _flatten(slc, rho, ref_rho, wavelength):
+    """the values of an image resampled to the grid of a reference image (complex64) without the phase of the flat earth
+    and the topography: times exp(i 4 pi/wavelength (rho - ref_rho)), `rho` and `ref_rho` the `slant_range` (m) of the
+    image and of the reference to the pixels, arrays of the same shape, numpy or cupy; nan where one of them is nan"""
+    xp = get_array_module(slc)
+    out = xp.empty(slc.size, dtype=np.complex64)
+    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (slc, rho, ref_rho)), 4*math.pi/wavelength, out)
+    if xp is np:
+        _flatten_numba(*args)
+    else:
+        launch_per_point(_flatten_cuda, slc.size, *args)
+    return out.reshape(slc.shape)
+
+def _points(xp, lon, lat, hgt):
+    """the coordinates of points as arrays of the module `xp` with the dtypes of the kernels, of the same shape"""
+    lon = xp.asarray(lon, dtype=np.float64)
+    lat = xp.asarray(lat, dtype=np.float64)
+    hgt = xp.asarray(hgt)
+    if lat.shape != lon.shape or hgt.shape != lon.shape:
+        raise ArgumentError(f'lon, lat and hgt must have the same shape, not {lon.shape}, {lat.shape}, {hgt.shape}')
+    return lon, lat, hgt
+
+def _check_times(orbit_time):
+    """`orbit_time` (nimages, n_state_vectors) has enough state vectors to interpolate, in the order of time"""
+    if orbit_time.shape[1] < 4 or not (np.diff(orbit_time, axis=1) > 0).all():
+        raise ValueError('every orbit needs at least 4 state vectors at increasing times')
+
 def _seen_from(lon, lat, hgt, orbit_time, orbit_pos, orbit_vel):
     """the satellite of every image when it sees one point (degrees, degrees, m; zero Doppler): time (s, shape
     (nimages,)), position (m) and velocity (m/s), shapes (nimages, 3); nan where it does not see the point within the
@@ -267,11 +391,7 @@ def bperp(
         times of an orbit
     """
     xp = get_array_module(lon)
-    lon = xp.asarray(lon, dtype=np.float64)
-    lat = xp.asarray(lat, dtype=np.float64)
-    hgt = xp.asarray(hgt)
-    if lat.shape != lon.shape or hgt.shape != lon.shape:
-        raise ArgumentError(f'lon, lat and hgt must have the same shape, not {lon.shape}, {lat.shape}, {hgt.shape}')
+    lon, lat, hgt = _points(xp, lon, lat, hgt)
     orbit_time = np.ascontiguousarray(orbit_time, dtype=np.float64)
     orbit_pos = np.ascontiguousarray(orbit_pos, dtype=np.float64)
     orbit_vel = np.ascontiguousarray(orbit_vel, dtype=np.float64)
@@ -279,8 +399,7 @@ def bperp(
     if orbit_pos.shape != (nimages, nsv, 3) or orbit_vel.shape != (nimages, nsv, 3):
         raise ArgumentError(f'orbit_pos and orbit_vel must have the shape {(nimages, nsv, 3)}, '
                          f'not {orbit_pos.shape} and {orbit_vel.shape}')
-    if nsv < 4 or not (np.diff(orbit_time, axis=1) > 0).all():
-        raise ValueError('every orbit needs at least 4 state vectors at increasing times')
+    _check_times(orbit_time)
     if not 0 <= ref < nimages:
         raise ArgumentError(f'ref must be in 0 .. {nimages - 1}, not {ref}')
     n_out = int(np.ceil((orbit_time[:, -1] - orbit_time[:, 0]).max()/_STEP)) + 1

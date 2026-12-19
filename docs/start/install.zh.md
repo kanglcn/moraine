@@ -73,8 +73,7 @@ pip install 'moraine[isce2]'
 
 ## GAMMA
 
-载入 GAMMA 结果（`load-gamma-*`）要运行 GAMMA 程序（`create_offset`、`phase_sim_orb`、`mkgrid`、`pt2geo`、`geocode`、
-`base_calc`），它们必须在 `PATH` 上。其余功能都不需要 GAMMA（只有 `gamma-mcf-pt` 例外，它调用 GAMMA 的 `mcf_pt`）：
+载入 GAMMA 结果（`load-gamma-*`）要运行 GAMMA 程序（`mkgrid`、`pt2geo`、`geocode`、`base_calc`），它们必须在 `PATH` 上。其余功能都不需要 GAMMA（只有 `gamma-mcf-pt` 例外，它调用 GAMMA 的 `mcf_pt`）：
 `mcf-pc` 和 `emcf-pc` 的解缠是 moraine 自己的实现。
 
 ## 开发模式

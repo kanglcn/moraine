@@ -77,8 +77,7 @@ pip install 'moraine[isce2]'
 
 ## GAMMA
 
-Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`create_offset`, `phase_sim_orb`, `mkgrid`, `pt2geo`,
-`geocode`, `base_calc`), which must be on `PATH`. Nothing else needs GAMMA, except `gamma-mcf-pt`, a wrapper of its
+Loading GAMMA results (`load-gamma-*`) runs GAMMA programs (`mkgrid`, `pt2geo`, `geocode`, `base_calc`), which must be on `PATH`. Nothing else needs GAMMA, except `gamma-mcf-pt`, a wrapper of its
 `mcf_pt`: the unwrapping of `mcf-pc` and `emcf-pc` is moraine's own.
 
 ## Development mode

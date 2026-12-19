@@ -1,4 +1,5 @@
-"""Perpendicular baselines from the orbit state vectors (moraine.api.utils_.orbit), on synthetic orbits."""
+"""Slant ranges and perpendicular baselines from the orbit state vectors (moraine.api.utils_.orbit), on synthetic
+orbits."""
 import math
 
 import numpy as np
@@ -6,7 +7,7 @@ import pytest
 from pyproj import Transformer
 
 from moraine.api.utils_ import orbit
-from moraine.api.utils_.orbit import bperp
+from moraine.api.utils_.orbit import bperp, slant_range
 from moraine.api.utils_ import ArgumentError
 
 A, H, V = 6378137.0, 700e3, 7000.0     # WGS84 semi-major axis, orbit height, speed
@@ -64,6 +65,65 @@ def test_geodetic_to_ecef_as_pyproj():
         x = orbit._geodetic_to_ecef(lon[i], lat[i], np.float64(hgt[i]))
         np.testing.assert_allclose(x[:3], P[i], rtol=0, atol=1e-6)
         np.testing.assert_allclose(x[3:], up[i], rtol=0, atol=1e-12)
+
+
+def test_slant_range_straight_orbit():
+    """a satellite on a straight line along z sees a point at the z of the point: the range is the distance in the x-y
+    plane, for points in an array of any shape and any time origin"""
+    lon, lat, hgt = _points(2000)
+    P, _ = _ecef(lon, lat, hgt)
+    expected = np.hypot(P[:, 0] - (A + H), P[:, 1] - 150.0)
+    for t0 in (0.0, 3.7):
+        R = slant_range(lon, lat, hgt, *_line(A + H, 150.0, t0))
+        assert R.shape == (2000,) and R.dtype == np.float64
+        np.testing.assert_allclose(R, expected, rtol=0, atol=1e-6)
+    grid = slant_range(*(a.reshape(40, 50) for a in (lon, lat, hgt)), *_line(A + H, 150.0))
+    np.testing.assert_allclose(grid, expected.reshape(40, 50), rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize('dt, n', [(10.0, 15), (60.0, 11)])
+def test_slant_range_circular_orbit(dt, n):
+    """state vectors 10 s or 60 s apart on a curved orbit: the range is the distance to the closest point of the circle,
+    1e-4 m at most from it, 0.02 rad of the flattening phase at C band, at the ends of an orbit with 60 s"""
+    r = A + H
+    lon, lat, hgt = _points(500, seed=1)
+    P, _ = _ecef(lon, lat, hgt)
+    expected = np.hypot(np.hypot(P[:, 0], P[:, 2]) - r, P[:, 1])
+    np.testing.assert_allclose(slant_range(lon, lat, hgt, *_circle(r, 0.0, dt, n)), expected, rtol=0, atol=1e-4)
+
+
+def test_slant_range_nan_and_errors():
+    orbit = _line(A + H, 0.0)
+    lon = np.array([[3.0, np.nan, 3.0, 3.0], [3.0, 3.0, 3.0, 3.0]])
+    lat = np.array([[0.0, 0.0, 0.0, np.nan], [0.0, 20.0, 0.0, 0.0]])    # 20 degrees north: beyond the end of the orbit
+    hgt = np.array([[0.0, 0.0, np.nan, 0.0], [0.0, 0.0, 10.0, 0.0]], dtype=np.float32)
+    R = slant_range(lon, lat, hgt, *orbit)
+    np.testing.assert_array_equal(np.isnan(R), [[False, True, True, True], [False, True, False, False]])
+    with pytest.raises(ArgumentError, match='same shape'):
+        slant_range(lon, lat[0], hgt, *orbit)
+    with pytest.raises(ArgumentError, match=r'n_state_vectors, 3\)'):
+        slant_range(lon, lat, hgt, *(a[None] for a in orbit))             # the orbits of `bperp`
+    with pytest.raises(ValueError, match='at least 4 state vectors at increasing times'):
+        slant_range(lon, lat, hgt, *(a[:3] for a in orbit))
+
+
+def test_flatten_gives_the_phase_of_the_reference(gpu):
+    """a scatterer seen from two orbits has the phases -4 pi/lambda R: flattened, the secondary image has that of the
+    reference, to the precision of complex64"""
+    xp = pytest.importorskip('cupy') if gpu else np
+    lon, lat, hgt = (xp.asarray(a.reshape(40, 50)) for a in _points(2000))
+    R0, R1 = (slant_range(lon, lat, hgt, *_circle(A + H + dr, t0)) for dr, t0 in ((0.0, 0.0), (150.0, 2.2)))
+    assert float(xp.ptp(R1 - R0)) > 10                                   # many cycles
+    lam = 0.0555
+    s0, s1 = (xp.exp(-4j*np.pi/lam*R).astype(np.complex64) for R in (R0, R1))
+    s1[3, 4], R1[5, 6] = np.nan, np.nan
+    flat = orbit._flatten(s1, R1, R0, lam)
+    assert flat.shape == (40, 50) and flat.dtype == np.complex64
+    nan = np.zeros((40, 50), bool)
+    nan[3, 4] = nan[5, 6] = True
+    flat, s0 = (np.asarray(a.get() if gpu else a) for a in (flat, s0))
+    np.testing.assert_array_equal(np.isnan(flat), nan)
+    np.testing.assert_allclose(flat[~nan], s0[~nan], rtol=0, atol=1e-6)
 
 
 def test_bperp_parallel_straight_orbits():

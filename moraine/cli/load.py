@@ -14,13 +14,11 @@ from decimal import Decimal
 import zarr
 
 import numpy as np
-import numba
-from ..api.utils_ import mjit
 from scipy.constants import speed_of_light
 
 from ..api.utils_.gamma_io import read_gamma_image, read_gamma_plist
 from ..api.utils_.chunk import all_chunk_slices
-from ..api.utils_.orbit import bperp as _bperp
+from ..api.utils_.orbit import bperp as _bperp, slant_range, _flatten
 from .logging import mc_logger
 from .executor import Executor, Chunk
 from .utils_ import ArgumentError, write_toml
@@ -91,106 +89,108 @@ def _fetch_slc_par_date(rslc_dir,
         dates.append(date)
     return dates, rslcs, rslc_pars
 
-def _flatten_rslc_task(rslc, sim_orb, width, out, k):
-    """read one gamma rslc and its simulated orbital phase, flatten it and write image `k` of the zarr `out`"""
-    flat = _flatten_rslc(read_gamma_image(sim_orb, width, dtype='float'), read_gamma_image(rslc, width, dtype='fcomplex'))
-    Chunk(out, (slice(0, flat.shape[0]), slice(0, flat.shape[1]), slice(k, k+1))).write(flat[:, :, None])
+def _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, shape=None):
+    """(nlines, width) of the rasters of the coordinates, which must be `shape`, that of the images (None: that of
+    `lat_zarr`)"""
+    expected = shape if shape is not None else zarr.open(lat_zarr, mode='r').shape
+    for name, path in (('lat_zarr', lat_zarr), ('lon_zarr', lon_zarr), ('hgt_zarr', hgt_zarr)):
+        found = zarr.open(path, mode='r').shape
+        if found != expected:
+            raise ArgumentError(f'{name} {path} has the shape {found}, {"the images" if shape is not None else "lat_zarr"} '
+                                f'{expected}')
+    return expected
 
-
-@mjit(nopython=True, parallel=True, nogil=True)
-def _flatten_rslc(sim_orb,rslc):
-    y = np.empty(rslc.shape, rslc.dtype)
-    for i in numba.prange(len(rslc)):
-        y[i] = np.exp(sim_orb[i]*1j)*rslc[i]
-    return y
+def _flatten_task(files, orbits, ref, wavelength, coordinates, out, part, cuda):
+    """flatten the pixels `part` (slices of lines and samples) of the images `files`, one after the other, and write them
+    to the zarr `out`; `orbits`: the orbit of every image, `coordinates`: the lon, lat and hgt zarrs"""
+    if cuda:
+        import cupy as xp
+    else:
+        xp = np
+    lon, lat, hgt = (xp.asarray(Chunk(path, part).read()) for path in coordinates)
+    ref_range = slant_range(lon, lat, hgt, *orbits[ref])
+    lines, samples = part
+    width = zarr.open(out, mode='r').shape[1]
+    for k, (file, orbit) in enumerate(zip(files, orbits)):
+        slc = xp.asarray(read_gamma_image(file, width, 'fcomplex', lines.start, lines.stop - lines.start,
+                                          samples.start, samples.stop - samples.start))
+        flat = _flatten(slc, ref_range if k == ref else slant_range(lon, lat, hgt, *orbit), ref_range, wavelength)
+        Chunk(out, (*part, slice(k, k+1))).write((flat.get() if cuda else flat)[:, :, None])
 
 @mc_logger
 def load_gamma_flatten_rslc(
     rslc_dir:str,
     reference:str,
-    hgt:str,
-    scratch_dir:str,
+    lat_zarr:str,
+    lon_zarr:str,
+    hgt_zarr:str,
     rslc:str,
     chunks:tuple[int,int]=(1000,1000),
-    gamma_threads:int=min(64, os.cpu_count() or 1),
-    processes=False,
-    n_workers=1,
-    threads_per_worker=1,
+    cuda:bool=False,
+    processes=None,
+    n_workers=None,
+    threads_per_worker=None,
 ):
-    """Flattened rslc stack of GAMMA rslc images: their orbital and topographic phase is removed.
-    `hgt` has the shape of one rslc image, i.e. it comes from a geocoding with 1 by 1 look.
-    The flattened rslc of an image is nan where its rslc or its simulated orbital phase has an absolute value below
-    1e-30 (GAMMA's no data).
+    """Flattened rslc stack of GAMMA rslc images: the phase of the flat earth and of the topography is removed.
+    An image has at a pixel the phase of the difference of its slant range and that of the reference image, both from
+    the orbits in the par files; it is removed, so the reference image keeps its values.
 
     Parameters
     ----------
     rslc_dir : str
-        input: GAMMA rslc directory with '????????.rslc' and '????????.rslc.par' files
+        input: GAMMA rslc directory with '????????.rslc' and '????????.rslc.par' files, images resampled to the grid of
+        the reference image
     reference : str
-        reference date, one of the dates of the images in `rslc_dir`, e.g. '20200202'
-    hgt : str
-        input: DEM height in radar coordinates (GAMMA float), same size as one rslc
-    scratch_dir : str
-        directory for the intermediate files of GAMMA, kept
+        reference date of the co-registration, one of the dates of the images in `rslc_dir`, e.g. '20200202'
+    lat_zarr : str
+        input: latitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    lon_zarr : str
+        input: longitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    hgt_zarr : str
+        input: height of the pixels above the WGS84 ellipsoid, meters, shape (nlines, width), float32
+        (`load-gamma-lat-lon-hgt`)
     rslc : str
-        output: flattened rslc stack, shape (nlines, width, nimages), complex64
+        output: flattened rslc stack, shape (nlines, width, nimages), complex64, chunks (`chunks`, 1), the images in date
+        order; nan where the rslc of the image has an absolute value below 1e-30 (GAMMA's no data), the latitude,
+        longitude or height is nan or the pixel is not seen within the times of the orbits
     chunks : tuple[int, int], default: (1000, 1000)
-        (azimuth, range) chunk size of `rslc`
-    gamma_threads : int, default: min(64, number of CPU cores)
-        number of threads of each GAMMA program run for an image (`phase_sim_orb`, set with OMP_NUM_THREADS)
-    processes : default: False
-        use processes for the workers instead of threads
-    n_workers : default: 1
-        number of workers
-    threads_per_worker : default: 1
-        tasks a worker runs at the same time
+        (azimuth, range) chunk size of `rslc`, also the data processing chunk size
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks a worker runs at the same time, each with one chunk of pixels. Default: 4 for cpu, 1 for cuda
     """
     logger = logging.getLogger(__name__)
-    rslc_path = rslc
-    dates, rslcs, rslc_pars = _fetch_slc_par_date(rslc_dir)
-    logger.info('rslc found:\n' + '\n'.join(f'{k:4d}  {date}  {rslc_}  {par}'
-                                            for k, (date, rslc_, par) in enumerate(zip(dates, rslcs, rslc_pars))))
-
+    dates, files, pars = _fetch_slc_par_date(rslc_dir)
+    logger.info('rslc found:\n' + '\n'.join(f'{k:4d}  {date}  {file}  {par}'
+                                            for k, (date, file, par) in enumerate(zip(dates, files, pars))))
     if reference not in dates:
         raise ArgumentError(f'reference {reference} is not a date of {rslc_dir}')
-    reference_idx = dates.index(reference)
-    ref_rslc_par = rslc_pars[reference_idx]
-    hgt = Path(hgt)
-
-    n_image = len(rslcs)
-    width,nlines = _rdc_width_nlines(ref_rslc_par)
-    az_chunk_size, r_chunk_size = chunks
-    logger.info(f'number of images: {n_image}.')
-    logger.info(f'image number of lines: {nlines}.')
-    logger.info(f'image width: {width}.')
-
-    logger.info('run gamma command to generate required data for flattened rslcs:')
-
-    scratch_dir = Path(scratch_dir)
-    scratch_dir.mkdir(parents=True, exist_ok=True)
-    sim_orbs = []
-    for i,(date,rslc,rslc_par) in enumerate(zip(dates,rslcs,rslc_pars)):
-        off_par = scratch_dir/(reference+'_'+date+'.off')
-        create_offset_command = f'create_offset {str(ref_rslc_par)} {str(rslc_par)} {str(off_par)} 1 1 1 0 >> {str(scratch_dir/"gamma.log")}'
-        logger.info('run command: ' + create_offset_command)
-        os.system(create_offset_command)
-        sim_orb = scratch_dir/(reference+'_'+date+'.sim_orb')
-        # GAMMA uses 8 threads when OMP_NUM_THREADS is not set
-        phase_sim_orb_command = f'OMP_NUM_THREADS={gamma_threads} phase_sim_orb {str(ref_rslc_par)} {str(rslc_par)} {str(off_par)} {str(hgt)} {str(sim_orb)} {str(ref_rslc_par)} - - 1 1 >> {str(scratch_dir/"gamma.log")}'
-        if sim_orb.exists():
-            logger.info(f'{sim_orb} exists. skip running {phase_sim_orb_command}')
-        else:
-            logger.info('run command: ' + phase_sim_orb_command)
-            os.system(phase_sim_orb_command)
-        sim_orbs.append(sim_orb)
-    logger.info('gamma command finished.')
-    logger.info('reading the gamma binary files, flattening the rslcs and saving them to zarr.')
-    rslc_zarr = zarr.open(rslc_path, mode='w', shape=(nlines, width, n_image), dtype=np.complex64, chunks=(*chunks, 1))
-    logger.zarr_info(rslc_path, rslc_zarr)
-    # one task per image: the rslc and its simulated orbital phase in, the flattened rslc out
-    tasks = [(rslc, str(sim_orb), width, rslc_path, k) for k, (rslc, sim_orb) in enumerate(zip(rslcs, sim_orbs))]
-    with Executor(n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
-        ex.map(_flatten_rslc_task, tasks, desc='images')
+    ref = dates.index(reference)
+    width, nlines = _rdc_width_nlines(pars[ref])
+    for par in pars:
+        if _rdc_width_nlines(par) != (width, nlines):
+            raise ValueError(f'{par}: the image has not the size of the reference image, {nlines} lines and {width} '
+                             'samples: it is not resampled to its grid')
+    _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, (nlines, width))
+    orbits = [_read_gamma_orbit(par) for par in pars]
+    wavelength = speed_of_light/float(_read_gamma_par(pars[ref])['radar_frequency'][0])
+    logger.info(f'{len(dates)} images of {nlines} lines and {width} samples, reference {reference}, '
+                f'wavelength {wavelength:.6f} m')
+    out = zarr.open(rslc, mode='w', shape=(nlines, width, len(dates)), dtype=np.complex64, chunks=(*chunks, 1))
+    logger.zarr_info(rslc, out)
+    # one task per (azimuth, range) chunk: its images one after the other, so the memory of a task does not grow with
+    # the number of images
+    tasks = [(files, orbits, ref, wavelength, (lon_zarr, lat_zarr, hgt_zarr), rslc, part, cuda)
+             for part in all_chunk_slices((nlines, width), chunks)]
+    logger.info(f'flattening {len(tasks)} chunks of {tuple(chunks)}')
+    if threads_per_worker is None: threads_per_worker = 1 if cuda else 4
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        ex.map(_flatten_task, tasks, desc='flattening')
     logger.info('done.')
 
 @mc_logger
@@ -495,14 +495,8 @@ def _bperp_zarr(orbits, ref, lat_zarr, lon_zarr, hgt_zarr, bperp_zarr, shape, ch
     logger = logging.getLogger(__name__)
     orbit_time, orbit_pos, orbit_vel = orbits
     nimages = len(orbit_time)
-    lat = zarr.open(lat_zarr, mode='r')
-    nlines, width = shape if shape is not None else lat.shape
-    for name, path in (('lat_zarr', lat_zarr), ('lon_zarr', lon_zarr), ('hgt_zarr', hgt_zarr)):
-        found = zarr.open(path, mode='r').shape
-        if found != (nlines, width):
-            raise ArgumentError(f'{name} {path} has the shape {found}, {"the images" if shape is not None else "lat_zarr"} '
-                                f'({nlines}, {width})')
-    if chunks is None: chunks = lat.chunks
+    nlines, width = _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, shape)
+    if chunks is None: chunks = zarr.open(lat_zarr, mode='r').chunks
     chunks = tuple(chunks)
     out = zarr.open(bperp_zarr, mode='w', shape=(nlines, width, nimages), dtype=np.float32, chunks=(*chunks, 1))
     logger.zarr_info(bperp_zarr, out)

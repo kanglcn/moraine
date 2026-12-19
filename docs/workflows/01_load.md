@@ -23,14 +23,14 @@ of the file are the ones of the sample data set, Campi Flegrei (`data/CampiFlegr
 moraine run examples/01_load.toml --workdir WORK --var gamma=/path/to/gamma --var reference=20200707 --var geo=20200707
 ```
 
-GAMMA must be on PATH (`which create_offset phase_sim_orb mkgrid pt2geo geocode base_calc`).
+GAMMA must be on PATH (`which mkgrid pt2geo geocode base_calc`).
 
 ## Steps and outputs (WORK/raw/)
 
 | step | command | output |
 |---|---|---|
-| rslc | load-gamma-flatten-rslc | `rslc.zarr` (nlines, width, nimages) complex64, flat earth and topography removed |
 | lat_lon_hgt | load-gamma-lat-lon-hgt | `lat.zarr`, `lon.zarr` float64, `hgt.zarr` float32, (nlines, width); nan where the absolute value in the GAMMA file is below 1e-30 (GAMMA's no data) |
+| rslc | load-gamma-flatten-rslc | `rslc.zarr` (nlines, width, nimages) complex64, the phase of the flat earth and the topography removed, from the orbits of the `*.rslc.par` files (decision 0062); nan where lat / lon / hgt are nan or the image has no data |
 | bperp | load-gamma-bperp | `bperp.zarr` (nlines, width, nimages) float32, meters: perpendicular baseline of every image relative to the reference image at every pixel, from the orbits of the `*.rslc.par` files; 0 for the reference, nan where lat / lon / hgt are nan |
 | look_vector | load-gamma-look-vector | `theta.zarr`, `phi.zarr` (elevation / orientation angle) |
 | range | load-gamma-range | `range.zarr` slant range distance |
@@ -38,8 +38,8 @@ GAMMA must be on PATH (`which create_offset phase_sim_orb mkgrid pt2geo geocode 
 | web_mercator | transform | `e.zarr`, `n.zarr` web mercator coordinates (EPSG:3857) for map plots |
 | rslc_pyramid | ras-pyramid | `rslc_pyramid/` to check the interferograms, decimated: SLC pixels cannot be averaged (their scatterer phases differ), so the whole scene is speckle; zoom in, or look at the mean pyramid of the n2f interferograms of 02 |
 
-Sample data (Campi Flegrei, 981 x 4160 x 92, 2026-11-13): 148 s, 118 s of it `phase_sim_orb` for each date
-(64 threads); the perpendicular baselines take 5 s (0.4 GB on disk), the pyramid 5 s.
+Sample data (Campi Flegrei, 981 x 4160 x 92, 2026-12-18): 30 s, 8 s of it the flattened stack, 7 s the
+coordinates (GAMMA), 5 s the perpendicular baselines (0.4 GB on disk), 4 s the pyramid.
 
 ## Expected results (sample data)
 
