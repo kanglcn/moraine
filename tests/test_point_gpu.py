@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 import moraine as mr
-from moraine.api.utils_.orbit import bperp, slant_range
+from moraine.api.utils_.orbit import bperp, look_vector, slant_range
 from conftest import read_zarr, write_zarr
 
 N, NIMAGES = 700, 12
@@ -97,6 +97,7 @@ FUNCTIONS = {
                     ('lon', 'lat', 'theta', 'phi'), 1e-4),
     'bperp': (lambda *a: bperp(*a, *orbits(), ref=1), ('lon', 'lat', 'hgt'), 1e-4),
     'slant_range': (lambda *a: slant_range(*a, *(o[1] for o in orbits())), ('lon', 'lat', 'hgt'), 1e-7),
+    'look_vector': (lambda *a: look_vector(*a, *(o[1] for o in orbits())), ('lon', 'lat', 'hgt'), 1e-11),
 }
 
 

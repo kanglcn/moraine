@@ -1,7 +1,7 @@
-"""Satellite orbits: slant ranges and perpendicular baselines at points on the ground, from the state vectors of the
-orbits, independent of the SAR processor"""
+"""Satellite orbits: slant ranges, look vectors and perpendicular baselines at points on the ground, from the state
+vectors of the orbits, independent of the SAR processor"""
 
-__all__ = ['slant_range', 'bperp']
+__all__ = ['slant_range', 'look_vector', 'bperp']
 
 import math
 
@@ -226,6 +226,38 @@ def _slant_range_numba(lon, lat, hgt, tt, pos, vel, out):
         _slant_range_point(i, lon, lat, hgt, tt, pos, vel, out)
 
 @ngjit
+def _look_vector_point(i, lon, lat, hgt, tt, pos, vel, theta, phi):
+    """elevation and orientation angle (rad) of the direction from point i to the satellite of one orbit"""
+    lo = lon[i]
+    la = lat[i]
+    h = np.float64(hgt[i])
+    theta[i] = np.nan
+    phi[i] = np.nan
+    if not (math.isfinite(lo) and math.isfinite(la) and math.isfinite(h)):
+        return
+    px, py, pz, upx, upy, upz = _geodetic_to_ecef(lo, la, h)
+    t, sx, sy, sz, vx, vy, vz = _zero_doppler(tt, pos, vel, px, py, pz)
+    if not math.isfinite(t):
+        return
+    dx = sx - px
+    dy = sy - py
+    dz = sz - pz
+    slam = math.sin(lo*math.pi/180)
+    clam = math.cos(lo*math.pi/180)
+    sphi = math.sin(la*math.pi/180)
+    cphi = math.cos(la*math.pi/180)
+    east = clam*dy - slam*dx
+    north = cphi*dz - sphi*(clam*dx + slam*dy)
+    up = dx*upx + dy*upy + dz*upz
+    theta[i] = math.atan2(up, math.sqrt(east*east + north*north))
+    phi[i] = math.atan2(north, east)
+
+@ngpjit
+def _look_vector_numba(lon, lat, hgt, tt, pos, vel, theta, phi):
+    for i in prange(lon.shape[0]):
+        _look_vector_point(i, lon, lat, hgt, tt, pos, vel, theta, phi)
+
+@ngjit
 def _flatten_point(i, slc, rho, ref_rho, k, out):
     """value i of an image with the phase of the range of the reference; k: radians per meter"""
     a = k*(rho[i] - ref_rho[i])
@@ -242,6 +274,12 @@ if is_cuda_available():
         i = cuda.grid(1)
         if i < lon.shape[0]:
             _slant_range_point(i, lon, lat, hgt, tt, pos, vel, out)
+
+    @mcuda_jit()
+    def _look_vector_cuda(lon, lat, hgt, tt, pos, vel, theta, phi):
+        i = cuda.grid(1)
+        if i < lon.shape[0]:
+            _look_vector_point(i, lon, lat, hgt, tt, pos, vel, theta, phi)
 
     @mcuda_jit()
     def _flatten_cuda(slc, rho, ref_rho, k, out):
@@ -284,21 +322,61 @@ def slant_range(
     """
     xp = get_array_module(lon)
     lon, lat, hgt = _points(xp, lon, lat, hgt)
-    orbit = tuple(np.ascontiguousarray(a, dtype=np.float64) for a in (orbit_time, orbit_pos, orbit_vel))
-    nsv = orbit[0].size
-    if orbit[0].shape != (nsv,) or orbit[1].shape != (nsv, 3) or orbit[2].shape != (nsv, 3):
-        raise ArgumentError('orbit_time, orbit_pos and orbit_vel must have the shapes (n_state_vectors,), '
-                            f'(n_state_vectors, 3) and (n_state_vectors, 3), not {", ".join(str(a.shape) for a in orbit)}')
-    _check_times(orbit[0][None])
-    n_out = int(np.ceil((orbit[0][-1] - orbit[0][0])/_STEP)) + 1
+    orbit = _one_orbit(orbit_time, orbit_pos, orbit_vel)
     out = xp.empty(lon.size, dtype=np.float64)
-    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (lon, lat, hgt)),
-            *(xp.asarray(np.ascontiguousarray(a)) for a in _resample(*orbit, n_out)), out)
+    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (lon, lat, hgt)), *(xp.asarray(a) for a in orbit), out)
     if xp is np:
         _slant_range_numba(*args)
     else:
         launch_per_point(_slant_range_cuda, lon.size, *args)
     return out.reshape(lon.shape)
+
+def look_vector(
+    lon:np.ndarray,
+    lat:np.ndarray,
+    hgt:np.ndarray,
+    orbit_time:np.ndarray,
+    orbit_pos:np.ndarray,
+    orbit_vel:np.ndarray,
+)->tuple[np.ndarray, np.ndarray]:
+    """Direction from points on the ground to the satellite of one image, from its orbit.
+
+    Parameters
+    ----------
+    lon : np.ndarray
+        longitude of the points (WGS84), degrees, float64, any shape, numpy or cupy
+    lat : np.ndarray
+        latitude of the points (WGS84), degrees, float64, shape of `lon`
+    hgt : np.ndarray
+        height of the points above the WGS84 ellipsoid, meters, float32 or float64, shape of `lon`
+    orbit_time : np.ndarray
+        times of the orbit state vectors, seconds, float64, shape (n_state_vectors,), at least 4, increasing
+    orbit_pos : np.ndarray
+        satellite positions at these times in earth centred, earth fixed coordinates (WGS84), meters, float64, shape
+        (n_state_vectors, 3)
+    orbit_vel : np.ndarray
+        satellite velocities at these times, meters per second, float64, shape (n_state_vectors, 3)
+
+    Returns
+    -------
+    theta : np.ndarray
+        elevation angle of the look vector (from the point to the satellite when it sees the point, zero Doppler) above
+        the horizontal, radians, float64, shape of `lon`, numpy or cupy like `lon`; nan where `lon`, `lat` or `hgt` is
+        nan or the point is not seen within the times of the orbit
+    phi : np.ndarray
+        orientation angle of the look vector, radians counterclockwise from east, -pi .. pi, dtype, shape and nan like
+        `theta`
+    """
+    xp = get_array_module(lon)
+    lon, lat, hgt = _points(xp, lon, lat, hgt)
+    orbit = _one_orbit(orbit_time, orbit_pos, orbit_vel)
+    theta, phi = (xp.empty(lon.size, dtype=np.float64) for _ in range(2))
+    args = (*(xp.ascontiguousarray(a).reshape(-1) for a in (lon, lat, hgt)), *(xp.asarray(a) for a in orbit), theta, phi)
+    if xp is np:
+        _look_vector_numba(*args)
+    else:
+        launch_per_point(_look_vector_cuda, lon.size, *args)
+    return theta.reshape(lon.shape), phi.reshape(lon.shape)
 
 def _flatten(slc, rho, ref_rho, wavelength):
     """the values of an image resampled to the grid of a reference image (complex64) without the phase of the flat earth
@@ -321,6 +399,17 @@ def _points(xp, lon, lat, hgt):
     if lat.shape != lon.shape or hgt.shape != lon.shape:
         raise ArgumentError(f'lon, lat and hgt must have the same shape, not {lon.shape}, {lat.shape}, {hgt.shape}')
     return lon, lat, hgt
+
+def _one_orbit(orbit_time, orbit_pos, orbit_vel):
+    """the orbit of one image, checked and resampled (`_resample`)"""
+    orbit = tuple(np.ascontiguousarray(a, dtype=np.float64) for a in (orbit_time, orbit_pos, orbit_vel))
+    nsv = orbit[0].size
+    if orbit[0].shape != (nsv,) or orbit[1].shape != (nsv, 3) or orbit[2].shape != (nsv, 3):
+        raise ArgumentError('orbit_time, orbit_pos and orbit_vel must have the shapes (n_state_vectors,), '
+                            f'(n_state_vectors, 3) and (n_state_vectors, 3), not {", ".join(str(a.shape) for a in orbit)}')
+    _check_times(orbit[0][None])
+    n_out = int(np.ceil((orbit[0][-1] - orbit[0][0])/_STEP)) + 1
+    return tuple(np.ascontiguousarray(a) for a in _resample(*orbit, n_out))
 
 def _check_times(orbit_time):
     """`orbit_time` (nimages, n_state_vectors) has enough state vectors to interpolate, in the order of time"""

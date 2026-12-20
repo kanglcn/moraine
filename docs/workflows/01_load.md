@@ -2,7 +2,8 @@
 
 Pipeline: `examples/01_load.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/01_load.ipynb`.
 
-For stacks of ISCE2 (topsStack) run [`01_load_isce2`](01_load_isce2.md) instead.
+For stacks of ISCE2 (topsStack) run [`01_load_isce2`](01_load_isce2.md), for those of GMTSAR
+[`01_load_gmtsar`](01_load_gmtsar.md) instead.
 
 ## Input
 

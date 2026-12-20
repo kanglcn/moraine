@@ -1,0 +1,66 @@
+# Load a stack of GMTSAR (one subswath of Sentinel-1) into zarr, run instead of 01_load.toml (decision 0063). GMTSAR is
+# not needed.
+#
+#   moraine run examples/01_load_gmtsar.toml --workdir WORK --var swath_dir=/path/to/F1 --var lonlat_bbox=WEST,SOUTH,EAST,NORTH
+#
+# Outputs in WORK/raw/, those of 01_load.toml: rslc, lat/lon/hgt, perpendicular baseline, look vector, slant range,
+# metadata, web mercator e/n.
+
+[vars]
+swath_dir = "/path/to/F1"                          # directory of a subswath, with raw/ (aligned images) and topo/
+# the area to load, [west, south, east, north] in degrees; the images of GMTSAR are whole subswaths
+lonlat_bbox = [14.04, 40.78, 14.22, 40.88]
+window = { file = "raw/meta.toml", key = "window" }   # the part of the images with this area, from the metadata step
+
+[[step]]
+name = "metadata"                 # first: the other steps read the window from its output
+run = "load-gmtsar-metadata"
+swath_dir = "${swath_dir}"
+meta_file = "raw/meta.toml"
+lonlat_bbox = "${lonlat_bbox}"
+
+[[step]]
+name = "geometry"
+run = "load-gmtsar-geometry"
+swath_dir = "${swath_dir}"
+lat_zarr = "raw/lat.zarr"
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
+theta_zarr = "raw/theta.zarr"
+phi_zarr = "raw/phi.zarr"
+range_zarr = "raw/range.zarr"
+window = "${window}"
+
+[[step]]
+name = "rslc"                     # needs the coordinates: GMTSAR does not flatten its images
+run = "load-gmtsar-rslc"
+swath_dir = "${swath_dir}"
+lat_zarr = "raw/lat.zarr"
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
+rslc = "raw/rslc.zarr"
+window = "${window}"
+
+[[step]]
+name = "bperp"                    # perpendicular baseline of every image at every pixel, from the orbits
+run = "load-gmtsar-bperp"
+swath_dir = "${swath_dir}"
+lat_zarr = "raw/lat.zarr"
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
+bperp_zarr = "raw/bperp.zarr"
+
+[[step]]
+name = "web_mercator"             # e/n coordinates, used to plot point clouds on a map
+run = "transform"
+xx_in = "raw/lon.zarr"
+yy_in = "raw/lat.zarr"
+xx_out = "raw/e.zarr"
+yy_out = "raw/n.zarr"
+
+[[step]]
+name = "rslc_pyramid"             # to check the interferograms: moraine quicklook raw/rslc_pyramid --show intf_seq
+                                  # decimated (SLC pixels cannot be averaged): zoom in, the whole scene is speckle
+run = "ras-pyramid"
+ras = "raw/rslc.zarr"
+out_dir = "raw/rslc_pyramid"

@@ -3,15 +3,14 @@
 Planned features that are not started yet, with the reason for them. When one is started it gets a branch
 and, if it is a design choice, a record in `docs/decisions/`; remove it here when it is merged.
 
-## Loading the results of GMTSAR and other processors
+## Loading the results of other processors
 
-Decision 0061: every processor gets a loader that writes the files of `raw/`; GAMMA and ISCE2 topsStack have one. GMTSAR
-is next. Its aligned images (`F?/SLC/*.SLC`, 16 bit integer complex, with `.PRM` and `.LED` files) are not flattened,
-and it gives the coordinates of the DEM posts only (`topo/trans.dat`). The flattening from the orbits exists (decision
-0062); its loader needs the longitude, latitude and height of every pixel from the orbit of the reference and a DEM.
+Decision 0061: every processor gets a loader that writes the files of `raw/`; GAMMA, ISCE2 topsStack and GMTSAR (one
+subswath of Sentinel-1, decision 0063) have one. Next for GMTSAR: an area in two subswaths, which are separate stacks there;
+the images of every subswath are flattened with absolute ranges, so they can be put on one grid when they are loaded.
 
-Its subswaths are separate stacks. Then, as needed and after a look at real files: geocoded SLC stacks (OPERA CSLC-S1,
-COMPASS), SNAP, NISAR, and stripmapStack and alosStack of ISCE2.
+Then, as needed and after a look at real files: geocoded SLC stacks (OPERA CSLC-S1, COMPASS), SNAP, NISAR, stripmapStack
+and alosStack of ISCE2, and the other satellites of GMTSAR, whose conventions (first sample, day of the year) differ.
 
 ## Detection of decorrelated images
 

@@ -42,7 +42,7 @@
 <p align="center"><sub>Campi Flegrei (Italy), Sentinel-1 descending track 22, 92 dates from 2019 to 2021: quicklooks of the
 <a href="https://kanglcn.github.io/moraine/workflows/">verified example pipelines</a>.</sub></p>
 
-moraine takes co-registered SAR images (GAMMA or ISCE2 results) to deformation time series: it selects persistent and
+moraine takes co-registered SAR images (GAMMA, ISCE2 or GMTSAR results) to deformation time series: it selects persistent and
 distributed scatterers, links their phases, filters them with deep learning, unwraps them and computes line of sight
 displacements. It is a collection of functions rather than a fixed workflow, made for data larger than memory and for
 GPUs, with a command line that people, scripts and AI agents can drive. It is under active development (alpha): the
@@ -95,12 +95,12 @@ Adapted from the principles of [Arch Linux](https://wiki.archlinux.org/title/Arc
 
 ## 🛠️ The processing chain
 
-Ten example pipelines take GAMMA (or ISCE2) results to displacements and velocities. Each is run end to end on the sample data set
+Ten example pipelines take GAMMA (or ISCE2, GMTSAR) results to displacements and velocities. Each is run end to end on the sample data set
 and has a guide with the parameters to tune, the expected results and the checks.
 
 | | pipeline | what it does | main commands |
 |---|---|---|---|
-| 01 | [Load](https://kanglcn.github.io/moraine/workflows/01_load/) | GAMMA results to zarr: rslc stack, coordinates, look vectors, baselines, metadata; or stacks of [ISCE2 topsStack](https://kanglcn.github.io/moraine/workflows/01_load_isce2/) | `load-gamma-*`, `load-isce2-*`, `transform` |
+| 01 | [Load](https://kanglcn.github.io/moraine/workflows/01_load/) | GAMMA results to zarr: rslc stack, coordinates, look vectors, baselines, metadata; or stacks of [ISCE2 topsStack](https://kanglcn.github.io/moraine/workflows/01_load_isce2/) or [GMTSAR](https://kanglcn.github.io/moraine/workflows/01_load_gmtsar/) | `load-gamma-*`, `load-isce2-*`, `load-gmtsar-*`, `transform` |
 | 02 | [PS](https://kanglcn.github.io/moraine/workflows/02_ps/) | amplitude dispersion and Noise2Fringe temporal coherence | `amp-disp`, `n2f`, `temp-coh` |
 | 03 | [DS](https://kanglcn.github.io/moraine/workflows/03_ds/) | statistically homogeneous pixels, coherence matrices, EMI phase linking, DS selection | `shp-test`, `emperical-co-emi-temp-coh-pc` |
 | 04 | [Refine](https://kanglcn.github.io/moraine/workflows/04_refine/) | PS and DS merged, Noise2Fringe Transformer, temporal coherence and DEM error relative to the neighbourhood | `pc-union`, `n2ft`, `pc-su-dem-error` |

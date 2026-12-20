@@ -35,8 +35,8 @@ moraine run examples/10_export.toml --workdir WORK
 | `examples/09_velocity.toml` | [09 Velocity](09_velocity.md) | velocity of every point and its standard deviation | `WORK/disp/` |
 | `examples/10_export.toml` | [10 Export](10_export.md) | the points in a GeoPackage file for GIS software | `WORK/disp/` |
 
-Stacks of ISCE2 (topsStack) are loaded with `examples/01_load_isce2.toml` ([guide](01_load_isce2.md)) instead of
-`01_load`; the other files stay the same.
+Stacks of ISCE2 (topsStack) are loaded with `examples/01_load_isce2.toml` ([guide](01_load_isce2.md)), those of GMTSAR
+with `examples/01_load_gmtsar.toml` ([guide](01_load_gmtsar.md)) instead of `01_load`; the other files stay the same.
 
 Optional corrections, independent of each other; `07_displacement` subtracts them:
 

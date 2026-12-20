@@ -117,7 +117,7 @@ the small arrays a few commands keep for the whole run (their help gives the byt
 data set: when one runs out of memory, make `chunks` smaller or run fewer tasks at a time.
 
 For data that fit in memory, a crop or a test, the API functions are quicker: no zarr to read and write, no workers
-to start. Some commands have no API function of their own: the loading of GAMMA and ISCE2 results, the pyramids and data
+to start. Some commands have no API function of their own: the loading of the results of SAR processors, the pyramids and data
 manipulation that is a line of numpy on arrays in memory (`math`, `pc-logic-ras`, `pc-select-data`, `pc-concat`,
 ...).
 
@@ -125,7 +125,8 @@ manipulation that is a line of numpy on arrays in memory (`math`, `pc-logic-ras`
 
 The example pipelines implement one common chain; every step is a command and can be replaced:
 
-1. **Load** GAMMA or ISCE2 results into zarr: flattened rslc stack, coordinates, look vector, metadata ([01](../workflows/01_load.md), [01 for ISCE2](../workflows/01_load_isce2.md)).
+1. **Load** GAMMA, ISCE2 or GMTSAR results into zarr: flattened rslc stack, coordinates, look vector, metadata
+   ([01](../workflows/01_load.md), [01 for ISCE2](../workflows/01_load_isce2.md), [01 for GMTSAR](../workflows/01_load_gmtsar.md)).
 2. **PS candidates**: amplitude dispersion index and the temporal coherence of Noise2Fringe filtered
    interferograms ([02](../workflows/02_ps.md)).
 3. **DS**: statistically homogeneous pixels (KS test), DS candidates, coherence matrices, EMI phase linking with
