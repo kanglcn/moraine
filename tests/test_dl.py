@@ -182,6 +182,23 @@ def test_n2ft(points, gpu):
         assert np.median(phase_diff(out, n2ft(x, y, ifg))) < 1e-3
 
 
+def test_n2ft_missing_values(points, gpu):
+    """a point without a value in an interferogram (0 or nan) gives nan there and hardly changes its neighbours"""
+    x, y, s = points
+    stack = s[:, [0]] * s[:, 1:4].conj()
+    expected = n2ft(x, y, stack, cuda=gpu)
+    holes = stack.copy()
+    missing = np.zeros(stack.shape, bool)
+    missing[5::500, 0] = True; missing[9::500, 2] = True
+    holes[5::500, 0] = 0; holes[9::500, 2] = np.nan
+    out = n2ft(x, y, holes, cuda=gpu)
+    np.testing.assert_array_equal(np.isnan(out), missing)
+    np.testing.assert_allclose(np.abs(out[~missing]), 1, rtol=1e-4)
+    np.testing.assert_allclose(out[:, 1], expected[:, 1], atol=1e-3)          # the interferogram without holes
+    assert np.percentile(phase_diff(out, expected), 90) < 0.1
+    np.testing.assert_array_equal(n2ft(x, y, holes, cuda=gpu), out)           # reproducible
+
+
 def test_n2ft_batches():
     from moraine.api.dl.pc import _n2ft_batches
     assert _n2ft_batches(0, 8) == []
