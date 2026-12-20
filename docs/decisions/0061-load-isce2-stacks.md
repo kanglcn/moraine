@@ -44,8 +44,8 @@ some), or virtual (VRT files of the bursts, themselves VRT files).
 - The perpendicular baselines and the times come from the state vectors with the orbit geometry that the GAMMA loader
   uses (decision 0044), not from the baseline grids of topsStack. The azimuth pixel spacing is the speed on the ground
   of the point seen at a constant range and height, at the scene centre.
-- Order of the next ones: GMTSAR (needs the flattening phase from the orbits and the geolocation of every pixel on a
-  DEM), then others as needed.
+- Order of the next ones: GMTSAR (needs the flattening phase from the orbits, and the coordinates of every pixel from those
+  of the DEM posts; decision 0063), then others as needed.
 
 ## Consequences
 

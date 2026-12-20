@@ -126,7 +126,7 @@ def _n2ft_max_point_intfs(device):
     return max(50_000, int(total*_N2FT_MEMORY_FRACTION)//_N2FT_POINT_INTF_BYTES)
 
 def _n2ft_phasors(intf, device):
-    """interferograms (n, m) complex64 -> unit phasors (m, n, 2) float32 on `device`"""
+    """interferograms (n, m) complex64 -> unit phasors (m, n, 2) float32 on `device`, nan where a value is nan or 0"""
     torch = _import_torch()
     x = torch.from_numpy(np.ascontiguousarray(intf)).to(device)
     x = torch.view_as_real(x.T.contiguous())                                      # (m, n, 2)
@@ -135,6 +135,22 @@ def _n2ft_phasors(intf, device):
 def _n2ft_prepare(x, y, intf, device):
     """structure of the points and phasors of their interferograms on `device`: the input of `_infer_n2ft_prepared`"""
     return _n2ft_structure(x, y, device), _n2ft_phasors(intf, device)
+
+def _n2ft_fill_missing(x):
+    """phasors (m, n, 2) with a random phase for those that are nan, and where those are (m, n) (None without any)
+
+    The layers of the model carry a nan to all points around it; a random phase is noise, what the model filters.
+    """
+    torch = _import_torch()
+    missing = torch.isnan(x[..., 0])
+    n_missing = int(missing.sum())
+    if n_missing == 0:
+        return x, None
+    # a fixed seed makes the result reproducible
+    phase = 2*np.pi*torch.rand(n_missing, device=x.device, generator=torch.Generator(x.device).manual_seed(0))
+    x = x.clone()
+    x[missing] = torch.stack((torch.cos(phase), torch.sin(phase)), dim=-1)
+    return x, missing
 
 def _n2ft_batches(m, batch):
     """(start, stop) of the batches of `m` interferograms of about `batch` each: as equal as possible, and none of a
@@ -164,7 +180,7 @@ def _infer_n2ft_prepared(
     Returns
     -------
     np.ndarray
-        filtered interferograms, (n, m) complex64
+        filtered interferograms, (n, m) complex64, nan where the phasors are nan
     """
     torch = _import_torch()
     (pos, keys), x = prepared
@@ -174,6 +190,7 @@ def _infer_n2ft_prepared(
     # the model runs several interferograms of the same points at once: the structure is the same for all of them
     batch = max(1, min(m, max_point_intfs//max(n, 1)))
     with torch.inference_mode():
+        x, missing = _n2ft_fill_missing(x)
         out = torch.empty_like(x)
         for start, stop in _n2ft_batches(m, batch):
             b = stop-start
@@ -181,6 +198,8 @@ def _infer_n2ft_prepared(
             pos_b = pos[0].expand(b, *pos.shape[1:])
             keys_b = tuple(key[0].expand(b, *key.shape[1:]) for key in keys)
             out[start:stop] = model(pos_b, x[start:stop], *keys_b)
+        if missing is not None:
+            out[missing] = torch.nan
         return torch.view_as_complex(out).T.contiguous().cpu().numpy()
 
 def _infer_n2ft_structure(
@@ -242,7 +261,8 @@ def n2ft(
     y : np.ndarray
         y coordinate of the points, e.g. latitude or northing, shape (n_points,), floating point
     intf : np.ndarray
-        interferograms, shape (n_points,) or (n_points, n_image_pairs), complex64
+        interferograms, shape (n_points,) or (n_points, n_image_pairs), complex64, nan or 0 where a point has no
+        value
     chunks : int, optional
         number of points filtered at once, all of them by default
     k : int, default: 128
@@ -259,7 +279,7 @@ def n2ft(
     Returns
     -------
     np.ndarray
-        filtered interferograms, same shape as `intf`, complex64 with unit amplitude
+        filtered interferograms, same shape as `intf`, complex64 with unit amplitude, nan where `intf` is nan or 0
     """
     single_intf = False
     if len(intf.shape) == 1:

@@ -2,7 +2,6 @@
 
 __all__ = ['load_isce2_metadata', 'load_isce2_rslc', 'load_isce2_geometry', 'load_isce2_bperp']
 
-import datetime
 import logging
 import math
 import re
@@ -13,11 +12,10 @@ import zarr
 
 from ..api.utils_.chunk import all_chunk_slices
 from ..api.utils_.isce2_io import read_isce2_swath, isce2_grid, isce2_image, isce2_image_shape, read_isce2_image
-from ..api.utils_.orbit import bperp as _bperp, _ground_speed, _seen_from
 from .executor import Chunk, Executor
-from .load import _bperp_zarr, _merca_bbox
+from .load import _bperp_zarr, _window, _write_metadata
 from .logging import mc_logger
-from .utils_ import ArgumentError, _bbox, write_toml
+from .utils_ import ArgumentError, _bbox
 
 # The coregistered images of topsStack are flattened already: it resamples the bursts of every date to the grid of the
 # reference with the range offsets from the orbits and the DEM and multiplies them by exp(j 4 pi/wavelength offset), the
@@ -51,16 +49,6 @@ def _dates(stack_dir):
         raise ValueError(f'one date of {stack_dir}/merged/SLC, the reference, must not be in {stack_dir}/secondarys; '
                          f'found {reference}')
     return merged, merged.index(reference[0])
-
-def _window(window, shape):
-    """`window` checked against the (nlines, width) of the merged images; the whole images for None"""
-    if window is None:
-        return 0, shape[0], 0, shape[1]
-    y0, ny, x0, nx = (int(v) for v in window)
-    if not (0 <= y0 and 1 <= ny and y0 + ny <= shape[0] and 0 <= x0 and 1 <= nx and x0 + nx <= shape[1]):
-        raise ArgumentError(f'window [first line, number of lines, first sample, number of samples] = {[y0, ny, x0, nx]} '
-                            f'is not inside the images of {shape[0]} lines and {shape[1]} samples')
-    return y0, ny, x0, nx
 
 def _image(path, shape, bands=1):
     """the file of a merged image, checked against the grid of the reference"""
@@ -175,25 +163,9 @@ def load_isce2_metadata(stack_dir:str,
     logger.info(f'scene centre: line {ny//2}, sample {j} of the window, longitude {point[0]:.5f}, latitude {point[1]:.5f}, '
                 f'height {point[2]:.1f} m')
     *orbits, first = _orbits(stack_dir, dates, ref)
-    seconds = _seen_from(*point, *orbits)[0]
-    if not np.isfinite(seconds).all():
-        raise ValueError(f'the orbits of {[d for d, t in zip(dates, seconds) if not np.isfinite(t)]} do not see the scene '
-                         'centre within the times of their state vectors')
-    base = _bperp(*(np.array([v]) for v in point), *orbits, ref)[0]
-    speed = _ground_speed(*point, *(a[ref] for a in orbits))
-
-    box = [float(low[0]), float(low[1]), float(high[0]), float(high[1])]
-    meta = {'dates': dates,
-            'times': [t0 + datetime.timedelta(seconds=float(t)) for t0, t in zip(first, seconds)],
-            'radar_wavelength': grid['wavelength'],
-            'range_pixel_spacing': grid['range_pixel_size'],
-            'azimuth_pixel_spacing': speed*grid['azimuth_time_interval'],
-            'lonlat_bbox': box,
-            'merca_bbox': _merca_bbox(box),
-            'perpendicular_baseline': base,
-            'window': [y0, ny, x0, nx]}
-    Path(meta_file).parent.mkdir(parents=True, exist_ok=True)
-    logger.info('All meta data: \n' + write_toml(meta_file, meta))
+    _write_metadata(meta_file, dates, ref, orbits, first, point, grid['wavelength'], grid['range_pixel_size'],
+                    grid['azimuth_time_interval'], [float(low[0]), float(low[1]), float(high[0]), float(high[1])],
+                    (y0, ny, x0, nx))
     logger.info('Done.')
 
 def _slc_task(file, lines, samples, out, part):

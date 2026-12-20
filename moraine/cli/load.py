@@ -5,6 +5,7 @@ __all__ = ['load_gamma_flatten_rslc', 'load_gamma_lat_lon_hgt', 'load_gamma_look
            'load_gamma_metadata', 'load_gamma_bperp']
 
 from pathlib import Path
+import functools
 import tempfile
 import os
 import logging
@@ -18,7 +19,7 @@ from scipy.constants import speed_of_light
 
 from ..api.utils_.gamma_io import read_gamma_image, read_gamma_plist
 from ..api.utils_.chunk import all_chunk_slices
-from ..api.utils_.orbit import bperp as _bperp, slant_range, _flatten
+from ..api.utils_.orbit import bperp as _bperp, slant_range, _flatten, _ground_speed, _seen_from
 from .logging import mc_logger
 from .executor import Executor, Chunk
 from .utils_ import ArgumentError, write_toml
@@ -100,22 +101,49 @@ def _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, shape=None):
                                 f'{expected}')
     return expected
 
-def _flatten_task(files, orbits, ref, wavelength, coordinates, out, part, cuda):
+def _window(window, shape):
+    """`window` checked against the (nlines, width) of the images; the whole images for None"""
+    if window is None:
+        return 0, shape[0], 0, shape[1]
+    y0, ny, x0, nx = (int(v) for v in window)
+    if not (0 <= y0 and 1 <= ny and y0 + ny <= shape[0] and 0 <= x0 and 1 <= nx and x0 + nx <= shape[1]):
+        raise ArgumentError(f'window [first line, number of lines, first sample, number of samples] = {[y0, ny, x0, nx]} '
+                            f'is not inside the images of {shape[0]} lines and {shape[1]} samples')
+    return y0, ny, x0, nx
+
+def _flatten_task(read, files, orbits, ref, wavelength, coordinates, out, part, cuda):
     """flatten the pixels `part` (slices of lines and samples) of the images `files`, one after the other, and write them
-    to the zarr `out`; `orbits`: the orbit of every image, `coordinates`: the lon, lat and hgt zarrs"""
+    to the zarr `out`; `read(file, lines, samples)` reads the pixels of an image, `orbits`: the orbit of every image,
+    `coordinates`: the lon, lat and hgt zarrs"""
     if cuda:
         import cupy as xp
     else:
         xp = np
     lon, lat, hgt = (xp.asarray(Chunk(path, part).read()) for path in coordinates)
     ref_range = slant_range(lon, lat, hgt, *orbits[ref])
-    lines, samples = part
-    width = zarr.open(out, mode='r').shape[1]
     for k, (file, orbit) in enumerate(zip(files, orbits)):
-        slc = xp.asarray(read_gamma_image(file, width, 'fcomplex', lines.start, lines.stop - lines.start,
-                                          samples.start, samples.stop - samples.start))
+        slc = xp.asarray(read(file, *part))
         flat = _flatten(slc, ref_range if k == ref else slant_range(lon, lat, hgt, *orbit), ref_range, wavelength)
         Chunk(out, (*part, slice(k, k+1))).write((flat.get() if cuda else flat)[:, :, None])
+
+def _flatten_zarr(read, files, orbits, ref, wavelength, coordinates, rslc, shape, chunks, cuda, processes, n_workers,
+                  threads_per_worker):
+    """write the flattened images to the stack `rslc` of `shape` (nlines, width), see `_flatten_task`"""
+    logger = logging.getLogger(__name__)
+    out = zarr.open(rslc, mode='w', shape=(*shape, len(files)), dtype=np.complex64, chunks=(*chunks, 1))
+    logger.zarr_info(rslc, out)
+    # one task per (azimuth, range) chunk: its images one after the other, so the memory of a task does not grow with
+    # the number of images
+    tasks = [(read, files, orbits, ref, wavelength, coordinates, rslc, part, cuda)
+             for part in all_chunk_slices(shape, chunks)]
+    logger.info(f'flattening {len(tasks)} chunks of {tuple(chunks)}')
+    if threads_per_worker is None: threads_per_worker = 1 if cuda else 4
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        ex.map(_flatten_task, tasks, desc='flattening')
+
+def _read_gamma_slc(width, file, lines, samples):
+    return read_gamma_image(file, width, 'fcomplex', lines.start, lines.stop - lines.start, samples.start,
+                            samples.stop - samples.start)
 
 @mc_logger
 def load_gamma_flatten_rslc(
@@ -181,16 +209,8 @@ def load_gamma_flatten_rslc(
     wavelength = speed_of_light/float(_read_gamma_par(pars[ref])['radar_frequency'][0])
     logger.info(f'{len(dates)} images of {nlines} lines and {width} samples, reference {reference}, '
                 f'wavelength {wavelength:.6f} m')
-    out = zarr.open(rslc, mode='w', shape=(nlines, width, len(dates)), dtype=np.complex64, chunks=(*chunks, 1))
-    logger.zarr_info(rslc, out)
-    # one task per (azimuth, range) chunk: its images one after the other, so the memory of a task does not grow with
-    # the number of images
-    tasks = [(files, orbits, ref, wavelength, (lon_zarr, lat_zarr, hgt_zarr), rslc, part, cuda)
-             for part in all_chunk_slices((nlines, width), chunks)]
-    logger.info(f'flattening {len(tasks)} chunks of {tuple(chunks)}')
-    if threads_per_worker is None: threads_per_worker = 1 if cuda else 4
-    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
-        ex.map(_flatten_task, tasks, desc='flattening')
+    _flatten_zarr(functools.partial(_read_gamma_slc, width), files, orbits, ref, wavelength, (lon_zarr, lat_zarr, hgt_zarr),
+                  rslc, (nlines, width), chunks, cuda, processes, n_workers, threads_per_worker)
     logger.info('done.')
 
 @mc_logger
@@ -389,6 +409,28 @@ def _merca_bbox(lonlat_bbox):
     web_x0, web_xm = (lon*20037508.34/180 for lon in (x0, xm))
     web_y0, web_ym = (math.log(math.tan((90+lat)*math.pi/360))/(math.pi/180)*20037508.34/180 for lat in (y0, ym))
     return [web_x0, web_y0, web_xm, web_ym]
+
+def _write_metadata(meta_file, dates, ref, orbits, first, point, wavelength, range_pixel_spacing, azimuth_time_interval,
+                    lonlat_bbox, window):
+    """write the metadata of a stack whose times, baselines and azimuth pixel spacing come from the orbits. `orbits`:
+    (orbit_time, orbit_pos, orbit_vel) of `moraine.api.utils_.orbit.bperp`, `first`: the time origin of every orbit
+    (datetime), `point`: longitude, latitude and height of the scene centre"""
+    logger = logging.getLogger(__name__)
+    seconds = _seen_from(*point, *orbits)[0]
+    if not np.isfinite(seconds).all():
+        raise ValueError(f'the orbits of {[d for d, t in zip(dates, seconds) if not np.isfinite(t)]} do not see the scene '
+                         'centre within the times of their state vectors')
+    meta = {'dates': dates,
+            'times': [t0 + datetime.timedelta(seconds=float(t)) for t0, t in zip(first, seconds)],
+            'radar_wavelength': wavelength,
+            'range_pixel_spacing': range_pixel_spacing,
+            'azimuth_pixel_spacing': _ground_speed(*point, *(a[ref] for a in orbits))*azimuth_time_interval,
+            'lonlat_bbox': lonlat_bbox,
+            'merca_bbox': _merca_bbox(lonlat_bbox),
+            'perpendicular_baseline': _bperp(*(np.array([v]) for v in point), *orbits, ref)[0],
+            'window': list(window)}
+    Path(meta_file).parent.mkdir(parents=True, exist_ok=True)
+    logger.info('All meta data: \n' + write_toml(meta_file, meta))
 
 @mc_logger
 def load_gamma_metadata(rslc_dir:str,

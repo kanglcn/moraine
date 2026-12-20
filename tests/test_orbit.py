@@ -1,4 +1,4 @@
-"""Slant ranges and perpendicular baselines from the orbit state vectors (moraine.api.utils_.orbit), on synthetic
+"""Slant ranges, look vectors and perpendicular baselines from the orbit state vectors (moraine.api.utils_.orbit), on synthetic
 orbits."""
 import math
 
@@ -7,7 +7,7 @@ import pytest
 from pyproj import Transformer
 
 from moraine.api.utils_ import orbit
-from moraine.api.utils_.orbit import bperp, slant_range
+from moraine.api.utils_.orbit import bperp, look_vector, slant_range
 from moraine.api.utils_ import ArgumentError
 
 A, H, V = 6378137.0, 700e3, 7000.0     # WGS84 semi-major axis, orbit height, speed
@@ -105,6 +105,33 @@ def test_slant_range_nan_and_errors():
         slant_range(lon, lat, hgt, *(a[None] for a in orbit))             # the orbits of `bperp`
     with pytest.raises(ValueError, match='at least 4 state vectors at increasing times'):
         slant_range(lon, lat, hgt, *(a[:3] for a in orbit))
+
+
+@pytest.mark.parametrize('side', [1, -1])
+def test_look_vector(gpu, side):
+    """the direction from the point to the satellite in its east, north, up frame, for points on both sides of an orbit;
+    nan like the slant range"""
+    xp = pytest.importorskip('cupy') if gpu else np
+    lon, lat, hgt = _points(2000)
+    lon, lat = side*lon, lat + 0.5
+    P, up = _ecef(lon, lat, hgt)
+    S = np.stack([np.full(2000, A + H), np.full(2000, 150.0), P[:, 2]], -1)     # at the z of the point
+    u = (S - P)/np.linalg.norm(S - P, axis=1, keepdims=True)
+    lam = np.radians(lon)
+    e = np.stack([-np.sin(lam), np.cos(lam), 0*lam], -1)
+    n = np.cross(up, e)
+    lon[5], lat[7], hgt[11], lat[13] = np.nan, np.nan, np.nan, 20.0              # the last one is not seen
+    theta, phi = look_vector(*(xp.asarray(a.reshape(40, 50)) for a in (lon, lat, hgt)), *_line(A + H, 150.0))
+    assert theta.shape == phi.shape == (40, 50) and theta.dtype == phi.dtype == np.float64
+    theta, phi = (np.asarray(a.get() if gpu else a).reshape(-1) for a in (theta, phi))
+    nan = np.isin(np.arange(2000), (5, 7, 11, 13))
+    np.testing.assert_array_equal(np.isnan(theta), nan)
+    np.testing.assert_array_equal(np.isnan(phi), nan)
+    np.testing.assert_allclose(theta[~nan], np.arcsin((u*up).sum(-1))[~nan], rtol=0, atol=1e-11)
+    d = phi[~nan] - np.arctan2((u*n).sum(-1), (u*e).sum(-1))[~nan]
+    assert abs((d + np.pi) % (2*np.pi) - np.pi).max() < 1e-11
+    west = abs(phi[~nan]) > 3                                                    # points in the east look to the west
+    assert west.all() if side == 1 else not west.any()
 
 
 def test_flatten_gives_the_phase_of_the_reference(gpu):

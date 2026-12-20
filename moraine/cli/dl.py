@@ -328,9 +328,10 @@ def n2ft(
     y : str
         input: y coordinate of the points (e.g. latitude or northing), shape (n_points,)
     rslc : str
-        input: rslc of the points, shape (n_points, nimages)
+        input: rslc of the points, shape (n_points, nimages), nan or 0 where a point has no value
     intf : str
-        output: filtered interferograms, complex64 with unit amplitude, shape (n_points, n_image_pairs)
+        output: filtered interferograms, complex64 with unit amplitude (nan where the input has no value), shape
+        (n_points, n_image_pairs)
     image_pairs : np.ndarray
         input: image pairs (reference, secondary), shape (n_image_pairs, 2); make a file with
         `moraine image-pairs`
