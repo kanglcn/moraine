@@ -151,5 +151,5 @@ moraine/api/       numpy / cupy arrays in memory              (API layer)
 | `docs/development.md` | how to change moraine |
 | `docs/viewer.md` | how the viewer works (tiles, widget, 2D and 3D front end), what was learnt, its tests and open items |
 | `docs/roadmap.md` | planned features not started yet |
-| `nbs/Tutorials/` | tutorial notebooks (examples, not tests) |
+| `nbs/Tutorials/` | tutorial notebooks (examples, not tests; `tests/test_notebooks.py` checks their calls of moraine against the code) |
 | `data/` | sample data (not in git) |
