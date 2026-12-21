@@ -39,6 +39,9 @@ displacement: they do not depend on each other or on the unwrapping.
 
 ## Consequences
 
+- The Campi Flegrei notebooks (`nbs/Tutorials/CLI/CampiFlegrei/`) are split the same way (2026-12-21): `06_troposphere`,
+  `06_tide`, `06_ionosphere` and `07_displacement` to `10_export` instead of `06_products`; the power law is the optional
+  end of `07_displacement`.
 - Campi Flegrei (336 830 points, 92 images): the 13 arrays and the GeoPackage of the files 06 to 10 are identical to those
   of the old file; the tides and the ionosphere run, alone and subtracted in `correct`, and so does the power law.
   `06_gacos` was not run there: its maps have to be requested.

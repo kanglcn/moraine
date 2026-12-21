@@ -1,6 +1,6 @@
 # 06 Troposphere
 
-Pipeline: `examples/06_troposphere.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_products.ipynb`.
+Pipeline: `examples/06_troposphere.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_troposphere.ipynb`.
 Needs `04_refine` and the network for ERA5. The displacement that the troposphere causes in every image, from ERA5
 (decision 0051); [07](07_displacement.md) subtracts it. [GACOS](06_gacos.md) gives the same output instead; the
 [solid earth tides](06_tide.md) and the [ionosphere](06_ionosphere.md) are further corrections, optional. None of these

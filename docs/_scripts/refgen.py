@@ -76,7 +76,8 @@ API_MODULES = [('pc', ['index', 'sets', 'raster', 'rtree']), 'tnet', 'polygon', 
 BUILTIN = ['list', 'info', 'quicklook', 'view', 'run', 'status']
 # the Campi Flegrei notebooks only: the manual shows one data set (decision 0038)
 TUTORIALS = ['CampiFlegrei/01_load', 'CampiFlegrei/02_ps', 'CampiFlegrei/03_ds', 'CampiFlegrei/04_refine',
-             'CampiFlegrei/05_unwrap', 'CampiFlegrei/06_products']
+             'CampiFlegrei/05_unwrap', 'CampiFlegrei/06_troposphere', 'CampiFlegrei/06_tide', 'CampiFlegrei/06_ionosphere',
+             'CampiFlegrei/07_displacement', 'CampiFlegrei/08_dem_error', 'CampiFlegrei/09_velocity', 'CampiFlegrei/10_export']
 
 
 def _module_summary(module) -> str:
