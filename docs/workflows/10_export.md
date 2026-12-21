@@ -1,6 +1,6 @@
 # 10 Export to GIS software
 
-Pipeline: `examples/10_export.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_products.ipynb`.
+Pipeline: `examples/10_export.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/10_export.ipynb`.
 Needs [`09_velocity`](09_velocity.md). Decision 0055.
 
 ```bash

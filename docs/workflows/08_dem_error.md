@@ -1,6 +1,6 @@
 # 08 DEM error
 
-Pipeline: `examples/08_dem_error.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_products.ipynb`.
+Pipeline: `examples/08_dem_error.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/08_dem_error.ipynb`.
 Needs [`07_displacement`](07_displacement.md). Decision 0048.
 
 ```bash

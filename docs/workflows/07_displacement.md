@@ -1,6 +1,6 @@
 # 07 Displacement
 
-Pipeline: `examples/07_displacement.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_products.ipynb`.
+Pipeline: `examples/07_displacement.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/07_displacement.ipynb`.
 Needs `05_unwrap` and [`06_troposphere`](06_troposphere.md) (or [`06_gacos`](06_gacos.md)). The steps and conventions are
 decision 0048.
 
@@ -139,6 +139,11 @@ from the odd and from the even dates:
 - With 400 m of relief the power law is a straight line: linear and power law give the same.
 - The mask decides: with the points 6 km or more from Rione Terra (183 851) 89 % of the pairs improve, the slope RMS is
   0.56 mm per 100 m; with those 10 km or more (11 495 points, the east only) 64 % and 2.16 mm per 100 m.
+- The mask of the table is not free of deformation: the slope left after ERA5 grows by 1.4 mm per 100 m every year
+  (standard error 0.2), which a troposphere does not do. The low points in the west of the mask (median height 83 m) move
+  by -3.8 mm per year, the high ones in the east (261 m) by +1.1, and the power law takes this difference for
+  troposphere. Plot K against the dates (`powerlaw_k.zarr`) and look for a trend before using the result: it goes into
+  the velocity.
 - Without a mask the uplift of Pozzuoli, larger at the low coast, is taken for troposphere: the slope in the median
   image drops to 0.3 mm per 100 m, and the displacement of Pozzuoli moves the other way. The last image of Pozzuoli
   differs by 10 mm between the corrections with a mask and without a correction: an uncertainty of the troposphere

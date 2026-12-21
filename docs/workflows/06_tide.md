@@ -1,6 +1,6 @@
 # 06 Solid earth tides (optional)
 
-Pipeline: `examples/06_tide.toml`. Needs `04_refine`.
+Pipeline: `examples/06_tide.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_tide.ipynb`. Needs `04_refine`.
 
 ```bash
 moraine run examples/06_tide.toml --workdir WORK

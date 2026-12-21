@@ -1,6 +1,7 @@
 # 06 Ionosphere (optional)
 
-Pipeline: `examples/06_ionosphere.toml`. Needs `04_refine` and the network.
+Pipeline: `examples/06_ionosphere.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_ionosphere.ipynb`.
+Needs `04_refine` and the network.
 
 ```bash
 moraine run examples/06_ionosphere.toml --workdir WORK

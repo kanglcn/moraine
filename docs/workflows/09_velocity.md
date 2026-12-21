@@ -1,6 +1,6 @@
 # 09 Velocity
 
-Pipeline: `examples/09_velocity.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/06_products.ipynb`.
+Pipeline: `examples/09_velocity.toml`. Tutorial: `nbs/Tutorials/CLI/CampiFlegrei/09_velocity.ipynb`.
 Needs [`08_dem_error`](08_dem_error.md). Decision 0054.
 
 ```bash

@@ -138,7 +138,6 @@ plugins:
             08 DEM error: 08 DEM 误差
             09 Velocity: 09 速度
             10 Export: 10 导出
-            06 Deformation products: 06 形变产品
             Theory: 原理
             EMCF unwrapping: EMCF 解缠
             Pipeline files: Pipeline 文件
@@ -258,7 +257,13 @@ nav:
       - 03 DS processing: tutorials/CampiFlegrei/03_ds.md
       - 04 Pixel refinement: tutorials/CampiFlegrei/04_refine.md
       - 05 Phase unwrapping: tutorials/CampiFlegrei/05_unwrap.md
-      - 06 Deformation products: tutorials/CampiFlegrei/06_products.md
+      - 06 Troposphere: tutorials/CampiFlegrei/06_troposphere.md
+      - 06 Solid earth tides (optional): tutorials/CampiFlegrei/06_tide.md
+      - 06 Ionosphere (optional): tutorials/CampiFlegrei/06_ionosphere.md
+      - 07 Displacement: tutorials/CampiFlegrei/07_displacement.md
+      - 08 DEM error: tutorials/CampiFlegrei/08_dem_error.md
+      - 09 Velocity: tutorials/CampiFlegrei/09_velocity.md
+      - 10 Export: tutorials/CampiFlegrei/10_export.md
   - Theory:
       - EMCF unwrapping: theory/emcf.md
   - Development:
