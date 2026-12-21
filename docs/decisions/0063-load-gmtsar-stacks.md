@@ -33,7 +33,7 @@ Conventions that the files do not tell, found in the source of GMTSAR and checke
 ## Decision
 
 - `load-gmtsar-metadata`, `-geometry`, `-rslc` and `-bperp` read the directory of one subswath (`F1`, `F2`, `F3`) and write
-  the files of `raw/`. GMTSAR is not needed, and no new dependency. Merging subswaths is a step of its own, later.
+  the files of `raw/`. GMTSAR is not needed, and no new dependency. Several subswaths: decision 0064.
 - The reference image is that of `topo/master.PRM`.
 - Between the posts the ground is made of two triangles per cell of the DEM. A pixel gets the point of the triangle at
   its range and azimuth, so its slant range from the orbit is that of the pixel. The triangles come from the neighbours in

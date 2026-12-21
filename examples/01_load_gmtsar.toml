@@ -1,13 +1,15 @@
-# Load a stack of GMTSAR (one subswath of Sentinel-1) into zarr, run instead of 01_load.toml (decision 0063). GMTSAR is
-# not needed.
+# Load a stack of GMTSAR (Sentinel-1) into zarr, run instead of 01_load.toml (decisions 0063, 0064). GMTSAR is not needed.
 #
 #   moraine run examples/01_load_gmtsar.toml --workdir WORK --var swath_dir=/path/to/F1 --var lonlat_bbox=WEST,SOUTH,EAST,NORTH
+#
+# An area in two or three neighbouring subswaths: --var swath_dir=/path/to/F1,/path/to/F2
 #
 # Outputs in WORK/raw/, those of 01_load.toml: rslc, lat/lon/hgt, perpendicular baseline, look vector, slant range,
 # metadata, web mercator e/n.
 
 [vars]
-swath_dir = "/path/to/F1"                          # directory of a subswath, with raw/ (aligned images) and topo/
+# directory of a subswath, with raw/ (aligned images) and topo/; several: ["/path/to/F1", "/path/to/F2"]
+swath_dir = "/path/to/F1"
 # the area to load, [west, south, east, north] in degrees; the images of GMTSAR are whole subswaths
 lonlat_bbox = [14.04, 40.78, 14.22, 40.88]
 window = { file = "raw/meta.toml", key = "window" }   # the part of the images with this area, from the metadata step

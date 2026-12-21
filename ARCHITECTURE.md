@@ -108,7 +108,7 @@ moraine/api/       numpy / cupy arrays in memory              (API layer)
 | `moraine/cli/utils_.py` | small helpers (clean output directories, write TOML files: `meta.toml`, `bounds.toml`); `ArgumentError` of `moraine/api/utils_/errors.py`, also importable from here | |
 | `moraine/cli/load.py` | load GAMMA results (runs GAMMA programs; the perpendicular baselines from the orbits of the par files) | `load-gamma-*` |
 | `moraine/cli/load_isce2.py` | load the Sentinel-1 stacks of ISCE2 topsStack (decision 0061); the same outputs as the GAMMA loader | `load-isce2-*` |
-| `moraine/cli/load_gmtsar.py` | load the Sentinel-1 stacks of GMTSAR, one subswath (decision 0063); the same outputs as the GAMMA loader | `load-gmtsar-*` |
+| `moraine/cli/load_gmtsar.py` | load the Sentinel-1 stacks of GMTSAR, one subswath or neighbouring ones on one grid (decisions 0063, 0064); the same outputs as the GAMMA loader | `load-gmtsar-*` |
 | `moraine/cli/transform.py` | coordinate transformation (pyproj) | `transform` |
 | `moraine/cli/tnet.py` | image pair files | `image-pairs` |
 | `moraine/cli/math.py` | elementwise expressions of zarr arrays | `math` |

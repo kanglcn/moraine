@@ -71,6 +71,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0061](0061-load-isce2-stacks.md) | Every processor has its own loader that writes the same raw/ files; ISCE2 topsStack | Accepted |
 | [0062](0062-flattening-from-the-orbits.md) | The phase of the flat earth and the topography is computed from the orbits by moraine | Accepted |
 | [0063](0063-load-gmtsar-stacks.md) | Stacks of GMTSAR: one subswath of Sentinel-1, coordinates interpolated between the posts of its DEM | Accepted |
+| [0064](0064-join-gmtsar-subswaths.md) | Neighbouring subswaths of GMTSAR are joined when they are loaded, with one seam for all images | Accepted |
 
 ## Writing a record
 
