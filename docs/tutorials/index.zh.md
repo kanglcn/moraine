@@ -10,7 +10,7 @@ notebook 的内容是英文的。
 | [01 载入数据](CampiFlegrei/01_load.md) | GAMMA 结果转 zarr，坐标，元数据 |
 | [02 PS 处理](CampiFlegrei/02_ps.md) | 幅度离差、Noise2Fringe 时间相干性、PS 候选点 |
 | [03 DS 处理](CampiFlegrei/03_ds.md) | SHP、DS 候选点、相干矩阵、相位连接、DS 筛选 |
-| [04 像元精化](CampiFlegrei/04_refine.md) | 合并 PS 和 DS，Noise2Fringe Transformer，时间相干性 |
+| [04 像元精化](CampiFlegrei/04_refine.md) | 合并 PS 和 DS，Noise2Fringe Transformer，相对邻域的 DEM 误差，时间相干性 |
 | [05 相位解缠](CampiFlegrei/05_unwrap.md) | EMCF 解缠与相位闭合校正 |
 | [06 形变产品](CampiFlegrei/06_products.md) | 视线向位移（毫米）、ERA5 对流层改正、参考区、DEM 误差、速度、导出到 GIS 软件 |
 

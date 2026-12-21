@@ -10,7 +10,7 @@ caldera near Naples: urban, many PS and DS; how the data were prepared is in `da
 | [01 Load data](CampiFlegrei/01_load.md) | GAMMA results to zarr, coordinates, metadata |
 | [02 PS processing](CampiFlegrei/02_ps.md) | amplitude dispersion, Noise2Fringe temporal coherence, PS candidates |
 | [03 DS processing](CampiFlegrei/03_ds.md) | SHP, DS candidates, coherence matrices, phase linking, DS selection |
-| [04 Pixel refinement](CampiFlegrei/04_refine.md) | merge PS and DS, Noise2Fringe Transformer, temporal coherence |
+| [04 Pixel refinement](CampiFlegrei/04_refine.md) | merge PS and DS, Noise2Fringe Transformer, DEM error relative to the neighbourhood, temporal coherence |
 | [05 Phase unwrapping](CampiFlegrei/05_unwrap.md) | EMCF unwrapping and phase closure correction |
 | [06 Deformation products](CampiFlegrei/06_products.md) | line of sight displacement in millimeters, troposphere from ERA5, reference area, DEM error, velocity, export to GIS software |
 
