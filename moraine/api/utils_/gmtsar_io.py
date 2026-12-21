@@ -41,12 +41,12 @@ def read_gmtsar_prm(path:str)->dict:
             values[name.strip()] = value.strip()
     return values
 
-def _day(text):
-    """UTC time of YYYYDDD.fraction, the day of the year counted from 0 as GMTSAR does for Sentinel-1"""
-    value = Decimal(text)                       # a float keeps 40 microseconds of it
-    year, day = divmod(int(value), 1000)
-    start = datetime.datetime(year, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(days=day)
-    return start + datetime.timedelta(microseconds=round((value - int(value))*86400000000))
+def _time(prm, which):
+    """UTC time of the first ('start') or the last line ('stop'). The year is in SC_clock_start only (YYYYDDD.fraction),
+    which GMTSAR keeps to 1e-10 days, 0.01 lines; clock_start (DDD.fraction, the day of the year counted from 0) has 1e-12"""
+    year = int(Decimal(prm[f'SC_clock_{which}']))//1000
+    start = datetime.datetime(year, 1, 1, tzinfo=datetime.timezone.utc)
+    return start + datetime.timedelta(microseconds=round(Decimal(prm[f'clock_{which}'])*86400000000))
 
 def gmtsar_grid(path:str)->dict:
     """The radar grid and the times of an image of Sentinel-1.
@@ -73,7 +73,7 @@ def gmtsar_grid(path:str)->dict:
                              'supported')
         dr = speed_of_light/2/float(prm['rng_samp_rate'])
         return {'shape': (int(prm['num_lines']), int(prm['num_rng_bins'])),
-                'start': _day(prm['SC_clock_start']), 'stop': _day(prm['SC_clock_stop']),
+                'start': _time(prm, 'start'), 'stop': _time(prm, 'stop'),
                 'azimuth_time_interval': 1/float(prm['PRF']), 'starting_range': float(prm['near_range']) + dr,
                 'range_pixel_size': dr, 'wavelength': float(prm['radar_wavelength']),
                 'earth_radius': float(prm['earth_radius']), 'slc': prm['SLC_file']}

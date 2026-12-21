@@ -5,11 +5,10 @@ and, if it is a design choice, a record in `docs/decisions/`; remove it here whe
 
 ## Loading the results of other processors
 
-Decision 0061: every processor gets a loader that writes the files of `raw/`; GAMMA, ISCE2 topsStack and GMTSAR (one
-subswath of Sentinel-1, decision 0063) have one. Next for GMTSAR: an area in two subswaths, which are separate stacks there;
-the images of every subswath are flattened with absolute ranges, so they can be put on one grid when they are loaded.
+Decision 0061: every processor gets a loader that writes the files of `raw/`; GAMMA, ISCE2 topsStack and GMTSAR
+(Sentinel-1, decisions 0063, 0064) have one.
 
-Then, as needed and after a look at real files: geocoded SLC stacks (OPERA CSLC-S1, COMPASS), SNAP, NISAR, stripmapStack
+Next, as needed and after a look at real files: geocoded SLC stacks (OPERA CSLC-S1, COMPASS), SNAP, NISAR, stripmapStack
 and alosStack of ISCE2, and the other satellites of GMTSAR, whose conventions (first sample, day of the year) differ.
 
 ## Detection of decorrelated images

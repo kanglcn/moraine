@@ -42,7 +42,18 @@ The images have the size of the subswath, so give the area to process as `lonlat
 degrees. The metadata step finds the part of the images with this area, `window`, and the other steps load only this
 part. Without `lonlat_bbox` (remove it from the step in a copy of the file) everything is loaded.
 
-The subswaths are separate stacks: load the one with the area, or each into a working directory of its own.
+### An area in two or three subswaths
+
+Give the directories of the neighbouring subswaths, with commas between them (a list in a pipeline file:
+`swath_dir = ["/path/to/F1", "/path/to/F2"]`):
+
+```bash
+moraine run examples/01_load_gmtsar.toml --workdir WORK --var swath_dir=/path/to/F1,/path/to/F2 --var lonlat_bbox=...
+```
+
+They are joined to one stack (decision 0064). They must have the same dates and be aligned to the same reference date, each in
+its own directory as above. Every pixel has the values of one subswath in all images; two subswaths meet in the centre of
+their overlap. The subswaths start and end at different lines, so without `lonlat_bbox` some corners are nan.
 
 ## Steps and outputs (WORK/raw/)
 
@@ -84,11 +95,19 @@ Two differences to the GAMMA results are expected, as for [ISCE2](01_load_isce2.
   satellite, here 8 m on the ground. It matters when points are assigned to buildings or the points of an ascending and a
   descending track are combined, not for the displacements.
 
+Three subswaths in one stack, Ridgecrest (F1, F2 and F3, 2 dates, 13069 by 68232 pixels, 2026-12-20): at most 0.9 GB of
+memory with 4 threads, 5.6 minutes for metadata, geometry, images and baselines; the phase steps by 0.003 and 0.002 rad at
+the seams.
+
 ## Checks
 
 - The log of the metadata step: the number of images, the reference date, the spacing of the DEM, the window.
 - `raw/meta.toml`: `dates` lists all dates in order; `times` one time per date at about the same time of day;
   `perpendicular_baseline` within the orbit tube of the satellite (Sentinel-1: a few hundred m), 0 for the reference.
+- With several subswaths, the log of the rslc step: the lines and samples of every subswath, and the step of the phase between
+  neighbours for every date, about 0. Above 0.1 rad (0.44 mm) there is a warning with the dates: the displacements of the
+  two subswaths are apart by this much on these dates, which is not corrected. A large error (the number after `+-`) means
+  that the area around the seam has no coherence.
 - `moraine quicklook raw/rslc_pyramid --show intf_seq --index I -o intf.png`: noisy phase with visible fringes or
   structure in coherent areas, as for [01](01_load.md).
 
@@ -101,5 +120,7 @@ Two differences to the GAMMA results are expected, as for [ISCE2](01_load_isce2.
   commands above.
 - "it is not aligned to it": an image in `raw` has not the size of the reference; align it again or move it away.
 - "no pixel of the images is in the lonlat_bbox": the area is in another subswath, or the DEM does not cover it.
+- "are not neighbouring subswaths": F1 and F3 need F2 between them; or the directories are of different scenes.
+- "have other dates", "is aligned to": process the subswaths with the same list of dates and the same reference.
 - "only Sentinel-1 (10) is supported": the images of other satellites follow other conventions in GMTSAR.
 - After dates were added to `raw`, run the file with `--force`: the steps only see a change of `swath_dir` itself.

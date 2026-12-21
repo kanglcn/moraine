@@ -48,9 +48,9 @@ request before running anything.
    | `examples/09_velocity.toml` | `docs/workflows/09_velocity.md` | velocity (mm per year) and its standard deviation |
    | `examples/10_export.toml` | `docs/workflows/10_export.md` | GeoPackage of the points for QGIS |
 
-   For stacks of ISCE2 topsStack run `examples/01_load_isce2.toml` (guide `docs/workflows/01_load_isce2.md`), for a subswath
-   of GMTSAR `examples/01_load_gmtsar.toml` (guide `docs/workflows/01_load_gmtsar.md`) instead of `01_load`; they write the
-   same files.
+   For stacks of ISCE2 topsStack run `examples/01_load_isce2.toml` (guide `docs/workflows/01_load_isce2.md`), for one or
+   several neighbouring subswaths of GMTSAR `examples/01_load_gmtsar.toml` (guide `docs/workflows/01_load_gmtsar.md`) instead of
+   `01_load`; they write the same files.
 
    Optional corrections: `examples/06_gacos.toml` (instead of `06_troposphere`, with maps the user requests from GACOS),
    `examples/06_tide.toml` and `examples/06_ionosphere.toml`, each with its guide in `docs/workflows/`; the last two are
