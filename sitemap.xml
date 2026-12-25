@@ -1,0 +1,2103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://kanglcn.github.io/moraine/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/development/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/development/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/development/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/roadmap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/roadmap/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/roadmap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/viewer/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/viewer/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/viewer/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/agent/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/agent/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/agent/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/cli/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/cli/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/cli/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/dl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/dl/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/dl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ds/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/iono/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/iono/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/iono/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/pc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/pc/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/pc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/polygon/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/polygon/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/polygon/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/pqm/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/pqm/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/pqm/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ps/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/slc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/slc/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/slc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tide/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/tnet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tnet/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tnet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/tropo/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tropo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tropo/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/ts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/api/utils/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/utils/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/utils/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/builtin/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/builtin/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/builtin/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/co/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/co/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/co/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/dl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/dl/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/dl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/export/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/export/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/iono/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/iono/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/iono/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/load_gmtsar/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load_gmtsar/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load_gmtsar/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/load_isce2/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load_isce2/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load_isce2/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/math/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/math/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/math/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/pc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pc/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/pl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pl/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/plot/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/plot/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/plot/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/polygon/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/polygon/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/polygon/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/pqm/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pqm/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pqm/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/ps/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/pu/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pu/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pu/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/shp/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/shp/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/shp/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tide/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/tnet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tnet/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tnet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/transform/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/transform/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/transform/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/tropo/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tropo/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tropo/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/cli/ts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/ts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/ts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/contracts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/contracts/data/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/data/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/data/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/contracts/json-output/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/json-output/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/json-output/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/contracts/pipeline-file/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/pipeline-file/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/pipeline-file/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/contracts/pyramid/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/pyramid/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/pyramid/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0001-record-decisions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0001-record-decisions/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0001-record-decisions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0002-pytorch-for-deep-learning/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0002-pytorch-for-deep-learning/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0002-pytorch-for-deep-learning/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0003-plain-python-no-nbdev/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0003-plain-python-no-nbdev/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0003-plain-python-no-nbdev/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0004-no-docs-website/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0004-no-docs-website/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0004-no-docs-website/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0005-cli-generated-from-docstrings/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0005-cli-generated-from-docstrings/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0005-cli-generated-from-docstrings/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0006-toml-pipelines/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0006-toml-pipelines/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0006-toml-pipelines/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0007-visualization-through-pyramids/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0007-visualization-through-pyramids/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0007-visualization-through-pyramids/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0008-tool-independent-agent-docs/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0008-tool-independent-agent-docs/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0008-tool-independent-agent-docs/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0009-verified-examples/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0009-verified-examples/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0009-verified-examples/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0010-versioned-contracts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0010-versioned-contracts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0010-versioned-contracts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0011-architecture-map/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0011-architecture-map/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0011-architecture-map/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0012-network-emcf-inversion/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0012-network-emcf-inversion/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0012-network-emcf-inversion/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0013-own-delaunay-and-mcf/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0013-own-delaunay-and-mcf/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0013-own-delaunay-and-mcf/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0014-interactive-views-as-notebooks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0014-interactive-views-as-notebooks/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0014-interactive-views-as-notebooks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0015-api-package/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0015-api-package/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0015-api-package/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0016-tile-viewer-anywidget-leaflet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0016-tile-viewer-anywidget-leaflet/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0016-tile-viewer-anywidget-leaflet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0017-polygons-as-geojson/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0017-polygons-as-geojson/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0017-polygons-as-geojson/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0018-one-viewer/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0018-one-viewer/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0018-one-viewer/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0019-chunks-space-blocks-one-image/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0019-chunks-space-blocks-one-image/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0019-chunks-space-blocks-one-image/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0020-emcf-any-image-pair-network/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0020-emcf-any-image-pair-network/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0020-emcf-any-image-pair-network/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0021-closure-correction-by-regions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0021-closure-correction-by-regions/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0021-closure-correction-by-regions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0022-closure-correction-outputs-phase-time-series/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0022-closure-correction-outputs-phase-time-series/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0022-closure-correction-outputs-phase-time-series/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0023-emi-adaptive-regularization/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0023-emi-adaptive-regularization/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0023-emi-adaptive-regularization/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0024-weighted-ds-temporal-coherence/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0024-weighted-ds-temporal-coherence/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0024-weighted-ds-temporal-coherence/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0025-oversampling-from-speckle-correlation/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0025-oversampling-from-speckle-correlation/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0025-oversampling-from-speckle-correlation/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0026-emi-regularized-by-default/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0026-emi-regularized-by-default/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0026-emi-regularized-by-default/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0027-small-ds-quality-interface/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0027-small-ds-quality-interface/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0027-small-ds-quality-interface/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0028-ds-selection-by-connected-image-pairs/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0028-ds-selection-by-connected-image-pairs/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0028-ds-selection-by-connected-image-pairs/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0029-numba-cache-by-source-hash/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0029-numba-cache-by-source-hash/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0029-numba-cache-by-source-hash/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0030-gpu-kernels-in-numba-cuda/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0030-gpu-kernels-in-numba-cuda/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0030-gpu-kernels-in-numba-cuda/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0031-gpu-emi-kernel/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0031-gpu-emi-kernel/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0031-gpu-emi-kernel/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0032-window-arrays-whole-window-per-chunk/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0032-window-arrays-whole-window-per-chunk/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0032-window-arrays-whole-window-per-chunk/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0033-executor-for-commands/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0033-executor-for-commands/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0033-executor-for-commands/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0034-own-workers-no-dask/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0034-own-workers-no-dask/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0034-own-workers-no-dask/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0035-pyramid-levels-and-statistics/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0035-pyramid-levels-and-statistics/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0035-pyramid-levels-and-statistics/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0036-3d-views-over-terrain/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0036-3d-views-over-terrain/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0036-3d-views-over-terrain/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0037-manual-website-generated/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0037-manual-website-generated/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0037-manual-website-generated/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0038-sample-data-campi-flegrei/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0038-sample-data-campi-flegrei/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0038-sample-data-campi-flegrei/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0039-zarr-one-file-per-chunk-no-sharding/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0039-zarr-one-file-per-chunk-no-sharding/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0039-zarr-one-file-per-chunk-no-sharding/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0040-deformation-products/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0040-deformation-products/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0040-deformation-products/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0041-api-grouped-by-stage/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0041-api-grouped-by-stage/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0041-api-grouped-by-stage/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0042-formulas-in-the-manual-mathjax/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0042-formulas-in-the-manual-mathjax/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0042-formulas-in-the-manual-mathjax/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0043-no-threaded-library-in-numba-parallel-kernels/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0043-no-threaded-library-in-numba-parallel-kernels/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0043-no-threaded-library-in-numba-parallel-kernels/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0045-own-elementwise-expressions-no-numexpr/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0045-own-elementwise-expressions-no-numexpr/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0045-own-elementwise-expressions-no-numexpr/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0046-pyramid-processes-from-a-forkserver/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0046-pyramid-processes-from-a-forkserver/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0046-pyramid-processes-from-a-forkserver/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0047-image-pairs-sorted-reference-first/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0047-image-pairs-sorted-reference-first/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0047-image-pairs-sorted-reference-first/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0048-dem-error-in-two-parts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0048-dem-error-in-two-parts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0048-dem-error-in-two-parts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0049-pyramids-of-moraine-0-10-or-later-only/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0049-pyramids-of-moraine-0-10-or-later-only/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0049-pyramids-of-moraine-0-10-or-later-only/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0050-zarr-imported-with-cupy-hidden/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0050-zarr-imported-with-cupy-hidden/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0050-zarr-imported-with-cupy-hidden/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0051-troposphere-from-era5-pressure-levels/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0051-troposphere-from-era5-pressure-levels/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0051-troposphere-from-era5-pressure-levels/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0052-argument-errors-are-usage-errors/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0052-argument-errors-are-usage-errors/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0052-argument-errors-are-usage-errors/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0053-troposphere-power-law-of-height/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0053-troposphere-power-law-of-height/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0053-troposphere-power-law-of-height/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0054-velocity-with-dates-excluded-by-the-user/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0054-velocity-with-dates-excluded-by-the-user/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0054-velocity-with-dates-excluded-by-the-user/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0055-export-of-points-to-geopackage/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0055-export-of-points-to-geopackage/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0055-export-of-points-to-geopackage/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0056-solid-earth-tides-of-the-iers-conventions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0056-solid-earth-tides-of-the-iers-conventions/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0056-solid-earth-tides-of-the-iers-conventions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0057-ionosphere-from-global-ionosphere-maps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0057-ionosphere-from-global-ionosphere-maps/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0057-ionosphere-from-global-ionosphere-maps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0058-troposphere-from-gacos/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0058-troposphere-from-gacos/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0058-troposphere-from-gacos/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0059-examples-of-one-topic/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0059-examples-of-one-topic/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0059-examples-of-one-topic/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0060-per-point-steps-on-cpu-and-gpu/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0060-per-point-steps-on-cpu-and-gpu/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0060-per-point-steps-on-cpu-and-gpu/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0061-load-isce2-stacks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0061-load-isce2-stacks/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0061-load-isce2-stacks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0062-flattening-from-the-orbits/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0062-flattening-from-the-orbits/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0062-flattening-from-the-orbits/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0063-load-gmtsar-stacks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0063-load-gmtsar-stacks/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0063-load-gmtsar-stacks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/decisions/0064-join-gmtsar-subswaths/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0064-join-gmtsar-subswaths/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0064-join-gmtsar-subswaths/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/dev/agents/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/agents/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/agents/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/dev/architecture/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/architecture/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/dev/changelog/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/changelog/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/changelog/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/start/checking/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/checking/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/checking/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/start/concepts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/concepts/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/concepts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/start/install/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/install/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/install/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/theory/emcf/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/theory/emcf/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/theory/emcf/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/01_load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/01_load/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/01_load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/02_ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/02_ps/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/02_ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/03_ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/03_ds/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/03_ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/04_refine/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/04_refine/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/04_refine/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/05_unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/05_unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/05_unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_ionosphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_ionosphere/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_ionosphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_tide/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_troposphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_troposphere/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_troposphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/07_displacement/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/07_displacement/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/07_displacement/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/08_dem_error/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/08_dem_error/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/08_dem_error/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/09_velocity/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/09_velocity/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/09_velocity/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/10_export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/10_export/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/10_export/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/01_load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/01_load_gmtsar/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load_gmtsar/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load_gmtsar/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/01_load_isce2/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load_isce2/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load_isce2/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/02_ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/02_ps/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/02_ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/03_ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/03_ds/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/03_ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/04_refine/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/04_refine/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/04_refine/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/05_unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/05_unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/05_unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/06_gacos/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_gacos/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_gacos/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/06_ionosphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_ionosphere/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_ionosphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/06_tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_tide/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/06_troposphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_troposphere/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_troposphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/07_displacement/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/07_displacement/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/07_displacement/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/08_dem_error/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/08_dem_error/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/08_dem_error/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/09_velocity/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/09_velocity/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/09_velocity/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/workflows/10_export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/10_export/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/10_export/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/development/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/development/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/development/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/roadmap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/roadmap/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/roadmap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/viewer/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/viewer/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/viewer/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/agent/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/agent/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/agent/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/cli/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/cli/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/cli/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/dl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/dl/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/dl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ds/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/iono/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/iono/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/iono/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/pc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/pc/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/pc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/polygon/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/polygon/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/polygon/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/pqm/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/pqm/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/pqm/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ps/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/slc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/slc/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/slc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tide/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/tnet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tnet/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tnet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/tropo/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/tropo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/tropo/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/ts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/ts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/ts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/api/utils/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/api/utils/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/api/utils/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/builtin/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/builtin/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/builtin/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/co/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/co/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/co/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/dl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/dl/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/dl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/export/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/export/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/iono/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/iono/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/iono/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/load_gmtsar/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load_gmtsar/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load_gmtsar/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/load_isce2/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/load_isce2/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/load_isce2/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/math/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/math/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/math/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/pc/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pc/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pc/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/pl/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pl/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pl/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/plot/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/plot/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/plot/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/polygon/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/polygon/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/polygon/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/pqm/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pqm/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pqm/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/ps/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/pu/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/pu/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/pu/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/shp/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/shp/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/shp/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tide/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/tnet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tnet/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tnet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/transform/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/transform/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/transform/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/tropo/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/tropo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/tropo/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/cli/ts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/cli/ts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/cli/ts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/contracts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/contracts/data/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/data/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/data/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/contracts/json-output/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/json-output/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/json-output/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/contracts/pipeline-file/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/pipeline-file/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/pipeline-file/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/contracts/pyramid/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/contracts/pyramid/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/contracts/pyramid/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0001-record-decisions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0001-record-decisions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0001-record-decisions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0002-pytorch-for-deep-learning/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0002-pytorch-for-deep-learning/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0002-pytorch-for-deep-learning/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0003-plain-python-no-nbdev/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0003-plain-python-no-nbdev/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0003-plain-python-no-nbdev/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0004-no-docs-website/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0004-no-docs-website/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0004-no-docs-website/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0005-cli-generated-from-docstrings/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0005-cli-generated-from-docstrings/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0005-cli-generated-from-docstrings/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0006-toml-pipelines/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0006-toml-pipelines/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0006-toml-pipelines/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0007-visualization-through-pyramids/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0007-visualization-through-pyramids/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0007-visualization-through-pyramids/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0008-tool-independent-agent-docs/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0008-tool-independent-agent-docs/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0008-tool-independent-agent-docs/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0009-verified-examples/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0009-verified-examples/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0009-verified-examples/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0010-versioned-contracts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0010-versioned-contracts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0010-versioned-contracts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0011-architecture-map/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0011-architecture-map/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0011-architecture-map/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0012-network-emcf-inversion/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0012-network-emcf-inversion/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0012-network-emcf-inversion/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0013-own-delaunay-and-mcf/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0013-own-delaunay-and-mcf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0013-own-delaunay-and-mcf/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0014-interactive-views-as-notebooks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0014-interactive-views-as-notebooks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0014-interactive-views-as-notebooks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0015-api-package/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0015-api-package/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0015-api-package/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0016-tile-viewer-anywidget-leaflet/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0016-tile-viewer-anywidget-leaflet/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0016-tile-viewer-anywidget-leaflet/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0017-polygons-as-geojson/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0017-polygons-as-geojson/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0017-polygons-as-geojson/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0018-one-viewer/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0018-one-viewer/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0018-one-viewer/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0019-chunks-space-blocks-one-image/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0019-chunks-space-blocks-one-image/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0019-chunks-space-blocks-one-image/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0020-emcf-any-image-pair-network/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0020-emcf-any-image-pair-network/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0020-emcf-any-image-pair-network/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0021-closure-correction-by-regions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0021-closure-correction-by-regions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0021-closure-correction-by-regions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0022-closure-correction-outputs-phase-time-series/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0022-closure-correction-outputs-phase-time-series/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0022-closure-correction-outputs-phase-time-series/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0023-emi-adaptive-regularization/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0023-emi-adaptive-regularization/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0023-emi-adaptive-regularization/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0024-weighted-ds-temporal-coherence/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0024-weighted-ds-temporal-coherence/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0024-weighted-ds-temporal-coherence/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0025-oversampling-from-speckle-correlation/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0025-oversampling-from-speckle-correlation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0025-oversampling-from-speckle-correlation/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0026-emi-regularized-by-default/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0026-emi-regularized-by-default/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0026-emi-regularized-by-default/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0027-small-ds-quality-interface/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0027-small-ds-quality-interface/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0027-small-ds-quality-interface/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0028-ds-selection-by-connected-image-pairs/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0028-ds-selection-by-connected-image-pairs/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0028-ds-selection-by-connected-image-pairs/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0029-numba-cache-by-source-hash/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0029-numba-cache-by-source-hash/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0029-numba-cache-by-source-hash/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0030-gpu-kernels-in-numba-cuda/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0030-gpu-kernels-in-numba-cuda/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0030-gpu-kernels-in-numba-cuda/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0031-gpu-emi-kernel/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0031-gpu-emi-kernel/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0031-gpu-emi-kernel/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0032-window-arrays-whole-window-per-chunk/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0032-window-arrays-whole-window-per-chunk/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0032-window-arrays-whole-window-per-chunk/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0033-executor-for-commands/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0033-executor-for-commands/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0033-executor-for-commands/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0034-own-workers-no-dask/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0034-own-workers-no-dask/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0034-own-workers-no-dask/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0035-pyramid-levels-and-statistics/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0035-pyramid-levels-and-statistics/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0035-pyramid-levels-and-statistics/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0036-3d-views-over-terrain/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0036-3d-views-over-terrain/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0036-3d-views-over-terrain/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0037-manual-website-generated/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0037-manual-website-generated/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0037-manual-website-generated/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0038-sample-data-campi-flegrei/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0038-sample-data-campi-flegrei/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0038-sample-data-campi-flegrei/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0039-zarr-one-file-per-chunk-no-sharding/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0039-zarr-one-file-per-chunk-no-sharding/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0039-zarr-one-file-per-chunk-no-sharding/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0040-deformation-products/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0040-deformation-products/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0040-deformation-products/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0041-api-grouped-by-stage/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0041-api-grouped-by-stage/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0041-api-grouped-by-stage/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0042-formulas-in-the-manual-mathjax/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0042-formulas-in-the-manual-mathjax/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0042-formulas-in-the-manual-mathjax/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0043-no-threaded-library-in-numba-parallel-kernels/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0043-no-threaded-library-in-numba-parallel-kernels/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0043-no-threaded-library-in-numba-parallel-kernels/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0044-perpendicular-baselines-per-pixel-from-the-orbits/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0045-own-elementwise-expressions-no-numexpr/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0045-own-elementwise-expressions-no-numexpr/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0045-own-elementwise-expressions-no-numexpr/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0046-pyramid-processes-from-a-forkserver/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0046-pyramid-processes-from-a-forkserver/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0046-pyramid-processes-from-a-forkserver/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0047-image-pairs-sorted-reference-first/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0047-image-pairs-sorted-reference-first/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0047-image-pairs-sorted-reference-first/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0048-dem-error-in-two-parts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0048-dem-error-in-two-parts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0048-dem-error-in-two-parts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0049-pyramids-of-moraine-0-10-or-later-only/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0049-pyramids-of-moraine-0-10-or-later-only/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0049-pyramids-of-moraine-0-10-or-later-only/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0050-zarr-imported-with-cupy-hidden/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0050-zarr-imported-with-cupy-hidden/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0050-zarr-imported-with-cupy-hidden/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0051-troposphere-from-era5-pressure-levels/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0051-troposphere-from-era5-pressure-levels/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0051-troposphere-from-era5-pressure-levels/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0052-argument-errors-are-usage-errors/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0052-argument-errors-are-usage-errors/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0052-argument-errors-are-usage-errors/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0053-troposphere-power-law-of-height/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0053-troposphere-power-law-of-height/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0053-troposphere-power-law-of-height/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0054-velocity-with-dates-excluded-by-the-user/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0054-velocity-with-dates-excluded-by-the-user/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0054-velocity-with-dates-excluded-by-the-user/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0055-export-of-points-to-geopackage/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0055-export-of-points-to-geopackage/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0055-export-of-points-to-geopackage/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0056-solid-earth-tides-of-the-iers-conventions/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0056-solid-earth-tides-of-the-iers-conventions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0056-solid-earth-tides-of-the-iers-conventions/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0057-ionosphere-from-global-ionosphere-maps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0057-ionosphere-from-global-ionosphere-maps/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0057-ionosphere-from-global-ionosphere-maps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0058-troposphere-from-gacos/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0058-troposphere-from-gacos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0058-troposphere-from-gacos/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0059-examples-of-one-topic/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0059-examples-of-one-topic/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0059-examples-of-one-topic/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0060-per-point-steps-on-cpu-and-gpu/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0060-per-point-steps-on-cpu-and-gpu/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0060-per-point-steps-on-cpu-and-gpu/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0061-load-isce2-stacks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0061-load-isce2-stacks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0061-load-isce2-stacks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0062-flattening-from-the-orbits/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0062-flattening-from-the-orbits/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0062-flattening-from-the-orbits/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0063-load-gmtsar-stacks/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0063-load-gmtsar-stacks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0063-load-gmtsar-stacks/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/decisions/0064-join-gmtsar-subswaths/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/decisions/0064-join-gmtsar-subswaths/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/decisions/0064-join-gmtsar-subswaths/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/dev/agents/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/agents/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/agents/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/dev/architecture/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/architecture/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/dev/changelog/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/dev/changelog/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/dev/changelog/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/start/checking/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/checking/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/checking/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/start/concepts/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/concepts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/concepts/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/start/install/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/start/install/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/start/install/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/theory/emcf/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/theory/emcf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/theory/emcf/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/01_load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/01_load/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/01_load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/02_ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/02_ps/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/02_ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/03_ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/03_ds/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/03_ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/04_refine/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/04_refine/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/04_refine/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/05_unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/05_unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/05_unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_ionosphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_ionosphere/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_ionosphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_tide/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_troposphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/06_troposphere/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/06_troposphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/07_displacement/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/07_displacement/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/07_displacement/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/08_dem_error/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/08_dem_error/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/08_dem_error/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/09_velocity/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/09_velocity/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/09_velocity/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/10_export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/tutorials/CampiFlegrei/10_export/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/tutorials/CampiFlegrei/10_export/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/01_load/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/01_load_gmtsar/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load_gmtsar/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load_gmtsar/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/01_load_isce2/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/01_load_isce2/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/01_load_isce2/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/02_ps/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/02_ps/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/02_ps/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/03_ds/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/03_ds/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/03_ds/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/04_refine/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/04_refine/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/04_refine/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/05_unwrap/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/05_unwrap/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/05_unwrap/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/06_gacos/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_gacos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_gacos/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/06_ionosphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_ionosphere/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_ionosphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/06_tide/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_tide/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_tide/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/06_troposphere/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/06_troposphere/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/06_troposphere/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/07_displacement/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/07_displacement/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/07_displacement/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/08_dem_error/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/08_dem_error/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/08_dem_error/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/09_velocity/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/09_velocity/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/09_velocity/"/>
+    </url>
+    <url>
+        <loc>https://kanglcn.github.io/moraine/zh/workflows/10_export/</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://kanglcn.github.io/moraine/zh/workflows/10_export/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kanglcn.github.io/moraine/workflows/10_export/"/>
+    </url>
+</urlset>

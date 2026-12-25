@@ -1,0 +1,4474 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Modern Radar Interferometry Environment. InSAR post-processing for the big data era, driven by a command line that AI agents speak.">
+      
+      
+      
+        <link rel="canonical" href="https://kanglcn.github.io/moraine/theory/emcf/">
+      
+      
+        <link rel="prev" href="../../tutorials/CampiFlegrei/10_export/">
+      
+      
+        <link rel="next" href="../../development/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+          <link rel="alternate" href="../../zh/theory/emcf/" hreflang="zh">
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>EMCF unwrapping - moraine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_markdown_exec_pyodide.css">
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-principle-of-emcf-unwrapping" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="moraine" class="md-header__button md-logo" aria-label="moraine" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            moraine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              EMCF unwrapping
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../zh/theory/emcf/" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kanglcn/moraine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kanglcn/moraine
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../start/install/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../workflows/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Workflows
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Command line
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Python API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Theory
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="moraine" class="md-nav__button md-logo" aria-label="moraine" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    moraine
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kanglcn/moraine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kanglcn/moraine
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../agent/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../workflows/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflows
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Workflows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/01_load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 Load GAMMA results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/01_load_isce2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 Load ISCE2 stacks (instead of GAMMA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/01_load_gmtsar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 Load GMTSAR stacks (instead of GAMMA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/02_ps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 PS candidates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/03_ds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 DS processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/04_refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 Merge and refine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/05_unwrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 Phase unwrapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/06_troposphere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Troposphere
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/06_gacos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 GACOS (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/06_tide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Solid earth tides (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/06_ionosphere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Ionosphere (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/07_displacement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 Displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/08_dem_error/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 DEM error
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/09_velocity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Velocity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/10_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/pipeline-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Command line
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/builtin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Built-in commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/load_isce2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_isce2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/load_gmtsar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_gmtsar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/transform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    transform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/tnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tnet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    math
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    polygon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/pc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/ps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/shp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    shp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/co/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    co
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/pl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pl
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/dl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dl
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/pqm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pqm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/pu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/tropo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tropo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/tide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/iono/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/ts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/json-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JSON output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Python API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/tnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tnet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/polygon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    polygon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/slc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    slc
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dl
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/pqm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pqm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/unwrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    unwrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/tropo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tropo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/tide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/iono/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    moraine.cli in python
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/01_load/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 Load data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/02_ps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 PS processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/03_ds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 DS processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/04_refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 Pixel refinement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/05_unwrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 Phase unwrapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/06_troposphere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Troposphere
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/06_tide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Solid earth tides (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/06_ionosphere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Ionosphere (optional)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/07_displacement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 Displacement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/08_dem_error/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 DEM error
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/09_velocity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Velocity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/CampiFlegrei/10_export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EMCF unwrapping
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EMCF unwrapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcf-of-one-interferogram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCF of one interferogram
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unwrapping-as-a-problem-of-space-x-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unwrapping as a problem of space x time
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unwrapping as a problem of space x time">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-data-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The data block
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-differences-are-small" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which differences are small
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ideal-3d-unwrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ideal 3D unwrapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#form-with-residues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Form with residues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#geometric-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Geometric picture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-it-is-not-a-network-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it is not a network flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#emcf-two-relaxations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EMCF: two relaxations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EMCF: two relaxations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-interferogram-alone-no-closure-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every interferogram alone: no closure in time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-time-step-no-closure-in-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The time step: no closure in space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-space-step-relative-to-the-time-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The space step: relative to the time step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-closure-correction-back-to-consistent-image-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The closure correction: back to consistent image phases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-a-residue-of-one-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: a residue of one image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assumptions-and-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assumptions and limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-the-original-emcf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relation to the original EMCF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-moraine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In moraine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../decisions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing moraine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../contracts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/pyramid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyramids
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcf-of-one-interferogram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCF of one interferogram
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unwrapping-as-a-problem-of-space-x-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unwrapping as a problem of space x time
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unwrapping as a problem of space x time">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-data-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The data block
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-differences-are-small" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which differences are small
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ideal-3d-unwrapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ideal 3D unwrapping
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#form-with-residues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Form with residues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#geometric-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Geometric picture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#why-it-is-not-a-network-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it is not a network flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#emcf-two-relaxations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EMCF: two relaxations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EMCF: two relaxations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-interferogram-alone-no-closure-in-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every interferogram alone: no closure in time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-time-step-no-closure-in-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The time step: no closure in space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-space-step-relative-to-the-time-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The space step: relative to the time step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-closure-correction-back-to-consistent-image-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The closure correction: back to consistent image phases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-a-residue-of-one-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: a residue of one image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assumptions-and-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assumptions and limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-the-original-emcf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relation to the original EMCF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#in-moraine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In moraine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="the-principle-of-emcf-unwrapping">The principle of EMCF unwrapping<a class="headerlink" href="#the-principle-of-emcf-unwrapping" title="Permanent link">&para;</a></h1>
+<p>This page explains EMCF (extended minimum cost flow, Pepe &amp; Lanari 2006) unwrapping from the point of view of space x
+time. It first writes the ideal problem, in which all points and all images are unwrapped together, then shows that the
+time step and the space step of EMCF are two relaxations of it, how the phase closure correction brings the result back
+to consistent image phases, and how moraine implements each step. It assumes that you know interferograms, phase
+wrapping and minimum cost flow (MCF) unwrapping; how to run it is in <a href="../../workflows/05_unwrap/">05 Phase unwrapping</a>.</p>
+<h2 id="notation">Notation<a class="headerlink" href="#notation" title="Permanent link">&para;</a></h2>
+<p><strong>Subscripts are space.</strong> <span class="arithmatex">\(p, q\)</span> are points; <span class="arithmatex">\(pq\)</span> is the edge from <span class="arithmatex">\(p\)</span> to <span class="arithmatex">\(q\)</span> of the Delaunay triangulation of the
+points; <span class="arithmatex">\(\tau\)</span> is a triangle of the triangulation and <span class="arithmatex">\(\partial\tau\)</span> its three edges; <span class="arithmatex">\(\sigma_\tau(pq) = +1\)</span> if the
+direction of edge <span class="arithmatex">\(pq\)</span> is the counterclockwise direction around <span class="arithmatex">\(\tau\)</span>, otherwise <span class="arithmatex">\(-1\)</span>.</p>
+<p><strong>Superscripts are time.</strong> <span class="arithmatex">\(i, j, l\)</span> are images; <span class="arithmatex">\(ij\)</span> is an image pair, the interferogram "image <span class="arithmatex">\(i\)</span> − image <span class="arithmatex">\(j\)</span>";
+<span class="arithmatex">\(\theta\)</span> is a loop of the network of image pairs, e.g. <span class="arithmatex">\((ij), (jl), (il)\)</span>; <span class="arithmatex">\(\partial\theta\)</span> are its pairs and
+<span class="arithmatex">\(\sigma_\theta(ij) = \pm 1\)</span> is the direction of a pair in the loop (in the example <span class="arithmatex">\(+1\)</span> for <span class="arithmatex">\((ij)\)</span> and <span class="arithmatex">\((jl)\)</span>, <span class="arithmatex">\(-1\)</span> for
+<span class="arithmatex">\((il)\)</span>).</p>
+<p><strong>Differences.</strong> For a quantity <span class="arithmatex">\(X_p^i\)</span> of (point, image), two points as subscript mean the difference along the edge,
+two images as superscript the difference of the images:</p>
+<div class="arithmatex">\[
+X_{pq}^i = X_q^i - X_p^i, \qquad
+X_p^{ij} = X_p^i - X_p^j, \qquad
+X_{pq}^{ij} = X_q^i - X_p^i - X_q^j + X_p^j .
+\]</div>
+<p><span class="arithmatex">\(X_{pq}^{ij}\)</span> is the gradient of interferogram <span class="arithmatex">\(ij\)</span> along edge <span class="arithmatex">\(pq\)</span>, the <strong>mixed difference</strong>. Quantities of an edge only
+(e.g. a cost <span class="arithmatex">\(c_{pq}\)</span>) take the subscript <span class="arithmatex">\(pq\)</span> as well, quantities of an image pair only (e.g. a cost <span class="arithmatex">\(c^{ij}\)</span>) the
+superscript <span class="arithmatex">\(ij\)</span>. <span class="arithmatex">\(\mathcal{W}(x) = x - 2\pi \operatorname{round}(x / 2\pi)\)</span> wraps a phase into <span class="arithmatex">\((-\pi, \pi]\)</span>.</p>
+<p><strong>Data and unknowns.</strong> <span class="arithmatex">\(\psi_p^i \in (-\pi, \pi]\)</span> is the wrapped phase of image <span class="arithmatex">\(i\)</span> at point <span class="arithmatex">\(p\)</span> after phase linking,
+<span class="arithmatex">\(N_p^i \in \mathbb{Z}\)</span> are the unknown whole cycles, and the unwrapped phase is</p>
+<div class="arithmatex">\[
+\Phi_p^i = \psi_p^i + 2\pi N_p^i .
+\]</div>
+<p>By the rule above, <span class="arithmatex">\(\psi_{pq}^{ij}\)</span> is the mixed difference computed from the wrapped phases (not wrapped again); the
+observed gradient of the interferogram is <span class="arithmatex">\(\mathcal{W}(\psi_{pq}^{ij})\)</span>. The whole cycles lost by wrapping,</p>
+<div class="arithmatex">\[
+m_{pq}^{ij} = \frac{\psi_{pq}^{ij} - \mathcal{W}(\psi_{pq}^{ij})}{2\pi} \in \{-2, \dots, 2\} ,
+\]</div>
+<p>are known integers. After unwrapping, the gradient of interferogram <span class="arithmatex">\(ij\)</span> along edge <span class="arithmatex">\(pq\)</span> differs from the observed one by</p>
+<div class="arithmatex">\[
+k_{pq}^{ij} = \frac{\Phi_{pq}^{ij} - \mathcal{W}(\psi_{pq}^{ij})}{2\pi} = m_{pq}^{ij} + N_{pq}^{ij}
+\]</div>
+<p>whole cycles.</p>
+<h2 id="mcf-of-one-interferogram">MCF of one interferogram<a class="headerlink" href="#mcf-of-one-interferogram" title="Permanent link">&para;</a></h2>
+<p>Unwrapping interferogram <span class="arithmatex">\(ij\)</span> alone, the unknowns are its whole cycles <span class="arithmatex">\(K_p^{ij} \in \mathbb{Z}\)</span> at every point (which
+should equal <span class="arithmatex">\(N_p^{ij}\)</span>); the change on an edge is <span class="arithmatex">\(m_{pq}^{ij} + K_{pq}^{ij}\)</span>, and the problem is</p>
+<div class="arithmatex">\[
+\min_{K^{ij}} \sum_{pq} c_{pq} \left| m_{pq}^{ij} + K_{pq}^{ij} \right| ,
+\]</div>
+<p>with <span class="arithmatex">\(c_{pq} &gt; 0\)</span> the cost of one cycle on edge <span class="arithmatex">\(pq\)</span> and the sum over the edges of the triangulation. Every term holds
+the difference of two unknowns, <span class="arithmatex">\(K_q^{ij} - K_p^{ij}\)</span>: an L1 potential problem on a graph.</p>
+<p>The same problem can be written with the changes <span class="arithmatex">\(k_{pq}^{ij}\)</span> as unknowns. The changed gradients must close around every
+triangle; the <span class="arithmatex">\(\psi_{pq}^{ij}\)</span> around a triangle add up to 0, so the condition is</p>
+<div class="arithmatex">\[
+\sum_{pq \in \partial\tau} \sigma_\tau(pq)\, k_{pq}^{ij} = -r_\tau^{ij}, \qquad
+r_\tau^{ij} = \frac{1}{2\pi} \sum_{pq \in \partial\tau} \sigma_\tau(pq)\, \mathcal{W}(\psi_{pq}^{ij}) ,
+\]</div>
+<p>where <span class="arithmatex">\(r_\tau^{ij}\)</span> is the residue of interferogram <span class="arithmatex">\(ij\)</span> in triangle <span class="arithmatex">\(\tau\)</span>. With every triangle a node (and an earth
+node outside the convex hull), <span class="arithmatex">\(k_{pq}^{ij}\)</span> is the flow across edge <span class="arithmatex">\(pq\)</span> between the triangles on its two sides and the
+condition is the conservation of flow with supplies <span class="arithmatex">\(r_\tau^{ij}\)</span>: a minimum cost flow (Costantini 1998; for sparse
+points Costantini &amp; Rosen 1999). On a simply connected triangulation both forms are the same problem: every triangle
+closes if and only if <span class="arithmatex">\(k^{ij} - m^{ij}\)</span> is the difference of an integer field.</p>
+<p>The assumption is the Itoh condition: on most edges the true gradient is smaller than <span class="arithmatex">\(\pi\)</span>, i.e. <span class="arithmatex">\(k_{pq}^{ij} = 0\)</span>, and
+the cycles jump on few edges of low cost. Every interferogram is unwrapped alone; the redundancy of the network of image
+pairs is not used.</p>
+<h2 id="unwrapping-as-a-problem-of-space-x-time">Unwrapping as a problem of space x time<a class="headerlink" href="#unwrapping-as-a-problem-of-space-x-time" title="Permanent link">&para;</a></h2>
+<h3 id="the-data-block">The data block<a class="headerlink" href="#the-data-block" title="Permanent link">&para;</a></h3>
+<p>The points lie in a plane and the images on the time axis: the cells <span class="arithmatex">\((p, i)\)</span> make a block of 2D space x 1D time.
+Unwrapping in 3D means choosing one integer <span class="arithmatex">\(N_p^i\)</span> for every cell of the block.</p>
+<h3 id="which-differences-are-small">Which differences are small<a class="headerlink" href="#which-differences-are-small" title="Permanent link">&para;</a></h3>
+<p>The block has three kinds of differences:</p>
+<ul>
+<li><strong>Spatial gradient of an image</strong>, <span class="arithmatex">\(\Phi_{pq}^i\)</span> (one image, two neighbouring points). <span class="arithmatex">\(\psi^i\)</span> is relative to the
+  reference image, and images far from it in time have accumulated large deformation: not necessarily small.</li>
+<li><strong>Interferometric phase at a point</strong>, <span class="arithmatex">\(\Phi_p^{ij}\)</span> (one point, two images). An interferogram spans many cycles over a
+  scene and has an arbitrary constant: not necessarily small.</li>
+<li><strong>Mixed difference</strong>, <span class="arithmatex">\(\Phi_{pq}^{ij}\)</span> (two points x two images, a small square). The gradient of a short
+  interferogram along a short edge: small.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>           point p           point q
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>image i   (p,i) ──────────── (q,i)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>            │                  │
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>image j   (p,j) ──────────── (q,j)
+</code></pre></div>
+<p>Another way to see it is the gauge freedom. Replacing <span class="arithmatex">\(N_p^i\)</span> by <span class="arithmatex">\(N_p^i + M^i + L_p\)</span> (<span class="arithmatex">\(M^i \in \mathbb{Z}\)</span> the same
+integer added to image <span class="arithmatex">\(i\)</span> at all points, <span class="arithmatex">\(L_p \in \mathbb{Z}\)</span> the same integer added to point <span class="arithmatex">\(p\)</span> in all images) leaves
+the gradients of all interferograms unchanged, so the data cannot tell these solutions apart: they stand for the missing
+reference point and the missing reference image. <span class="arithmatex">\(N_{pq}^i\)</span> changes by <span class="arithmatex">\(L_q - L_p\)</span> and <span class="arithmatex">\(N_p^{ij}\)</span> by <span class="arithmatex">\(M^i - M^j\)</span>; only
+<span class="arithmatex">\(N_{pq}^{ij}\)</span> does not change. A cost term that depends on the gauge makes the objective depend on an arbitrary choice:
+<strong>the costs belong to the mixed differences</strong>.</p>
+<p>With the costs on one-dimensional differences such as <span class="arithmatex">\(\Phi_{pq}^i\)</span> and <span class="arithmatex">\(\Phi_p^{ij}\)</span> (classical 3D unwrapping of a data
+cube) every term is still the difference of two unknowns and network flow solves the problem exactly; but its
+assumption, that these differences are small, does not hold for InSAR.</p>
+<h3 id="ideal-3d-unwrapping">Ideal 3D unwrapping<a class="headerlink" href="#ideal-3d-unwrapping" title="Permanent link">&para;</a></h3>
+<div class="arithmatex">\[
+\min_{N} \sum_{pq} \sum_{ij} c_{pq}^{ij} \left| m_{pq}^{ij} + N_{pq}^{ij} \right|
+\]</div>
+<p><span class="arithmatex">\(c_{pq}^{ij} &gt; 0\)</span> is the cost of one cycle on the mixed difference <span class="arithmatex">\((pq, ij)\)</span>; ideally it decreases with the probability
+that the true gradient on this edge and pair is outside <span class="arithmatex">\((-\pi, \pi]\)</span> (cheap on long edges, at points of low quality, for
+long time spans). The sum runs over the edges of the triangulation and the pairs of the network.</p>
+<p>The solution gives the whole cycles <span class="arithmatex">\(N_p^i\)</span> of every image: all interferograms are differences of the same <span class="arithmatex">\(N\)</span>, so every
+loop closes and the unwrapped phase of every image comes out directly; the reference point and the reference image fix
+the gauge.</p>
+<h3 id="form-with-residues">Form with residues<a class="headerlink" href="#form-with-residues" title="Permanent link">&para;</a></h3>
+<p>With the changes <span class="arithmatex">\(k_{pq}^{ij}\)</span> as unknowns there are two families of constraints.</p>
+<p><strong>Closure in space</strong>: for every pair <span class="arithmatex">\(ij\)</span> and triangle <span class="arithmatex">\(\tau\)</span>,
+<span class="arithmatex">\(\sum_{pq \in \partial\tau} \sigma_\tau(pq)\, k_{pq}^{ij} = -r_\tau^{ij}\)</span>, as for one interferogram.</p>
+<p><strong>Closure in time</strong>: for every edge <span class="arithmatex">\(pq\)</span> and loop <span class="arithmatex">\(\theta\)</span>,</p>
+<div class="arithmatex">\[
+\sum_{ij \in \partial\theta} \sigma_\theta(ij)\, k_{pq}^{ij} = -r_{pq}^\theta, \qquad
+r_{pq}^\theta = \frac{1}{2\pi} \sum_{ij \in \partial\theta} \sigma_\theta(ij)\, \mathcal{W}(\psi_{pq}^{ij}) ,
+\]</div>
+<p>where <span class="arithmatex">\(r_{pq}^\theta\)</span> is the residue in time of loop <span class="arithmatex">\(\theta\)</span> on edge <span class="arithmatex">\(pq\)</span>.</p>
+<p>If the triangulation is simply connected and <span class="arithmatex">\(\theta\)</span> runs over the loops of the network, <span class="arithmatex">\(k\)</span> meets both families if and
+only if <span class="arithmatex">\(k = m + N_{pq}^{ij}\)</span> for an integer field <span class="arithmatex">\(N\)</span>. Proof: by the closure in space, <span class="arithmatex">\(k^{ij} - m^{ij}\)</span> is the spatial
+difference of an integer field <span class="arithmatex">\(K^{ij}\)</span>, zero at the reference point; on every edge <span class="arithmatex">\(k - m\)</span> closes in time, so its sums
+along spatial paths do too, and <span class="arithmatex">\(K_p^{ij}\)</span> closes in time at every point: <span class="arithmatex">\(K_p^{ij} = N_p^{ij}\)</span>. The form with residues
+and the potential form above are the same problem.</p>
+<p>The two kinds of residues are not independent. Exchanging the order of the sums for every triangle <span class="arithmatex">\(\tau\)</span> and loop
+<span class="arithmatex">\(\theta\)</span> gives</p>
+<div class="arithmatex">\[
+\sum_{ij \in \partial\theta} \sigma_\theta(ij)\, r_\tau^{ij} = \sum_{pq \in \partial\tau} \sigma_\tau(pq)\, r_{pq}^\theta .
+\]</div>
+<p>A residue of one interferogram cannot just end: it continues in the same triangle of another interferogram of the loop,
+or as a residue in time on an edge of the triangle.</p>
+<h3 id="geometric-picture">Geometric picture<a class="headerlink" href="#geometric-picture" title="Permanent link">&para;</a></h3>
+<p>Let the network of image pairs be a planar triangulation (e.g. the Delaunay network of the images in the plane of time and
+perpendicular baseline of the original paper). <span class="arithmatex">\(S^*\)</span> is the dual graph of the triangulation of the points: its nodes are
+the triangles <span class="arithmatex">\(\tau\)</span> and an earth node, every edge <span class="arithmatex">\(pq\)</span> has a dual edge. <span class="arithmatex">\(T^*\)</span> is the dual graph of the triangulation of
+the images: its nodes are the loops <span class="arithmatex">\(\theta\)</span> and the outer face, every pair <span class="arithmatex">\(ij\)</span> has a dual edge. In the product
+<span class="arithmatex">\(S^* \times T^*\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>element of <span class="arithmatex">\(S^* \times T^*\)</span></th>
+<th>quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vertex <span class="arithmatex">\((\tau, \theta)\)</span></td>
+<td>conservation of the residues</td>
+</tr>
+<tr>
+<td>edges <span class="arithmatex">\((\tau, ij)\)</span> and <span class="arithmatex">\((pq, \theta)\)</span></td>
+<td>residues <span class="arithmatex">\(r_\tau^{ij}\)</span> and <span class="arithmatex">\(r_{pq}^\theta\)</span></td>
+</tr>
+<tr>
+<td>square <span class="arithmatex">\((pq, ij)\)</span></td>
+<td>change <span class="arithmatex">\(k_{pq}^{ij}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The residues are closed lines (the conservation says that what flows into a vertex flows out), and the two families of
+constraints say that the boundary of the surface <span class="arithmatex">\(k\)</span> is the residue lines. <strong>Ideal 3D unwrapping is the surface of least
+cost bounded by the residue lines.</strong> In 2D the residues are points and the cuts are paths, and the minimum cost flow is
+the cheapest set of paths; in 3D "points and paths" become "closed lines and surfaces".</p>
+<h3 id="why-it-is-not-a-network-flow">Why it is not a network flow<a class="headerlink" href="#why-it-is-not-a-network-flow" title="Permanent link">&para;</a></h3>
+<p>In 2D every term is the difference of two unknowns. In 3D every term <span class="arithmatex">\(m_{pq}^{ij} + N_{pq}^{ij}\)</span> holds four unknowns,
+<span class="arithmatex">\(N_q^i, N_p^i, N_q^j, N_p^j\)</span>; in the form with residues every <span class="arithmatex">\(k_{pq}^{ij}\)</span> appears in two constraints in space (the
+triangles on both sides of <span class="arithmatex">\(pq\)</span>) and in several in time (the loops through <span class="arithmatex">\(ij\)</span>). The constraint matrix is not a network
+matrix: the problem is no minimum cost flow but a general integer program. Already for examples of a few points and
+images the matrix of <span class="arithmatex">\(N \mapsto N_{pq}^{ij}\)</span> is not totally unimodular and the linear programming relaxation has optima
+of half-integers, so linear programming does not solve it exactly either. For tens of millions of points, solving the
+ideal problem directly is out of reach.</p>
+<h2 id="emcf-two-relaxations">EMCF: two relaxations<a class="headerlink" href="#emcf-two-relaxations" title="Permanent link">&para;</a></h2>
+<p>The four unknowns of <span class="arithmatex">\(N_{pq}^{ij}\)</span> can be grouped as a difference of differences in two ways. Taking one level of
+differences as independent unknowns turns the problem back into differences of two unknowns, which MCF solves.</p>
+<p>Let <span class="arithmatex">\(\mathcal{F}_S\)</span> be the set of <span class="arithmatex">\(k\)</span> that close in space, <span class="arithmatex">\(\mathcal{F}_T\)</span> the set of <span class="arithmatex">\(k\)</span> that close in time, and
+<span class="arithmatex">\(J(k) = \sum_{pq} \sum_{ij} c_{pq}^{ij} \left| k_{pq}^{ij} \right|\)</span>. The ideal problem is
+<span class="arithmatex">\(\min_{\mathcal{F}_S \cap \mathcal{F}_T} J\)</span>; dropping either family of constraints is a relaxation:</p>
+<div class="arithmatex">\[
+\min_{\mathcal{F}_S} J \le \min_{\mathcal{F}_S \cap \mathcal{F}_T} J, \qquad
+\min_{\mathcal{F}_T} J \le \min_{\mathcal{F}_S \cap \mathcal{F}_T} J .
+\]</div>
+<h3 id="every-interferogram-alone-no-closure-in-time">Every interferogram alone: no closure in time<a class="headerlink" href="#every-interferogram-alone-no-closure-in-time" title="Permanent link">&para;</a></h3>
+<p>Replacing <span class="arithmatex">\(N_p^{ij}\)</span> by an independent integer field <span class="arithmatex">\(K_p^{ij}\)</span> of every pair splits the problem into one MCF per
+interferogram, as above (<code>mcf-pc</code>). Without loops in the network there is no closure in time, and unwrapping every
+interferogram alone is the ideal problem; this is why errors cannot be found without redundancy.</p>
+<h3 id="the-time-step-no-closure-in-space">The time step: no closure in space<a class="headerlink" href="#the-time-step-no-closure-in-space" title="Permanent link">&para;</a></h3>
+<p>Grouped space first, then time:</p>
+<div class="arithmatex">\[
+k_{pq}^{ij} = m_{pq}^{ij} + \underbrace{\left( N_q^i - N_p^i \right)}_{n_{pq}^i}
+- \underbrace{\left( N_q^j - N_p^j \right)}_{n_{pq}^j} .
+\]</div>
+<p><span class="arithmatex">\(n_{pq}^i\)</span> are the whole cycles of the gradient of image <span class="arithmatex">\(i\)</span> along edge <span class="arithmatex">\(pq\)</span>. Taken as independent unknowns of every edge
+(by the rule above <span class="arithmatex">\(n_{pq}^{ij} = n_{pq}^i - n_{pq}^j\)</span>), they split the problem into one problem per edge <span class="arithmatex">\(pq\)</span>:</p>
+<div class="arithmatex">\[
+\min_{n_{pq}} \sum_{ij} c^{ij} \left| m_{pq}^{ij} + n_{pq}^{ij} \right| ,
+\]</div>
+<p>with <span class="arithmatex">\(c^{ij} &gt; 0\)</span> the cost of changing pair <span class="arithmatex">\(ij\)</span> by one cycle. It is a potential problem on the graph of image pairs: the
+nodes are the images, the edges the pairs. The constraint dropped is <span class="arithmatex">\(n_{pq}^i = N_q^i - N_p^i\)</span>: around a triangle the
+<span class="arithmatex">\(n_{pq}^i\)</span> add up to 0. If the network of the points is a tree (no triangles), the time step is the ideal problem.</p>
+<p>Example: on an edge the true gradients of <span class="arithmatex">\((ij)\)</span>, <span class="arithmatex">\((jl)\)</span> and <span class="arithmatex">\((il)\)</span> are <span class="arithmatex">\(0.6\pi\)</span>, <span class="arithmatex">\(0.6\pi\)</span> and <span class="arithmatex">\(1.2\pi\)</span>. Wrapped, <span class="arithmatex">\((il)\)</span>
+becomes <span class="arithmatex">\(-0.8\pi\)</span> and the residue in time is <span class="arithmatex">\(r_{pq}^\theta = (0.6\pi + 0.6\pi + 0.8\pi) / 2\pi = 1\)</span>. Adding one cycle to
+<span class="arithmatex">\((il)\)</span> closes the loop, and so does subtracting one from <span class="arithmatex">\((ij)\)</span> or <span class="arithmatex">\((jl)\)</span>: with unit costs the three are equally good. The
+other loops decide (with every image paired with the next three, every pair is in several triangles of pairs), or the
+costs (long pairs alias more easily and are cheaper to change). Short pairs have small gradients and hardly alias; the
+time step uses them to fix the whole cycles of the long pairs on every edge, so that edges where a long pair has a
+gradient above <span class="arithmatex">\(\pi\)</span> get the right value too.</p>
+<p>The time step of moraine (<code>_emcf_temporal</code> in <code>moraine/api/unwrap/emcf.py</code>) writes the problem with the wrapped image
+gradients <span class="arithmatex">\(\mathcal{W}(\psi_{pq}^i)\)</span>; its unknowns differ from <span class="arithmatex">\(n_{pq}^i\)</span> by known integers (the cycles lost in wrapping
+<span class="arithmatex">\(\psi_{pq}^i\)</span>), so it is the same problem. The solver (<code>_l1_fit</code> in <code>moraine/api/unwrap/closure.py</code>) first integrates
+integer potentials of the images along a spanning forest of the graph of pairs, so that the pairs of the forest are not
+changed. If no pair has to change (every loop on this edge closes already, as on most edges), it stops. Otherwise it
+solves the dual problem, a minimum cost circulation on the graph of pairs with capacities <span class="arithmatex">\(c^{ij}\)</span>, by cancelling
+negative cycles found by Bellman–Ford; the final shortest path distances are the optimal potentials. If the network of
+pairs is a planar triangulation, this is the same problem as the MCF on the dual of that triangulation in the original
+paper; moraine needs no triangulation of the pairs and takes any network (decision 0020).</p>
+<p><code>temporal_cost</code> chooses the costs: <code>constant</code> <span class="arithmatex">\(c^{ij} = 1\)</span>; <code>length</code></p>
+<div class="arithmatex">\[
+c^{ij} = \operatorname{clip}\left( \operatorname{round}\left( 4\, \frac{\overline{\Delta t}}{\Delta t^{ij}} \right),\ 1,\ 20 \right),
+\]</div>
+<p>with <span class="arithmatex">\(\Delta t^{ij} = |t^i - t^j|\)</span> the time span of pair <span class="arithmatex">\(ij\)</span>, <span class="arithmatex">\(t^i\)</span> the acquisition time of image <span class="arithmatex">\(i\)</span> and
+<span class="arithmatex">\(\overline{\Delta t}\)</span> the median time span of the pairs. Short pairs are expensive, long pairs are changed first.</p>
+<h3 id="the-space-step-relative-to-the-time-step">The space step: relative to the time step<a class="headerlink" href="#the-space-step-relative-to-the-time-step" title="Permanent link">&para;</a></h3>
+<p>Grouped time first, then space:</p>
+<div class="arithmatex">\[
+k_{pq}^{ij} = m_{pq}^{ij} + \underbrace{\left( N_q^i - N_q^j \right)}_{K_q^{ij}}
+- \underbrace{\left( N_p^i - N_p^j \right)}_{K_p^{ij}} .
+\]</div>
+<p>With <span class="arithmatex">\(K_p^{ij}\)</span> independent for every pair this is unwrapping every interferogram alone. The space step of EMCF
+(<code>_emcf_spatial</code>) does not measure the changes from the wrapped values but from the result <span class="arithmatex">\(\hat n_{pq}^i\)</span> of the time
+step, once for every pair <span class="arithmatex">\(ij\)</span>:</p>
+<div class="arithmatex">\[
+\min_{K^{ij}} \sum_{pq} c_{pq} \left| K_{pq}^{ij} - \hat n_{pq}^{ij} \right| .
+\]</div>
+<p>In the implementation the residues of the gradients corrected by the time step,
+<span class="arithmatex">\(\mathcal{W}(\psi_{pq}^{ij}) + 2\pi \left( m_{pq}^{ij} + \hat n_{pq}^{ij} \right)\)</span>, are
+<span class="arithmatex">\(\hat r_\tau^{ij} = \sum_{pq \in \partial\tau} \sigma_\tau(pq)\, \hat n_{pq}^{ij}\)</span>; a minimum cost flow (successive
+shortest paths, <code>moraine/api/unwrap/mcf.py</code>) removes them and the gradients are integrated over the triangles from the
+first point <span class="arithmatex">\(p_0\)</span>, whose value is <span class="arithmatex">\(\psi_{p_0}^i - \psi_{p_0}^j\)</span> (not wrapped).</p>
+<p><code>spatial_cost</code> chooses the costs: <span class="arithmatex">\(c_{pq} = 1 + \operatorname{round}(99\, \eta_{pq})\)</span> with <span class="arithmatex">\(\eta_{pq} \in [0, 1]\)</span> the
+reliability of the edge. <code>length</code>: <span class="arithmatex">\(\eta_{pq} = \min(1, \bar L / L_{pq})\)</span>, <span class="arithmatex">\(L_{pq}\)</span> the length of the edge and <span class="arithmatex">\(\bar L\)</span>
+the median length; <code>weight</code>: <span class="arithmatex">\(\eta_{pq} = \min(w_p, w_q)\)</span>, <span class="arithmatex">\(w_p \in [0, 1]\)</span> the weight of a point (e.g. the temporal
+coherence); <code>length+weight</code> the product of both; <code>constant</code> <span class="arithmatex">\(c_{pq} = 1\)</span>. Reliable edges are expensive, so the cycles
+jump on long edges and at points of low quality first; edges to the earth node cost <code>earth_cost</code> times more.</p>
+<p>If the space step changes nothing (<span class="arithmatex">\(K_{pq}^{ij} = \hat n_{pq}^{ij}\)</span> on every edge), summing along the same integration
+tree gives <span class="arithmatex">\(K_p^{ij} = A_p^i - A_p^j\)</span>, with <span class="arithmatex">\(A_p^i\)</span> the sum of <span class="arithmatex">\(\hat n_{pq}^i\)</span> along the path from <span class="arithmatex">\(p_0\)</span>: every loop
+closes at every point. Loops can only open in the space step.</p>
+<h3 id="the-closure-correction-back-to-consistent-image-phases">The closure correction: back to consistent image phases<a class="headerlink" href="#the-closure-correction-back-to-consistent-image-phases" title="Permanent link">&para;</a></h3>
+<p>The result of the time step is in <span class="arithmatex">\(\mathcal{F}_T\)</span> and the space step projects it into <span class="arithmatex">\(\mathcal{F}_S\)</span>. The loops still
+close only if the changes of the space step, <span class="arithmatex">\(f_{pq}^{ij} = K_{pq}^{ij} - \hat n_{pq}^{ij}\)</span>, can be written as
+<span class="arithmatex">\(F_{pq}^i - F_{pq}^j\)</span> (<span class="arithmatex">\(F_{pq}^i\)</span> an integer change of image <span class="arithmatex">\(i\)</span> alone); unwrapping every interferogram on its own does not
+ensure it. In the geometric picture, the time step chooses the surface strip by strip along <span class="arithmatex">\(T^*\)</span> (one strip per edge
+<span class="arithmatex">\(pq\)</span>) and the space step adds squares strip by strip along <span class="arithmatex">\(S^*\)</span> (one strip per pair); a square <span class="arithmatex">\((pq, ij)\)</span> added in the
+space step also has boundary on the edges <span class="arithmatex">\((pq, \theta)\)</span> in time, and where the interferograms of a loop add different
+squares, the closure in time breaks.</p>
+<p>The phase closure correction (<code>unwrap-correct-closure-pc</code>, decisions 0021 and 0022) brings the result back into
+<span class="arithmatex">\(\mathcal{F}_S \cap \mathcal{F}_T\)</span>. At every point it solves</p>
+<div class="arithmatex">\[
+\min_{N_p} \sum_{ij} \left| N_p^{ij} - K_p^{ij} \right| ,
+\]</div>
+<p>which gives the change <span class="arithmatex">\(\mu_p^{ij} = N_p^{ij} - K_p^{ij}\)</span> of every interferogram. In every region <span class="arithmatex">\(R\)</span> (a connected
+component of the points without the edges longer than <span class="arithmatex">\(4 \bar L\)</span>) every pair is shifted by the median <span class="arithmatex">\(\bar\mu_R^{ij}\)</span> of
+its <span class="arithmatex">\(\mu_p^{ij}\)</span>, because errors of spatial unwrapping shift whole regions; the points of regions of fewer than 30 points
+take their own <span class="arithmatex">\(\mu_p^{ij}\)</span>. A last solution at every point gives the whole cycles <span class="arithmatex">\(N_p^i\)</span> of the images and the phase
+relative to the reference image <span class="arithmatex">\(i_0\)</span>, <span class="arithmatex">\(\Phi_p^{i i_0} = \Phi_p^i - \Phi_p^{i_0}\)</span>. The result meets both families of
+constraints, but it is not necessarily the optimum of the ideal problem.</p>
+<h3 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>unknowns</th>
+<th>every term</th>
+<th>MCF</th>
+<th>constraints met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ideal 3D</td>
+<td><span class="arithmatex">\(N_p^i\)</span></td>
+<td>four unknowns</td>
+<td>no</td>
+<td>both</td>
+</tr>
+<tr>
+<td>every interferogram alone (<code>mcf-pc</code>)</td>
+<td><span class="arithmatex">\(K_p^{ij}\)</span>, independent per pair</td>
+<td>difference of two</td>
+<td>yes</td>
+<td>closure in space</td>
+</tr>
+<tr>
+<td>time step</td>
+<td><span class="arithmatex">\(n_{pq}^i\)</span>, independent per edge</td>
+<td>difference of two</td>
+<td>yes</td>
+<td>closure in time</td>
+</tr>
+<tr>
+<td>space step</td>
+<td><span class="arithmatex">\(K_p^{ij}\)</span>, relative to the time step</td>
+<td>difference of two</td>
+<td>yes</td>
+<td>closure in space</td>
+</tr>
+<tr>
+<td>closure correction</td>
+<td><span class="arithmatex">\(N_p^i\)</span>, independent per point</td>
+<td>difference of two</td>
+<td>yes</td>
+<td>both, not necessarily optimal</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example-a-residue-of-one-image">Example: a residue of one image<a class="headerlink" href="#example-a-residue-of-one-image" title="Permanent link">&para;</a></h2>
+<p>Let image <span class="arithmatex">\(i\)</span> be noisy in triangle <span class="arithmatex">\(\tau\)</span>, the only image with a residue there, the others smooth. Every pair with <span class="arithmatex">\(i\)</span>
+has <span class="arithmatex">\(r_\tau^{ij} = \pm 1\)</span>, and no edge has a residue in time. In <span class="arithmatex">\(T^*\)</span> the dual edges of the pairs of <span class="arithmatex">\(i\)</span> make a loop
+around image <span class="arithmatex">\(i\)</span>, so the residue line is a closed line at <span class="arithmatex">\(\tau\)</span> that goes once around image <span class="arithmatex">\(i\)</span> in <span class="arithmatex">\(T^*\)</span>.</p>
+<ul>
+<li><strong>Ideal solution</strong>: the surface of least cost is "a path <span class="arithmatex">\(\gamma\)</span> in <span class="arithmatex">\(S^*\)</span> from <span class="arithmatex">\(\tau\)</span>" x "this loop": every
+  interferogram with <span class="arithmatex">\(i\)</span> jumps on the same path <span class="arithmatex">\(\gamma\)</span>, and the loops still close.</li>
+<li><strong>Time step</strong>: the pairs with <span class="arithmatex">\(i\)</span> do not contradict each other, and the time step changes no gradient.</li>
+<li><strong>Space step</strong>: every <span class="arithmatex">\((ij)\)</span> has a residue in <span class="arithmatex">\(\tau\)</span> and chooses its own cut <span class="arithmatex">\(\gamma_j\)</span>. Where <span class="arithmatex">\(\gamma_j \neq \gamma_l\)</span>,
+  the loop <span class="arithmatex">\((ij) + (jl) - (il)\)</span> is one cycle off at the points between the two cuts, which is left to the closure
+  correction.</li>
+</ul>
+<h2 id="assumptions-and-limits">Assumptions and limits<a class="headerlink" href="#assumptions-and-limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The time step assumes that on every edge the cost weighted majority of the pairs has <span class="arithmatex">\(\left| \Phi_{pq}^{ij} \right| &lt; \pi\)</span>,
+  the Itoh condition in time. Where most pairs alias (long edges across gaps, steep deformation gradients, strong
+  atmosphere in one image), L1 follows the majority and changes the wrong ones.</li>
+<li>Changes of the form <span class="arithmatex">\(n_{pq}^i - n_{pq}^j\)</span> close every loop. If on an edge the true gradient of image <span class="arithmatex">\(i\)</span> relative to
+  every other image is one cycle more than the wrapped one, <span class="arithmatex">\(n = 0\)</span> costs nothing and the time step does not see the
+  error. If the error is on one edge, it leaves residues in the interferograms with <span class="arithmatex">\(i\)</span>, which the space step handles; if
+  it is consistent in space too (e.g. image <span class="arithmatex">\(i\)</span> one cycle off over a whole region), it is a surface without boundary,
+  adding it only adds cost, and the ideal problem does not correct it either. On the synthetic data of the workflow guide
+  0.4–9 % of the points without any misclosure were wrong: use the result together with a quality of the points such as
+  the temporal coherence.</li>
+<li>Short pairs constrain the long ones: the network needs enough short pairs with small gradients.</li>
+</ul>
+<h2 id="relation-to-the-original-emcf">Relation to the original EMCF<a class="headerlink" href="#relation-to-the-original-emcf" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The original paper (Pepe &amp; Lanari 2006) builds the network by a Delaunay triangulation of the images in the plane of
+  time and perpendicular baseline; the time step is an MCF on the dual of this triangulation, once per spatial edge, and
+  the space step starts from its result with one MCF per interferogram in the azimuth / range plane. moraine takes any
+  network of pairs (without the perpendicular baseline; the example pairs every image with the next three) and writes the
+  time step as a potential problem; on a planar triangulation both have the same optimum (decision 0020).</li>
+<li>The original paper unwraps multilooked interferograms. With <span class="arithmatex">\(\varphi_p^{ij}\)</span> the wrapped phase of the multilooked
+  interferogram <span class="arithmatex">\(ij\)</span> at point <span class="arithmatex">\(p\)</span>, the closure phase <span class="arithmatex">\(\mathcal{W}(\varphi_p^{ij} + \varphi_p^{jl} - \varphi_p^{il})\)</span> is in
+  general not 0, and the residues in time include noise. The interferograms of moraine are made of the phase linked
+  image phases: their closure phase is exactly 0 (modulo <span class="arithmatex">\(2\pi\)</span>), the residues in time
+  <span class="arithmatex">\(r_{pq}^\theta = -\sum_{ij \in \partial\theta} \sigma_\theta(ij)\, m_{pq}^{ij}\)</span> come from the wrapping of the gradients
+  only, and <span class="arithmatex">\(m_{pq}^{ij}\)</span> is computed directly from the image phases.</li>
+<li>Where loops are still open after the two steps, moraine uses the separate phase closure correction (decision 0021),
+  which also takes the results of unwrapping every interferogram alone.</li>
+</ul>
+<h2 id="in-moraine">In moraine<a class="headerlink" href="#in-moraine" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Commands: <code>image-pairs</code> makes the network of pairs, <code>emcf-pc</code> runs the time step and the space step,
+  <code>unwrap-correct-closure-pc</code> corrects by phase closure and gives the phase of every image; <code>mcf-pc</code> unwraps every
+  interferogram alone, <code>gamma-mcf-pt</code> with GAMMA's <code>mcf_pt</code>. Their arguments are in the
+  <a href="../../cli/pu/">command line reference</a>, how to run them and the expected results in
+  <a href="../../workflows/05_unwrap/">05 Phase unwrapping</a>.</li>
+<li>Code: <code>moraine/api/unwrap/emcf.py</code> (the two steps), <code>moraine/api/unwrap/closure.py</code> (the L1 potential problem on the
+  graph of pairs and the closure correction), <code>moraine/api/unwrap/mcf.py</code> (minimum cost flow on the triangulation of the
+  points).</li>
+<li>Decisions: <a href="../../decisions/0012-network-emcf-inversion/">0012</a> (redundant networks and EMCF),
+  <a href="../../decisions/0013-own-delaunay-and-mcf/">0013</a> (Delaunay triangulation and successive shortest path MCF),
+  <a href="../../decisions/0020-emcf-any-image-pair-network/">0020</a> (any network of pairs, the units of the two steps, the costs),
+  <a href="../../decisions/0021-closure-correction-by-regions/">0021</a> (closure correction by regions),
+  <a href="../../decisions/0022-closure-correction-outputs-phase-time-series/">0022</a> (the phase of every image as output).</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li>M. Costantini, "A novel phase unwrapping method based on network programming", IEEE Transactions on Geoscience and
+  Remote Sensing 36(3), 1998.</li>
+<li>M. Costantini, P. A. Rosen, "A generalized phase unwrapping approach for sparse data", IGARSS 1999.</li>
+<li>A. Pepe, R. Lanari, "On the extension of the minimum cost flow algorithm for phase unwrapping of multitemporal
+  differential SAR interferograms", IEEE Transactions on Geoscience and Remote Sensing 44(9), 2006.</li>
+<li>Z. Yunjun, H. Fattahi, F. Amelung, "Small baseline InSAR time series analysis: unwrapping error correction and noise
+  reduction", Computers &amp; Geosciences 133, 104331, 2019.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../tutorials/CampiFlegrei/10_export/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 10 Export">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                10 Export
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../development/" class="md-footer__link md-footer__link--next" aria-label="Next: Developing moraine">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Developing moraine
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      moraine is GPL-3.0-or-later; the deep learning models are CC BY-NC-SA 4.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/kanglcn/moraine" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://pypi.org/project/moraine/" target="_blank" rel="noopener" title="pypi.org" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/_markdown_exec_pyodide.js"></script>
+      
+        <script src="../../assets/js/fringes.js"></script>
+      
+        <script src="../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
