@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+The tutorial notebooks of Xinpu follow the present processing: `03_ds` links the phase in one step (`emperical_co_emi_temp_coh_pc`) without saving the coherence matrices, which took about 200 GB and 11 minutes more; `04_refine` estimates the DEM error relative to the neighbourhood with `pc_su_dem_error` instead of the plain temporal coherence and writes the same arrays as that of Campi Flegrei; `05_unwrap` unwraps the phase without this DEM error (`pc_ph_demcor`).
+
 The tutorial notebook `06_products` of Campi Flegrei is split like the pipelines: `06_troposphere`, `07_displacement`, `08_dem_error`, `09_velocity` and `10_export`, with new ones for the optional corrections, `06_tide` and `06_ionosphere`. New in them: drawing the reference area on a map, the stratified troposphere from the displacement (`pc_tropo_powerlaw`), the residuals of the images, the velocity in 3D over the terrain and saved as a picture, GACOS instead of ERA5, and the temporal coherence in the exported file. `04_refine` writes the longitude, latitude, height, look vector and temporal coherence of the refined points for them: run it again before the new notebooks
 
 The notebooks `Adaptive_Multilook` and `DS_Processing` run again: they imported a module that is gone and read a file that is not in the sample data. The other notebooks of `nbs/Tutorials/` say where the loaders of ISCE2 and GMTSAR and the optional corrections are described. A new test (`tests/test_notebooks.py`) checks every call of moraine in the notebooks against the code
