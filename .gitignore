@@ -2,6 +2,7 @@ _docs/
 token
 _proc/
 data/
+moraine_paper/
 
 *.bak
 .gitattributes
@@ -165,6 +166,7 @@ mydask.png
 !examples/*.toml
 scratch/
 nbs/Tutorials/**/*.geojson
+nbs/Tutorials/CLI/*/products/
 
 nbs/CLI/*.png
 moraine/dl_model/*.onnx
@@ -178,7 +180,7 @@ nbs/_deprecation/
 # local test output
 moraine_test/
 
-# the manual: pages generated at build time by docs/_scripts/refgen.py (decision 0032)
+# the manual: pages generated at build time by docs/_scripts/refgen.py (decision 0037)
 docs/cli/*.md
 !docs/cli/index.md
 !docs/cli/index.zh.md
