@@ -72,6 +72,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0062](0062-flattening-from-the-orbits.md) | The phase of the flat earth and the topography is computed from the orbits by moraine | Accepted |
 | [0063](0063-load-gmtsar-stacks.md) | Stacks of GMTSAR: one subswath of Sentinel-1, coordinates interpolated between the posts of its DEM | Accepted |
 | [0064](0064-join-gmtsar-subswaths.md) | Neighbouring subswaths of GMTSAR are joined when they are loaded, with one seam for all images | Accepted |
+| [0065](0065-gamma-look-vector-and-baselines-from-the-orbits.md) | The look vector and the scene centre baselines of GAMMA stacks are computed from the orbits | Accepted |
 
 ## Writing a record
 

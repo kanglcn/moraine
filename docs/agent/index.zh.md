@@ -29,7 +29,7 @@ moraine 的设计目标之一是让 AI 编程 agent 替你运行它：仓库里�
 <div class="mo-avatar">AI</div>
 <div class="mo-bubble" markdown>
 我读了 `AGENTS.md`、第一个工作流的指南（`docs/workflows/01_load.md`）和数据集说明（`data/CampiFlegrei/README.md`）：
-92 景，参考影像 20200707，地理编码文件前缀 20200707，GAMMA 在 PATH 上（`which base_calc`）。我用一块 GPU
+92 景，参考影像 20200707，地理编码文件前缀 20200707，GAMMA 在 PATH 上（`which pt2geo`）。我用一块 GPU
 （`CUDA_VISIBLE_DEVICES=1`）和 `examples/` 里经过验证的 pipeline，按顺序运行。
 
 **1. 载入 GAMMA 结果**
