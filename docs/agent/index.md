@@ -32,7 +32,7 @@ directory `manual_demo/campi`. Tell me what you see.
 <div class="mo-bubble" markdown>
 I read `AGENTS.md`, the guide of the first workflow (`docs/workflows/01_load.md`) and the description of the data
 set (`data/CampiFlegrei/README.md`): 92 dates, reference 20200707, the geocoding files are prefixed 20200707, and
-GAMMA is on the PATH (`which base_calc`). I use one GPU (`CUDA_VISIBLE_DEVICES=1`) and the verified pipelines of
+GAMMA is on the PATH (`which pt2geo`). I use one GPU (`CUDA_VISIBLE_DEVICES=1`) and the verified pipelines of
 `examples/`, in order.
 
 **1. Load the GAMMA results**

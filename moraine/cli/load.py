@@ -6,7 +6,6 @@ __all__ = ['load_gamma_flatten_rslc', 'load_gamma_lat_lon_hgt', 'load_gamma_look
 
 from pathlib import Path
 import functools
-import tempfile
 import os
 import logging
 import math
@@ -19,7 +18,7 @@ from scipy.constants import speed_of_light
 
 from ..api.utils_.gamma_io import read_gamma_image, read_gamma_plist
 from ..api.utils_.chunk import all_chunk_slices
-from ..api.utils_.orbit import bperp as _bperp, slant_range, _flatten, _ground_speed, _seen_from
+from ..api.utils_.orbit import bperp as _bperp, look_vector as _look_vector, slant_range, _flatten, _ground_speed, _seen_from
 from .logging import mc_logger
 from .executor import Executor, Chunk
 from .utils_ import ArgumentError, write_toml
@@ -292,76 +291,70 @@ def load_gamma_lat_lon_hgt(diff_par:str,
     logger.info('write done.')
 
 @mc_logger
-def load_gamma_look_vector(theta:str,
-                           phi:str,
-                           lt:str,
-                           rslc_par:str,
-                           dem_par:str,
-                           scratch_dir:str,
+def load_gamma_look_vector(rslc_par:str,
+                           lat_zarr:str,
+                           lon_zarr:str,
+                           hgt_zarr:str,
                            theta_zarr:str,
                            phi_zarr:str,
-                           chunks:tuple[int,int]=(1000,1000),
+                           chunks:tuple[int,int]=None,
+                           cuda:bool=False,
+                           processes=None,
+                           n_workers=None,
+                           threads_per_worker=None,
                           ):
-    """Look vector (elevation and orientation angle) of every pixel in radar geometry, from that in map geometry.
-    The two inputs are made by the GAMMA program `look_vector`.
-    Angles with an absolute value below 1e-30 (GAMMA's no data) are replaced with nan.
+    """Look vector (elevation and orientation angle) of every pixel, from the orbit of the reference image.
 
     Parameters
     ----------
-    theta : str
-        input: elevation angle in map geometry (GAMMA lv_theta)
-    phi : str
-        input: orientation angle in map geometry (GAMMA lv_phi)
-    lt : str
-        input: lookup table (GAMMA lt_fine)
     rslc_par : str
-        input: par file of the reference rslc
-    dem_par : str
-        input: DEM par file
-    scratch_dir : str
-        directory for the intermediate files of GAMMA, kept
+        input: par file of the reference rslc, with its orbit state vectors
+    lat_zarr : str
+        input: latitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    lon_zarr : str
+        input: longitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    hgt_zarr : str
+        input: height of the pixels above the WGS84 ellipsoid, meters, shape (nlines, width), float32
+        (`load-gamma-lat-lon-hgt`)
     theta_zarr : str
-        output: elevation angle of the look vector in radians, shape (nlines, width), float32
+        output: elevation angle of the look vector (from the pixel to the satellite when it sees the pixel, zero Doppler)
+        above the horizontal, radians, shape (nlines, width), float32, chunks `chunks`; nan where the latitude, longitude
+        or height is nan or the pixel is not seen within the times of the orbit
     phi_zarr : str
-        output: orientation angle of the look vector in radians, shape (nlines, width), float32
-    chunks : tuple[int, int], default: (1000, 1000)
-        (azimuth, range) chunk size of the outputs
+        output: orientation angle of the look vector, radians counterclockwise from east, -pi .. pi, shape, dtype, chunks
+        and nan like `theta_zarr`
+    chunks : tuple[int, int], optional
+        data processing chunk size, same as `lat_zarr` by default
+    cuda : bool, default: False
+        if use cuda for processing, false by default
+    processes : optional
+        use processes (True) or threads (False) for the workers, only for cpu processing. Default: False
+    n_workers : optional
+        number of workers. Default: 1 for cpu, one per GPU for cuda
+    threads_per_worker : optional
+        tasks a worker runs at the same time. Default: 1
     """
     logger = logging.getLogger(__name__)
-    geo_width = _geo_width_nlines(dem_par)[0]
-    rdc_width, rdc_nlines = _rdc_width_nlines(rslc_par)
-    logger.info(f'image shape: ({rdc_nlines},{rdc_width})')
-
-    theta_data = zarr.open(theta_zarr,mode='w',shape=(rdc_nlines,rdc_width),chunks = chunks, dtype=np.float32)
-    phi_data = zarr.open(phi_zarr,mode='w',shape=(rdc_nlines,rdc_width),chunks = chunks, dtype=np.float32)
-
-    scratch_dir = Path(scratch_dir)
-    scratch_dir.mkdir(parents=True, exist_ok=True)
-
-    theta_rdc = scratch_dir/'theta_rdc'
-    command = f'geocode {lt} {theta} {geo_width} {str(theta_rdc)} {rdc_width} {rdc_nlines} >> {scratch_dir/"gamma.log"}'
-    if theta_rdc.exists():
-        logger.info(f'{theta_rdc} exists. skip running {command}')
-    else:
-        logger.info('run gamma command to generate elevation angle in range doppler coordinate:')
-        logger.info('run command: ' + command)
-        os.system(command)
-        logger.info('gamma command finished.')
-    logger.info('writing data.')
-    theta_data[:] = read_gamma_image(theta_rdc,rdc_width,dtype='float')
-
-    phi_rdc = scratch_dir/'phi_rdc'
-    command = f'geocode {lt} {phi} {geo_width} {str(phi_rdc)} {rdc_width} {rdc_nlines} >> {scratch_dir/"gamma.log"}'
-    if phi_rdc.exists():
-        logger.info(f'{phi_rdc} exists. skip running {command}')
-    else:
-        logger.info('run gamma command to generate orientation angle in range doppler coordinate:')
-        logger.info('run command: ' + command)
-        os.system(command)
-        logger.info('gamma command finished.')
-    logger.info('writing data.')
-    phi_data[:] = read_gamma_image(phi_rdc,rdc_width,dtype='float')
-    logger.info('Done.')
+    orbit_time, orbit_pos, orbit_vel = _read_gamma_orbit(rslc_par)
+    width, nlines = _rdc_width_nlines(rslc_par)
+    nlines, width = _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, (nlines, width))
+    if chunks is None: chunks = zarr.open(lat_zarr, mode='r').chunks
+    chunks = tuple(chunks)
+    for path in (theta_zarr, phi_zarr):
+        out = zarr.open(path, mode='w', shape=(nlines, width), dtype=np.float32, chunks=chunks)
+        logger.zarr_info(path, out)
+    # one task per chunk: the coordinates of its pixels in, their two angles out
+    tasks = [([Chunk(lon_zarr, sl), Chunk(lat_zarr, sl), Chunk(hgt_zarr, sl)], [Chunk(theta_zarr, sl), Chunk(phi_zarr, sl)])
+             for sl in all_chunk_slices((nlines, width), chunks)]
+    logger.info(f'look vector of {len(tasks)} chunks of {chunks}, {len(orbit_time)} state vectors')
+    with Executor(cuda=cuda, n_workers=n_workers, threads_per_worker=threads_per_worker, processes=processes) as ex:
+        ex.map_chunks(_look_vector, tasks, desc='look vector', orbit_time=orbit_time, orbit_pos=orbit_pos,
+                      orbit_vel=orbit_vel)
+    c = (nlines//2, width//2)
+    theta, phi = (float(zarr.open(path, mode='r')[c]) for path in (theta_zarr, phi_zarr))
+    logger.info(f'look vector at the scene centre {c}: elevation {math.degrees(theta):.3f}, orientation '
+                f'{math.degrees(phi):.3f} degrees')
+    logger.info('done.')
 
 @mc_logger
 def load_gamma_range(rslc_par:str,
@@ -436,9 +429,12 @@ def _write_metadata(meta_file, dates, ref, orbits, first, point, wavelength, ran
 def load_gamma_metadata(rslc_dir:str,
                         dem_par:str,
                         reference:str,
+                        lat_zarr:str,
+                        lon_zarr:str,
+                        hgt_zarr:str,
                         meta_file:str,
                         ):
-    """Metadata of the stack (dates, wavelength, pixel spacings, extent) as a toml file.
+    """Metadata of the stack (dates, wavelength, pixel spacings, extent, baselines) as a toml file.
 
     Parameters
     ----------
@@ -448,13 +444,21 @@ def load_gamma_metadata(rslc_dir:str,
         input: DEM par file
     reference : str
         reference date, one of the dates of the images in `rslc_dir`, e.g. '20200202'
+    lat_zarr : str
+        input: latitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    lon_zarr : str
+        input: longitude of the pixels (WGS84), degrees, shape (nlines, width), float64 (`load-gamma-lat-lon-hgt`)
+    hgt_zarr : str
+        input: height of the pixels above the WGS84 ellipsoid, meters, shape (nlines, width), float32
+        (`load-gamma-lat-lon-hgt`)
     meta_file : str
         output: toml file with `dates`, the date of every image (YYYYMMDD, from the file names), nimages strings in
         date order; `times`, the time of the centre line of every image (UTC, to the microsecond), nimages date-times
         in the order of `dates`; `radar_wavelength`, `range_pixel_spacing` and `azimuth_pixel_spacing` (m) of the
         reference image; `lonlat_bbox` (degrees) and `merca_bbox` (web mercator, m) of the DEM, [west, south, east,
         north]; `perpendicular_baseline`, that of every image relative to the reference image at the scene centre
-        (m), nimages values in the order of `dates`
+        (m), nimages values in the order of `dates`: the value of `load-gamma-bperp` at the pixel of the centre line
+        with coordinates that is nearest to the centre sample
     """
     meta = dict()
     rslc_dir = Path(rslc_dir)
@@ -463,12 +467,15 @@ def load_gamma_metadata(rslc_dir:str,
     dates = [par_file.name[:8] for par_file in par_files]
     if reference not in dates:
         raise ArgumentError(f'reference {reference} is not a date of {rslc_dir}')
+    ref = dates.index(reference)
+    width, nlines = _rdc_width_nlines(par_files[ref])
+    _coordinates_shape(lat_zarr, lon_zarr, hgt_zarr, (nlines, width))
     times = [_read_gamma_center_time(par_file) for par_file in par_files]
     meta['dates'] = dates
     meta['times'] = times
 
     logger.info('fetching slc related metadata.')
-    par = _read_gamma_par(rslc_dir/(reference+'.rslc.par'))
+    par = _read_gamma_par(par_files[ref])
     meta['radar_wavelength'] = speed_of_light/float(par['radar_frequency'][0])
     meta['range_pixel_spacing'] = float(par['range_pixel_spacing'][0])
     meta['azimuth_pixel_spacing'] = float(par['azimuth_pixel_spacing'][0])
@@ -482,28 +489,18 @@ def load_gamma_metadata(rslc_dir:str,
     meta['lonlat_bbox'] = lonlat_bbox
     meta['merca_bbox'] = _merca_bbox(lonlat_bbox)
 
-    with tempfile.TemporaryDirectory() as temp_dir:        
-        temp_dir = Path(temp_dir)
-        slc_tab = temp_dir/'slc_tab'
-        bperp = temp_dir/'bperp'
-        itab = temp_dir/'itab'
-
-        tab_content = ''
-        for date in dates:
-            tab_content += str(rslc_dir/(date+'.rslc'))
-            tab_content += '      '
-            tab_content += str(rslc_dir/(date+'.rslc.par'))
-            tab_content += '\n'
-        slc_tab.write_text(tab_content)
-
-        logger.info('Run gamma command to calculate baseline:')
-        command = f"base_calc {str(slc_tab)} {str(rslc_dir/(reference+'.rslc.par'))} {str(bperp)} {str(itab)} - > {temp_dir/'log'}"
-        logger.info('run command: ' + command)
-        os.system(command)
-        logger.info('gamma command finished.')
-        base = np.loadtxt(bperp, usecols=3, ndmin=1).astype(np.float32)   # column 4: B_perp (m)
-
-    meta['perpendicular_baseline'] = base
+    # scene centre: the pixel with coordinates nearest to the centre sample on the centre line, as for GMTSAR
+    y = nlines//2
+    lon, lat, hgt = (zarr.open(path, mode='r')[y] for path in (lon_zarr, lat_zarr, hgt_zarr))
+    valid = np.flatnonzero(np.isfinite(lon) & np.isfinite(lat) & np.isfinite(hgt))
+    if len(valid) == 0:
+        raise ValueError(f'no pixel of the centre line (line {y}) has coordinates')
+    x = int(valid[np.argmin(abs(valid - width//2))])
+    point = float(lon[x]), float(lat[x]), float(hgt[x])
+    logger.info(f'scene centre: line {y}, sample {x}, longitude {point[0]:.5f}, latitude {point[1]:.5f}, height '
+                f'{point[2]:.1f} m')
+    orbits = _stacked_orbits(dates, par_files)
+    meta['perpendicular_baseline'] = _bperp(*(np.array([v]) for v in point), *orbits, ref)[0]
 
     Path(meta_file).parent.mkdir(parents=True, exist_ok=True)
     a = write_toml(meta_file, meta)
@@ -529,6 +526,15 @@ def _read_gamma_orbit(par):
         raise ValueError(f'{par}: incomplete orbit state vectors')
     return (t0 + dt*np.arange(n), np.array([pos[k] for k in range(1, n+1)]),
             np.array([vel[k] for k in range(1, n+1)]))
+
+def _stacked_orbits(dates, pars):
+    """(orbit_time, orbit_pos, orbit_vel) of `moraine.api.utils_.orbit.bperp` from the par files of the images, shapes
+    (nimages, n), (nimages, n, 3), (nimages, n, 3); the images must have the same number n of state vectors"""
+    orbits = [_read_gamma_orbit(par) for par in pars]
+    n_sv = {date: len(t) for date, (t, _, _) in zip(dates, orbits)}
+    if len(set(n_sv.values())) != 1:
+        raise ValueError(f'the images have different numbers of orbit state vectors: {n_sv}')
+    return tuple(np.stack(a) for a in zip(*orbits))
 
 def _bperp_zarr(orbits, ref, lat_zarr, lon_zarr, hgt_zarr, bperp_zarr, shape, chunks, cuda, processes, n_workers,
                 threads_per_worker):
@@ -603,11 +609,7 @@ def load_gamma_bperp(rslc_dir:str,
     if reference not in dates:
         raise ArgumentError(f'reference {reference} is not a date of {rslc_dir}')
     ref = dates.index(reference)
-    orbits = [_read_gamma_orbit(par) for par in pars]
-    n_sv = {date: len(t) for date, (t, _, _) in zip(dates, orbits)}
-    if len(set(n_sv.values())) != 1:
-        raise ValueError(f'the images have different numbers of orbit state vectors: {n_sv}')
-    orbit_time, orbit_pos, orbit_vel = (np.stack(a) for a in zip(*orbits))
+    orbit_time, orbit_pos, orbit_vel = _stacked_orbits(dates, pars)
     nimages = len(dates)
     logger.info(f'number of images: {nimages}, reference: {reference}, state vectors per image: {orbit_time.shape[1]}')
 

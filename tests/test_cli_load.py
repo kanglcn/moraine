@@ -18,8 +18,19 @@ NLINES, WIDTH, NIMAGES, REF = 2500, 1834, 17, '20220620'
 
 @pytest.fixture(scope='module')
 def gamma():
-    need_gamma('base_calc', 'geocode', 'phase_sim_orb', 'create_offset')
+    need_gamma('mkgrid', 'pt2geo', 'base_calc', 'geocode', 'phase_sim_orb', 'create_offset')
     return data_path('gamma')
+
+
+@pytest.fixture(scope='module')
+def coordinates(gamma, tmp_path_factory):
+    """lat / lon / hgt rasters of the sample (load-gamma-lat-lon-hgt), made once for the tests of this module"""
+    tmp_path, g = tmp_path_factory.mktemp('coordinates'), gamma / 'geocoding'
+    rasters = [str(tmp_path / f) for f in ('lat.zarr', 'lon.zarr', 'hgt.zarr')]
+    mc.load_gamma_lat_lon_hgt(str(g / '20210802.diff_par'), str(gamma / 'rslc' / f'{REF}.rslc.par'),
+                              str(gamma / 'DEM' / 'dem_seg_par'), str(g / '20210802.hgt'), str(tmp_path / 'scratch'),
+                              *rasters)
+    return rasters
 
 
 def test_load_gamma_range(gamma, tmp_path):
@@ -29,9 +40,9 @@ def test_load_gamma_range(gamma, tmp_path):
     assert np.all(np.diff(r, axis=1) > 0)          # slant range increases with the range index
 
 
-def test_load_gamma_metadata(gamma, tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)   # base_calc writes base.out / base_calc.log to the working directory
-    mc.load_gamma_metadata(str(gamma / 'rslc'), str(gamma / 'DEM' / 'dem_seg_par'), REF, str(tmp_path / 'meta.toml'))
+def test_load_gamma_metadata(gamma, coordinates, tmp_path):
+    mc.load_gamma_metadata(str(gamma / 'rslc'), str(gamma / 'DEM' / 'dem_seg_par'), REF, *coordinates,
+                           str(tmp_path / 'meta.toml'))
     meta = tomllib.loads((tmp_path / 'meta.toml').read_text())   # standard TOML: the times are date-times
     assert len(meta['dates']) == NIMAGES
     assert REF in meta['dates']
@@ -85,13 +96,31 @@ def test_load_gamma_lat_lon_hgt(gamma, tmp_path):
     assert np.nanmin(lat) >= -90 and np.nanmax(lat) <= 90 and np.nanmin(lon) >= -180 and np.nanmax(lon) <= 360
 
 
-def test_load_gamma_look_vector(gamma, tmp_path):
+def test_load_gamma_look_vector(gamma, coordinates, tmp_path):
+    """The look vector is that of GAMMA (`look_vector` in map geometry, `geocode` to radar geometry) from the same
+    orbit. GAMMA's files of the sample are of 20210802, the date of the geocoding, so the par file of 20210802 is given
+    here: 0.0083 mrad (elevation) and 0.0013 mrad (orientation) apart in the median, 0.14 and 0.014 mrad at 99 %, the
+    most on steep slopes, where `geocode` interpolates between posts of the DEM of very different heights. From the
+    orbit of the reference (20220620, B_perp 97.6 m away) the elevation is 0.12 mrad larger in the median. It is nan
+    where the coordinates are."""
+    from moraine.api.utils_.gamma_io import read_gamma_image
+    from moraine.cli.load import _geo_width_nlines
     g = gamma / 'geocoding'
     out = [str(tmp_path / f) for f in ('theta.zarr', 'phi.zarr')]
-    mc.load_gamma_look_vector(str(g / '20210802.lv_theta'), str(g / '20210802.lv_phi'), str(g / '20210802.lt_fine'),
-                              str(gamma / 'rslc' / f'{REF}.rslc.par'), str(gamma / 'DEM' / 'dem_seg_par'),
-                              str(tmp_path / 'scratch'), *out)
-    assert zarr.open(out[0], mode='r').shape == zarr.open(out[1], mode='r').shape == (NLINES, WIDTH)
+    mc.load_gamma_look_vector(str(gamma / 'rslc' / '20210802.rslc.par'), *coordinates, *out)
+    geo_width = _geo_width_nlines(gamma / 'DEM' / 'dem_seg_par')[0]
+    no_coordinates = np.isnan(zarr.open(coordinates[0], mode='r')[:])
+    for name, path, p50, p99 in (('lv_theta', out[0], 0.02e-3, 0.2e-3), ('lv_phi', out[1], 0.005e-3, 0.03e-3)):
+        z = zarr.open(path, mode='r')
+        assert z.shape == (NLINES, WIDTH) and z.dtype == np.float32
+        new = z[:]
+        np.testing.assert_array_equal(np.isnan(new), no_coordinates)
+        assert os.system(f'geocode {g / f"20210802.lt_fine"} {g / f"20210802.{name}"} {geo_width} {tmp_path / name} '
+                         f'{WIDTH} {NLINES} > {tmp_path / "gamma.log"} 2>&1') == 0
+        d = np.abs(new - read_gamma_image(str(tmp_path / name), WIDTH, dtype='float'))
+        d = d[np.isfinite(d)]
+        assert d.size > 0.9*new.size
+        assert np.median(d) < p50 and np.percentile(d, 99) < p99, (name, np.median(d), np.percentile(d, 99))
 
 
 @pytest.mark.slow
@@ -235,6 +264,65 @@ def test_load_gamma_bperp_errors(tmp_path):
         mc.load_gamma_bperp(str(rslc_dir), '20200113', *rasters, str(other / 'b.zarr'))
 
 
+def test_load_gamma_look_vector_synthetic(tmp_path, gpu):
+    """the look vector of every pixel from the orbit of the par file, nan where a pixel has no coordinates"""
+    from moraine.api.utils_.orbit import look_vector
+    rslc_dir, rasters, orbits = _synthetic_gamma(tmp_path)
+    out = [str(tmp_path / f) for f in ('theta.zarr', 'phi.zarr')]
+    mc.load_gamma_look_vector(str(rslc_dir / '20200113.rslc.par'), *rasters, *out, cuda=gpu)
+    lat, lon, hgt = (zarr.open(r, mode='r')[:] for r in rasters)
+    for z, expected in zip((zarr.open(o, mode='r') for o in out), look_vector(lon, lat, hgt, *orbits[1])):
+        assert z.shape == (_NL, _W) and z.chunks == (8, 16) and z.dtype == np.float32
+        np.testing.assert_array_equal(np.isnan(z[:]), np.isnan(lat))
+        np.testing.assert_allclose(z[:], expected.astype(np.float32), rtol=0, atol=1e-6 if gpu else 0)
+    theta = zarr.open(out[0], mode='r')[:]
+    assert np.nanmin(theta) > 0.5 and np.nanmax(theta) < np.pi/2     # the satellite is up, at x > the points
+    zarr.open(str(tmp_path / 'bad.zarr'), mode='w', shape=(3, 3), dtype=np.float32)
+    with pytest.raises(ArgumentError, match=r'hgt_zarr .* has the shape \(3, 3\), the images \(20, 30\)'):
+        mc.load_gamma_look_vector(str(rslc_dir / '20200113.rslc.par'), *rasters[:2], str(tmp_path / 'bad.zarr'), *out)
+
+
+def _synthetic_metadata(rslc_dir, tmp_path):
+    """add what load-gamma-metadata reads to the par files of `_synthetic_gamma`, and write a DEM par file"""
+    for par in rslc_dir.glob('*.rslc.par'):
+        par.write_text(par.read_text() + f'date:  {par.name[:4]} {par.name[4:6]} {par.name[6:8]}\n'
+                                         'center_time:  18743.925965   s\nrange_pixel_spacing:  2.3   m\n'
+                                         'azimuth_pixel_spacing:  14.0   m\n')
+    dem_par = tmp_path / 'dem_par'
+    dem_par.write_text('width:  100\nnlines:  50\ncorner_lat:  0.6   decimal degrees\n'
+                       'corner_lon:  2.9   decimal degrees\npost_lat:  -0.025   decimal degrees\n'
+                       'post_lon:  0.025   decimal degrees\n')
+    return str(dem_par)
+
+
+def test_load_gamma_metadata_baseline(tmp_path):
+    """`perpendicular_baseline` is that of every image at the scene centre: the pixel of the centre line with
+    coordinates nearest to the centre sample"""
+    from moraine.api.utils_.orbit import bperp
+    rslc_dir, rasters, orbits = _synthetic_gamma(tmp_path)
+    dem_par = _synthetic_metadata(rslc_dir, tmp_path)
+    lat, lon, hgt = (zarr.open(r, mode='r')[:] for r in rasters)
+    t, pos, vel = (np.stack(a) for a in zip(*orbits))
+    meta = tmp_path / 'meta.toml'
+    for gap, x in ((None, _W//2), ((14, 17), 13), ((15, 17), 14)):   # centre sample 15 or the nearest with coordinates
+        if gap is not None:
+            lat = zarr.open(rasters[0], mode='r')[:]
+            lat[_NL//2, gap[0]:gap[1]] = np.nan
+            write_zarr(tmp_path / 'lat_gap.zarr', lat, (8, 16))
+        coordinates = [rasters[0] if gap is None else str(tmp_path / 'lat_gap.zarr'), *rasters[1:]]
+        mc.load_gamma_metadata(str(rslc_dir), dem_par, '20200113', *coordinates, str(meta))
+        base = np.array(tomllib.loads(meta.read_text())['perpendicular_baseline'])
+        y = _NL//2
+        expected = bperp(lon[y, x:x+1], lat[y, x:x+1], hgt[y, x:x+1], t, pos, vel, ref=1)[0]
+        np.testing.assert_allclose(base, expected, rtol=0, atol=1e-9)
+        assert base[1] == 0 and np.abs(base[[0, 2]]).min() > 10
+    lat[_NL//2] = np.nan
+    write_zarr(tmp_path / 'lat_gap.zarr', lat, (8, 16))
+    with pytest.raises(ValueError, match='no pixel of the centre line'):
+        mc.load_gamma_metadata(str(rslc_dir), dem_par, '20200113', str(tmp_path / 'lat_gap.zarr'), *rasters[1:],
+                               str(meta))
+
+
 def test_reference_date_is_checked(tmp_path, capsys, monkeypatch):
     """load-gamma-flatten-rslc and load-gamma-metadata check that `reference` is a date of the images in `rslc_dir`,
     as load-gamma-bperp does, before they read the par files, run GAMMA or write anything: "reference 2020-01-13 is not
@@ -252,33 +340,38 @@ def test_reference_date_is_checked(tmp_path, capsys, monkeypatch):
         with pytest.raises(ArgumentError, match=f'^{error}$'):
             mc.load_gamma_flatten_rslc(str(rslc_dir), reference, *rasters, str(rslc))
         with pytest.raises(ArgumentError, match=f'^{error}$'):
-            mc.load_gamma_metadata(str(rslc_dir), str(tmp_path / 'dem_par'), reference, str(meta))
-        for argv in (['load-gamma-flatten-rslc', *(a for n, r in zip(('lat', 'lon', 'hgt'), rasters) for a in (f'--{n}_zarr', r)),
-                      '--rslc', str(rslc)],
-                     ['load-gamma-metadata', '--dem_par', str(tmp_path / 'dem_par'), '--meta_file', str(meta)]):
+            mc.load_gamma_metadata(str(rslc_dir), str(tmp_path / 'dem_par'), reference, *rasters, str(meta))
+        coordinates = [a for n, r in zip(('lat', 'lon', 'hgt'), rasters) for a in (f'--{n}_zarr', r)]
+        for argv in (['load-gamma-flatten-rslc', *coordinates, '--rslc', str(rslc)],
+                     ['load-gamma-metadata', '--dem_par', str(tmp_path / 'dem_par'), *coordinates, '--meta_file', str(meta)]):
             assert main([*argv, '--rslc_dir', str(rslc_dir), '--reference', reference, '--json', '-q']) == 2, argv
             assert json_out(capsys) == {'version': 1, 'ok': False, 'error': error}
         assert not rslc.exists() and not meta.parent.exists()
 
 
-def test_load_gamma_bperp(gamma, tmp_path, monkeypatch):
+def test_load_gamma_bperp(gamma, coordinates, tmp_path, monkeypatch):
     """At the scene centre the perpendicular baselines are close to those of GAMMA's base_calc: same images, order,
     reference and sign. base_calc gives a scene centre model (3 cm from the exact baseline on the ellipsoid on this
     sample, whose state vectors are 60 s apart), and the centre pixel is 380 m above the ellipsoid, where the baseline
-    differs by B_par h / (R sin(incidence)), another 6 cm."""
+    differs by B_par h / (R sin(incidence)), another 6 cm. `perpendicular_baseline` of the metadata is the baseline
+    at the centre pixel."""
+    from moraine.cli.load import _fetch_slc_par_date
     monkeypatch.chdir(tmp_path)   # base_calc writes base.out / base_calc.log to the working directory
-    g = gamma / 'geocoding'
-    rasters = [str(tmp_path / f) for f in ('lat.zarr', 'lon.zarr', 'hgt.zarr')]
-    mc.load_gamma_lat_lon_hgt(str(g / '20210802.diff_par'), str(gamma / 'rslc' / f'{REF}.rslc.par'),
-                              str(gamma / 'DEM' / 'dem_seg_par'), str(g / '20210802.hgt'), str(tmp_path / 'scratch'),
-                              *rasters)
-    mc.load_gamma_bperp(str(gamma / 'rslc'), REF, *rasters, str(tmp_path / 'bperp.zarr'))
-    mc.load_gamma_metadata(str(gamma / 'rslc'), str(gamma / 'DEM' / 'dem_seg_par'), REF, str(tmp_path / 'meta.toml'))
+    mc.load_gamma_bperp(str(gamma / 'rslc'), REF, *coordinates, str(tmp_path / 'bperp.zarr'))
+    mc.load_gamma_metadata(str(gamma / 'rslc'), str(gamma / 'DEM' / 'dem_seg_par'), REF, *coordinates,
+                           str(tmp_path / 'meta.toml'))
     out = zarr.open(str(tmp_path / 'bperp.zarr'), mode='r')
     assert out.shape == (NLINES, WIDTH, NIMAGES)
     centre = out[NLINES//2, WIDTH//2]
+    assert np.isfinite(centre).all()
+    _, rslcs, pars = _fetch_slc_par_date(gamma / 'rslc')
+    (tmp_path / 'slc_tab').write_text(''.join(f'{r}  {p}\n' for r, p in zip(rslcs, pars)))
+    assert os.system(f'base_calc {tmp_path / "slc_tab"} {gamma / "rslc" / f"{REF}.rslc.par"} {tmp_path / "base"} '
+                     f'{tmp_path / "itab"} - > {tmp_path / "gamma.log"} 2>&1') == 0
+    base_calc = np.loadtxt(tmp_path / 'base', usecols=3, ndmin=1)          # column 4: B_perp (m)
+    np.testing.assert_allclose(centre, base_calc, rtol=0, atol=0.2)
     base = np.array(tomllib.loads((tmp_path / 'meta.toml').read_text())['perpendicular_baseline'])
-    np.testing.assert_allclose(centre, base, rtol=0, atol=0.2)
+    np.testing.assert_allclose(base, centre, rtol=0, atol=1e-5)
 
 
 @pytest.fixture(scope='module')
@@ -362,21 +455,19 @@ def test_dem_error_phase_sim_orb(gamma, sim_500):
     rslc_j exp(i sim_j), sim_j from the DEM (`load-gamma-flatten-rslc`, as by phase_sim_orb), so a scatterer dh above the
     DEM shifts the phase of image j relative to the reference of the co-registration by -(sim_j(h + dh) - sim_j(h)).
     `pc_disp` of that phase must be c_j dh, c_j = 1000 B_perp / (R cos(theta)) mm per m (0 for the reference) with
-    the slant range R of the reference and the elevation theta of the look vector of the 01 step. They agree to 6e-5
-    (median; R is the range of the reference, not of image j) and 1.3e-3 at most (theta interpolated from the map
-    geometry); a wrong sign gives -2."""
+    the slant range R of the reference and the elevation theta of the look vector of the 01 step. They agree to 2.8e-4
+    at all pixels: R is the range of the reference, not that of image j, which differs by the parallel baseline (2.75e-4
+    of R for the image with the longest baseline of the sample); a wrong sign gives -2."""
     import moraine as mr
     from moraine.api.ts import _mm_per_m
-    s, g = sim_500, gamma / 'geocoding'
+    s = sim_500
     mc.load_gamma_range(str(s.ref_par), str(s.tmp / 'range.zarr'))
-    mc.load_gamma_look_vector(str(g / '20210802.lv_theta'), str(g / '20210802.lv_phi'), str(g / '20210802.lt_fine'),
-                              str(s.ref_par), str(gamma / 'DEM' / 'dem_seg_par'), str(s.tmp / 'scratch_lv'),
-                              str(s.tmp / 'theta.zarr'), str(s.tmp / 'phi.zarr'))
+    mc.load_gamma_look_vector(str(s.ref_par), *s.rasters, str(s.tmp / 'theta.zarr'), str(s.tmp / 'phi.zarr'))
     slant_range, theta = (zarr.open(str(s.tmp / f), mode='r')[:][s.pixels] for f in ('range.zarr', 'theta.zarr'))
-    ok = np.isfinite(theta)                       # nan outside the lookup table (3 % of the image)
+    ok = np.isfinite(theta)                       # nan where a pixel has no coordinates
     assert ok.sum() > 250
     shift = -(s.sims[1] - s.sims[0])[s.pixels] / 1000               # radians per meter above the DEM
     disp = mr.pc_disp(shift, s.lam).astype(np.float64)               # mm per meter
     c = _mm_per_m(s.bj[s.pixels], slant_range, theta)
     rel = ((disp - c) / np.abs(c))[ok]
-    assert abs(np.median(rel)) < 2e-4 and np.abs(rel).max() < 5e-3, (np.median(rel), np.abs(rel).max())
+    assert np.abs(rel).max() < 2.8e-4, (np.median(rel), np.abs(rel).max())

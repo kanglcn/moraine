@@ -1,5 +1,5 @@
 # Load GAMMA results into zarr (tutorial: nbs/Tutorials/CLI/{Xinpu,CampiFlegrei}/01_load.ipynb).
-# Needs the GAMMA software on PATH.
+# Needs the GAMMA software on PATH (mkgrid and pt2geo, for the coordinates of the pixels).
 #
 #   moraine run examples/01_load.toml --workdir WORK --var gamma=/path/to/gamma --var reference=20200707 --var geo=20200707
 #
@@ -9,7 +9,7 @@
 [vars]
 gamma = "/path/to/gamma"          # directory with rslc/, geocoding/ and DEM/
 reference = "20200707"            # reference date of the flattened rslc stack
-geo = "20200707"                  # date prefix of the geocoding files (hgt, diff_par, lt_fine, lv_theta, lv_phi)
+geo = "20200707"                  # date prefix of the geocoding files (hgt, diff_par)
 
 [[step]]
 name = "lat_lon_hgt"
@@ -44,14 +44,12 @@ hgt_zarr = "raw/hgt.zarr"
 bperp_zarr = "raw/bperp.zarr"
 
 [[step]]
-name = "look_vector"
+name = "look_vector"              # elevation and orientation angle of the look vector, from the orbit of the reference
 run = "load-gamma-look-vector"
-theta = "${gamma}/geocoding/${geo}.lv_theta"
-phi = "${gamma}/geocoding/${geo}.lv_phi"
-lt = "${gamma}/geocoding/${geo}.lt_fine"
 rslc_par = "${gamma}/rslc/${reference}.rslc.par"
-dem_par = "${gamma}/DEM/dem_seg_par"
-scratch_dir = "raw/scratch"
+lat_zarr = "raw/lat.zarr"
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
 theta_zarr = "raw/theta.zarr"
 phi_zarr = "raw/phi.zarr"
 
@@ -67,6 +65,9 @@ run = "load-gamma-metadata"
 rslc_dir = "${gamma}/rslc"
 dem_par = "${gamma}/DEM/dem_seg_par"
 reference = "${reference}"
+lat_zarr = "raw/lat.zarr"         # the perpendicular baselines at the scene centre come from its coordinates
+lon_zarr = "raw/lon.zarr"
+hgt_zarr = "raw/hgt.zarr"
 meta_file = "raw/meta.toml"
 
 [[step]]
