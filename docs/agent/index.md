@@ -122,8 +122,8 @@ $ moraine info ds/ras_shp_num_pyramid ds/ds_can_t_coh_w_pyramid ds/ds_can_n_comp
 
 1 123 313 pixels have at least 80 SHPs; 326 851 of them (29.1 %) have all 92 images connected by coherent image
 pairs, and 167 007 of those reach a weighted temporal coherence of 0.85: the DS, 14.9 % of the candidates, as the
-guide expects for this data set. The 7 x 27 window of the example is about 100 m x 60 m on the ground: at the full
-Sentinel-1 resolution an 11 x 11 window would cover only 26 m across track and give too few SHPs for 92 images.
+guide expects for this data set. The 7 x 27 window of the example is about 98 m x 110 m on the ground: at the full
+Sentinel-1 resolution an 11 x 11 window would cover only 41 m across track (26 m in slant range) and give too few SHPs for 92 images.
 The guide names `t_coh_w_min` as the first knob (`--var t_coh_w_min=0.9` keeps 96 741 points); I keep the default and report it. The weighted temporal coherence is high on the homogeneous slopes and
 fields, and the phase linked 2019 to 2021 interferogram of the DS is spatially consistent, with the fringes of
 the uplift around Pozzuoli:

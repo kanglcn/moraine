@@ -18,7 +18,7 @@ cuda = true                       # set to false without a GPU
 
 # ---- SHP and DS candidates
 [[step]]
-name = "shp_test"                 # two sample KS test in a 7 x 27 window (about 100 m x 60 m on the ground), SHPs = p value >= alpha
+name = "shp_test"                 # two sample KS test in a 7 x 27 window (about 98 m x 110 m on the ground), SHPs = p value >= alpha
 run = "shp-test"
 rslc = "raw/rslc.zarr"
 az_half_win = 3
