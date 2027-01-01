@@ -92,6 +92,8 @@ _PAIRS3 = np.array([[0, 1], [0, 2], [1, 2]])
      r'bounds must be \[x0, y0, xm, ym\], got 3 values'),
     (lambda: mr.HilbertRtree.build(np.zeros(3), np.zeros(2)), r'x and y must have the same shape, got \(3,\) and \(2,\)'),
     (lambda: mr.mcf_pc(np.array([0., 1.]), np.array([0., 1.]), np.ones(2, np.complex64)), 'need at least 3 points'),
+    (lambda: mr.mcf_pc(np.array([0., 1.5, 0.]), np.array([0., 0., 1.]), np.ones(3, np.complex64)),
+     'x must be integer grid coordinates'),
     (lambda: mr.emcf_pc(np.zeros(3), np.zeros(3), np.ones(3, np.complex64)),
      r'ph must have shape \(n_points, nimages\), got \(3,\)'),
     (lambda: mr.emcf_pc(np.zeros(3), np.zeros(3), np.ones((3, 1), np.complex64)), 'at least 2 images are needed'),
@@ -101,7 +103,7 @@ _PAIRS3 = np.array([[0, 1], [0, 2], [1, 2]])
                                           np.zeros((2, 3), np.float32), _PAIRS3),
      r'ph \(n_points, nimages\) and unw \(n_points, n_pairs\) do not match: \(3, 4\), \(2, 3\)'),
 ], ids=['pc_reference ndim', 'temp_coh ndim', 'image_pairs_idx', 'nimage_from_npair', 'bbox_query', 'rtree build',
-        'mcf_pc 2 points', 'emcf_pc ph ndim', 'emcf_pc 1 image', 'emcf_pc no pairs', 'closure shapes'])
+        'mcf_pc 2 points', 'mcf_pc not on a grid', 'emcf_pc ph ndim', 'emcf_pc 1 image', 'emcf_pc no pairs', 'closure shapes'])
 def test_api_argument_errors_are_argument_errors(call, message):
     with pytest.raises(ArgumentError, match=message):
         call()

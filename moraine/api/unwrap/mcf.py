@@ -30,19 +30,20 @@ def _hull_halfedges(half):
     return hull
 
 
-def _mcf_network(x, y):
-    """Triangulation of the points and the hull half-edges; shared by all interferograms."""
-    tri, half = delaunay_halfedges(x, y)
+def _mcf_network(x, y, x_spacing=1.0, y_spacing=1.0):
+    """Triangulation of the points (integer grid coordinates, the lengths of their steps) and the hull
+    half-edges; shared by all interferograms."""
+    tri, half = delaunay_halfedges(x, y, x_spacing, y_spacing)
     return tri, half, _hull_halfedges(half)
 
 
-def _mcf_edges(x, y):
+def _mcf_edges(x, y, x_spacing=1.0, y_spacing=1.0):
     """Triangulation of the points and its edges. Returns (tri, half, hull, edges, edge_of_half, sign_of_half):
     `edges` (n_edges, 2) int32 (p, q) sorted by the smaller and then the larger point index (a block of edges
     reads a block of points); the direction p -> q is the one of a half-edge, so that it does not depend on the
     point order (results that break ties by the direction stay independent of it); for every half-edge its
     edge and +1 if it goes from p to q, else -1."""
-    tri, half, hull = _mcf_network(x, y)
+    tri, half, hull = _mcf_network(x, y, x_spacing, y_spacing)
     e = np.arange(tri.shape[0])
     a, b = tri, tri[e - e % 3 + (e + 1) % 3]
     rep = np.flatnonzero((half < 0) | (e < half))      # one half-edge per edge, its direction
@@ -276,21 +277,29 @@ def _mcf_unwrap(ph, tri, half, hull, earth_cost=1, cost=None):
 _SPATIAL_COST_RANGE = 99.0       # arc costs from 1 to 1 + this
 
 
-def _edge_length(x, y, edges):
+def _lengths(x, y, edges, x_spacing, y_spacing):
+    """Length of every edge between points of integer grid coordinates, (n_edges,) float64."""
+    p, q = edges[:, 0], edges[:, 1]
+    dx = (x[q].astype(np.float64) - x[p]) * float(x_spacing)
+    dy = (y[q].astype(np.float64) - y[p]) * float(y_spacing)
+    return np.hypot(dx, dy)
+
+
+def _edge_length(x, y, edges, x_spacing=1.0, y_spacing=1.0):
     """Reliability of every edge by its length: median length / length, up to 1, (n_edges,) float32."""
-    length = np.hypot(x[edges[:, 1]] - x[edges[:, 0]], y[edges[:, 1]] - y[edges[:, 0]])
+    length = _lengths(x, y, edges, x_spacing, y_spacing)
     return np.minimum(np.median(length) / np.maximum(length, 1e-12), 1.0).astype(np.float32)
 
 
-def _mcf_cost_network(x, y, spatial_cost):
+def _mcf_cost_network(x, y, spatial_cost, x_spacing=1.0, y_spacing=1.0):
     """Network and arc costs for `_mcf_unwrap`: (tri, half, hull, cost); cost per half-edge
     1 + round(_SPATIAL_COST_RANGE * reliability) (int32), None for 'constant'. Decision 0020."""
     if spatial_cost == 'constant':
-        return (*_mcf_network(x, y), None)
+        return (*_mcf_network(x, y, x_spacing, y_spacing), None)
     if spatial_cost != 'length':
         raise ArgumentError(f'unknown spatial_cost {spatial_cost!r}: constant or length')
-    tri, half, hull, edges, edge_of_half, _ = _mcf_edges(x, y)
-    cost = (1 + np.rint(_SPATIAL_COST_RANGE * _edge_length(x, y, edges))).astype(np.int32)
+    tri, half, hull, edges, edge_of_half, _ = _mcf_edges(x, y, x_spacing, y_spacing)
+    cost = (1 + np.rint(_SPATIAL_COST_RANGE * _edge_length(x, y, edges, x_spacing, y_spacing))).astype(np.int32)
     return tri, half, hull, np.ascontiguousarray(cost[edge_of_half])
 
 
@@ -308,15 +317,18 @@ def mcf_pc(
     ph:np.ndarray,
     earth_cost:int=1,
     spatial_cost:str='constant',
+    x_spacing:float=1.0,
+    y_spacing:float=1.0,
 )-> np.ndarray:
     """Minimum cost flow phase unwrapping of a point cloud interferogram.
 
     Parameters
     ----------
     pc_x : np.ndarray
-        x coordinate, shape (N,); the coordinates must be unique and not all collinear
+        x coordinate on a grid, integers (e.g. the range pixel index), shape (N,); the points must be unique and
+        not all collinear
     pc_y : np.ndarray
-        y coordinate, shape (N,)
+        y coordinate on the grid, integers (e.g. the azimuth pixel index), shape (N,)
     ph : np.ndarray
         wrapped phase (complex), shape (N,)
     earth_cost : int, default: 1
@@ -325,6 +337,10 @@ def mcf_pc(
     spatial_cost : str, default: 'constant'
         where phase jumps are placed first: 'constant' (anywhere alike) or 'length' (long connections
         between points)
+    x_spacing : float, default: 1.0
+        length of a step of `pc_x`, e.g. the range pixel spacing in meters; positive
+    y_spacing : float, default: 1.0
+        length of a step of `pc_y` in the unit of `x_spacing`, e.g. the azimuth pixel spacing; positive
 
     Returns
     -------
@@ -333,7 +349,5 @@ def mcf_pc(
     """
     # Delaunay triangulation, residues of the triangles, successive shortest path min cost flow between
     # them, integration from the first point; exactly optimal, independent of the point order (ADR 0013)
-    x = np.asarray(pc_x, dtype=np.float64)
-    y = np.asarray(pc_y, dtype=np.float64)
-    tri, half, hull, cost = _mcf_cost_network(x, y, spatial_cost)
+    tri, half, hull, cost = _mcf_cost_network(np.asarray(pc_x), np.asarray(pc_y), spatial_cost, x_spacing, y_spacing)
     return _mcf_unwrap(ph, tri, half, hull, earth_cost, cost)
