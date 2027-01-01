@@ -161,12 +161,11 @@ def mcf_pc(
     gix_data = parallel_read_zarr(zarr.open(gix, mode='r'), (slice(None), slice(None)))
     if gix_data.shape != (n_points, 2):
         raise ArgumentError(f'gix must have shape ({n_points}, 2), got {gix_data.shape}')
-    x = gix_data[:, 1] * float(range_pixel_spacing)
-    y = gix_data[:, 0] * float(azimuth_pixel_spacing)
-    del gix_data
+    x, y = gix_data[:, 1], gix_data[:, 0]           # range, azimuth pixel indices
+    sp = (float(range_pixel_spacing), float(azimuth_pixel_spacing))
     logger.info(f'triangulation of {n_points} points')      # made once, shared by all interferograms
-    tri, half, hull, cost = _mcf_cost_network(x, y, spatial_cost)
-    del x, y
+    tri, half, hull, cost = _mcf_cost_network(x, y, spatial_cost, *sp)
+    del x, y, gix_data
     earth_cost = int(earth_cost)
     unw_zarr = zarr.open(unw_ph, mode='w', shape=(n_points, n_pairs), dtype=np.float32, chunks=(out_chunks, 1))
     logger.zarr_info(unw_ph, unw_zarr)
@@ -277,14 +276,13 @@ def emcf_pc(
     gix_data = parallel_read_zarr(zarr.open(gix, mode='r'), (slice(None), slice(None)))
     if gix_data.shape != (n_points, 2):
         raise ArgumentError(f'gix must have shape ({n_points}, 2), got {gix_data.shape}')
-    x = gix_data[:, 1] * float(range_pixel_spacing)
-    y = gix_data[:, 0] * float(azimuth_pixel_spacing)
-    del gix_data
+    x, y = gix_data[:, 1], gix_data[:, 0]           # range, azimuth pixel indices
+    sp = (float(range_pixel_spacing), float(azimuth_pixel_spacing))
     logger.info(f'triangulation of {n_points} points')
-    tri, half, hull, edges, edge_of_half, sign_of_half = _mcf_edges(x, y)
+    tri, half, hull, edges, edge_of_half, sign_of_half = _mcf_edges(x, y, *sp)
     n_edges = edges.shape[0]
-    edge_length = _edge_length(x, y, edges) if flags & 1 else np.ones(1, np.float32)
-    del x, y
+    edge_length = _edge_length(x, y, edges, *sp) if flags & 1 else np.ones(1, np.float32)
+    del x, y, gix_data
     if weight is not None:
         w = np.clip(parallel_read_zarr(zarr.open(weight, mode='r'), (slice(None),)).astype(np.float32), 0, 1)
     else:
@@ -483,13 +481,12 @@ def unwrap_correct_closure_pc(
     gix_data = parallel_read_zarr(zarr.open(gix, mode='r'), (slice(None), slice(None)))
     if gix_data.shape != (n_points, 2):
         raise ArgumentError(f'gix must have shape ({n_points}, 2), got {gix_data.shape}')
-    x = gix_data[:, 1] * float(range_pixel_spacing)
-    y = gix_data[:, 0] * float(azimuth_pixel_spacing)
-    del gix_data
+    x, y = gix_data[:, 1], gix_data[:, 0]           # range, azimuth pixel indices
+    sp = (float(range_pixel_spacing), float(azimuth_pixel_spacing))
     logger.info(f'regions of {n_points} points')
-    edges = _mcf_edges(x, y)[3]
-    reg, n_regions = _closure._closure_regions(x, y, edges, float(max_edge_factor), int(min_region_points))
-    del x, y, edges
+    edges = _mcf_edges(x, y, *sp)[3]
+    reg, n_regions = _closure._closure_regions(x, y, edges, float(max_edge_factor), int(min_region_points), *sp)
+    del x, y, gix_data, edges
     logger.info(f'{n_regions} regions of at least {min_region_points} points, {np.mean(reg < 0):.2%} of the points '
                 f'in smaller ones')
     if region is not None:

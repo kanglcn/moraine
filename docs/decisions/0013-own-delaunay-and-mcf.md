@@ -22,7 +22,9 @@ GAMMA): each Dijkstra stops at the nearest sink and stays local.
 ## Decision
 
 - `moraine/api/unwrap/delaunay_.py`: own sweep-hull triangulation (following Delaunator, ISC license, notice in
-  the file) with exact integer predicates and coordinate based tie breaking, returning half-edges.
+  the file) with exact integer predicates and coordinate based tie breaking, returning half-edges. (The predicates
+  were exact only for integer coordinates of a span below 2**15, and the commands gave coordinates in meters:
+  decision 0066 makes them exact on the grid of the pixels with its spacings and checks the result.)
 - `moraine/api/unwrap/mcf.py`: residues, SSP min cost flow and integration work directly on the half-edges (the
   dual graph is read from them, no derived arrays). Arc cost 1 between triangles and `earth_cost`
   (default 1, the previous behaviour) across the convex hull.

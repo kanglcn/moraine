@@ -5,13 +5,14 @@ from moraine.api.unwrap.delaunay_ import delaunay
 
 rng = np.random.default_rng(0)
 n = 400
-x, y = rng.uniform(0, 1000, n), rng.uniform(0, 1000, n)         # point coordinates in meters, unique
-simplices, neighbors = delaunay(x, y)                            # Delaunay triangulation (scipy.spatial.Delaunay format)
+y, x = np.divmod(rng.choice(70 * 250, n, replace=False), 250)    # azimuth and range pixel of the points, unique
+sp = dict(x_spacing=4.0, y_spacing=14.0)                         # range and azimuth pixel spacing in meters
+simplices, neighbors = delaunay(x, y, **sp)                      # Delaunay triangulation in meters (scipy.spatial.Delaunay format)
 print(simplices.shape, neighbors.shape)
 
-phi = 0.004 * x + 0.006 * y                                      # a phase ramp of a few cycles (less than pi between neighbours)
+phi = 0.004 * 4.0 * x + 0.006 * 14.0 * y                         # a phase ramp of a few cycles (less than pi between neighbours)
 ph = np.exp(1j * phi).astype(np.complex64)                       # the wrapped interferogram
-unw = mr.mcf_pc(x, y, ph)                                        # minimum cost flow unwrapping, (n,)
+unw = mr.mcf_pc(x, y, ph, **sp)                                  # minimum cost flow unwrapping, (n,)
 err = (unw - unw[0]) - (phi - phi[0])
 print('max error [rad]', np.abs(err).max().round(6))
 ```
@@ -20,7 +21,7 @@ print('max error [rad]', np.abs(err).max().round(6))
 nimages = 4
 phis = np.stack([k * phi / 3 for k in range(nimages)], axis=1)   # a phase history growing with time
 phs = np.exp(1j * phis).astype(np.complex64)                     # (n_points, nimages)
-unw, pairs = mr.emcf_pc(x, y, phs, image_pairs=mr.TempNet.from_bandwidth(nimages, bandwidth=2).image_pairs)
+unw, pairs = mr.emcf_pc(x, y, phs, image_pairs=mr.TempNet.from_bandwidth(nimages, bandwidth=2).image_pairs, **sp)
 print(unw.shape, pairs.shape)
 truth = phis[:, pairs[:, 0]] - phis[:, pairs[:, 1]]
 err = (unw - unw[:1]) - (truth - truth[:1])

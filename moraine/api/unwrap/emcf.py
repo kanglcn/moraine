@@ -226,6 +226,8 @@ def emcf_pc(
     temporal_cost:str='constant',
     spatial_cost:str='constant',
     n_workers:int=None,
+    x_spacing:float=1.0,
+    y_spacing:float=1.0,
 ):
     """Extended minimum cost flow (EMCF) phase unwrapping of point cloud interferograms.
 
@@ -235,9 +237,10 @@ def emcf_pc(
     Parameters
     ----------
     pc_x : np.ndarray
-        x coordinate, shape (n_points,), e.g. in meters; the coordinates must be unique and not all collinear
+        x coordinate on a grid, integers (e.g. the range pixel index), shape (n_points,); the points must be
+        unique and not all collinear
     pc_y : np.ndarray
-        y coordinate, shape (n_points,), in the same unit as `pc_x`
+        y coordinate on the grid, integers (e.g. the azimuth pixel index), shape (n_points,)
     ph : np.ndarray
         wrapped phase history (complex), shape (n_points, nimages)
     t : np.ndarray, optional
@@ -261,6 +264,10 @@ def emcf_pc(
     n_workers : int, optional
         number of interferograms unwrapped at the same time, each needing about 200 bytes per point; by
         default as many as the available cores and half of the available memory allow
+    x_spacing : float, default: 1.0
+        length of a step of `pc_x`, e.g. the range pixel spacing in meters; positive
+    y_spacing : float, default: 1.0
+        length of a step of `pc_y` in the unit of `x_spacing`, e.g. the azimuth pixel spacing; positive
 
     Returns
     -------
@@ -291,13 +298,12 @@ def emcf_pc(
     if n_loops == 0:
         warnings.warn('the image pairs close no loop: every interferogram is unwrapped alone')
 
-    x = np.asarray(pc_x, dtype=np.float64)
-    y = np.asarray(pc_y, dtype=np.float64)
-    tri, half, hull, edges, edge_of_half, sign_of_half = _mcf_edges(x, y)
+    x, y = np.asarray(pc_x), np.asarray(pc_y)
+    tri, half, hull, edges, edge_of_half, sign_of_half = _mcf_edges(x, y, x_spacing, y_spacing)
     earth_cost = int(earth_cost)
     cycles = _emcf_temporal(ph, edges[:, 0], edges[:, 1], pairs, pair_cost, order, parent)
 
-    edge_length = _edge_length(x, y, edges) if flags & 1 else np.ones(1, np.float32)
+    edge_length = _edge_length(x, y, edges, x_spacing, y_spacing) if flags & 1 else np.ones(1, np.float32)
     w = np.clip(np.asarray(weight, dtype=np.float32), 0, 1) if weight is not None else np.ones(1, np.float32)
     n_pairs = pairs.shape[0]
     unw = np.empty((ph.shape[0], n_pairs), np.float32)

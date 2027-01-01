@@ -334,6 +334,7 @@ $\tau$、在 $T^*$ 中绕影像 $i$ 一圈的闭合线。
   `moraine/api/unwrap/mcf.py`（点三角网上的最小费用流）。
 - 决策：[0012](../decisions/0012-network-emcf-inversion.md)（冗余网络与 EMCF）、
   [0013](../decisions/0013-own-delaunay-and-mcf.md)（Delaunay 三角网与逐次最短路 MCF）、
+  [0066](../decisions/0066-exact-delaunay-on-the-pixel-grid.md)（在像元网格上精确的三角网）、
   [0020](../decisions/0020-emcf-any-image-pair-network.md)（任意像对网络、两步的单元、代价）、
   [0021](../decisions/0021-closure-correction-by-regions.md)（按区域的闭合校正）、
   [0022](../decisions/0022-closure-correction-outputs-phase-time-series.md)（输出每景的相位）。

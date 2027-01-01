@@ -382,6 +382,7 @@ around image $i$, so the residue line is a closed line at $\tau$ that goes once 
   points).
 - Decisions: [0012](../decisions/0012-network-emcf-inversion.md) (redundant networks and EMCF),
   [0013](../decisions/0013-own-delaunay-and-mcf.md) (Delaunay triangulation and successive shortest path MCF),
+  [0066](../decisions/0066-exact-delaunay-on-the-pixel-grid.md) (the triangulation exact on the grid of the pixels),
   [0020](../decisions/0020-emcf-any-image-pair-network.md) (any network of pairs, the units of the two steps, the costs),
   [0021](../decisions/0021-closure-correction-by-regions.md) (closure correction by regions),
   [0022](../decisions/0022-closure-correction-outputs-phase-time-series.md) (the phase of every image as output).

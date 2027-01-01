@@ -73,6 +73,7 @@ before changing the design; a decision is changed by a new record, not by editin
 | [0063](0063-load-gmtsar-stacks.md) | Stacks of GMTSAR: one subswath of Sentinel-1, coordinates interpolated between the posts of its DEM | Accepted |
 | [0064](0064-join-gmtsar-subswaths.md) | Neighbouring subswaths of GMTSAR are joined when they are loaded, with one seam for all images | Accepted |
 | [0065](0065-gamma-look-vector-and-baselines-from-the-orbits.md) | The look vector and the scene centre baselines of GAMMA stacks are computed from the orbits | Accepted |
+| [0066](0066-exact-delaunay-on-the-pixel-grid.md) | The Delaunay triangulation is exact on the grid of the pixels, with its spacings | Accepted |
 
 ## Writing a record
 

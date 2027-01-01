@@ -153,7 +153,7 @@ def test_unwrap_correct_closure_pc_gpu(batch, monkeypatch):
     from moraine.api.unwrap import closure
     p = points()
     rng = np.random.default_rng(8)
-    x, y = rng.uniform(0, 1000, (2, N))
+    y, x = np.divmod(rng.choice(1000 * 1000, N, replace=False), 1000)      # unique pixels
     expected = mr.unwrap_correct_closure_pc(x, y, p['ph'], p['unw'], HOP3, ref=2)
     assert (expected[1] > 0).mean() > 0.5 and (expected[2] > 0).mean() > 0.5
     if batch:

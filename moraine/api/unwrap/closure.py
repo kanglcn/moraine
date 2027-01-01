@@ -13,7 +13,7 @@ from ..utils_.errors import ArgumentError
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from .mcf import _TWO_PI, _mcf_edges
+from .mcf import _TWO_PI, _lengths, _mcf_edges
 
 # Phase closure correction as in MintPy (Yunjun et al. 2019, decision 0021), on point clouds:
 # 1. per block of points (`_closure_estimate`): with consistent image phases phi, unw[k] = phi_a - phi_b + 2 pi c_k
@@ -330,12 +330,12 @@ def _closure_estimate(ph, unw, pairs, order, parent):
     return d, frac, float(dev.max()) if n else 0.0
 
 
-def _closure_regions(x, y, edges, max_edge_factor, min_region_points):
+def _closure_regions(x, y, edges, max_edge_factor, min_region_points, x_spacing=1.0, y_spacing=1.0):
     """Regions of points connected by edges no longer than `max_edge_factor` times the median edge length:
     per point the index of its region, -1 in regions of less than `min_region_points` points, (n_points,) int32,
     and the number of regions."""
     p, q = edges[:, 0], edges[:, 1]
-    length = np.hypot(x[q] - x[p], y[q] - y[p])
+    length = _lengths(x, y, edges, x_spacing, y_spacing)
     keep = length <= max_edge_factor * np.median(length)
     n = x.shape[0]
     graph = coo_matrix((np.ones(int(keep.sum()), np.int8), (p[keep], q[keep])), shape=(n, n))
@@ -405,6 +405,8 @@ def unwrap_correct_closure_pc(
     ref:int=0,
     max_edge_factor:float=4.0,
     min_region_points:int=30,
+    x_spacing:float=1.0,
+    y_spacing:float=1.0,
 ):
     """Correction of unwrapping errors of point cloud interferograms by phase closure, to the unwrapped phase of
     every image.
@@ -423,9 +425,10 @@ def unwrap_correct_closure_pc(
     Parameters
     ----------
     pc_x : np.ndarray
-        x coordinate, shape (n_points,), e.g. in meters; the coordinates must be unique and not all collinear
+        x coordinate on a grid, integers (e.g. the range pixel index), shape (n_points,); the points must be
+        unique and not all collinear
     pc_y : np.ndarray
-        y coordinate, shape (n_points,), in the same unit as `pc_x`
+        y coordinate on the grid, integers (e.g. the azimuth pixel index), shape (n_points,)
     ph : np.ndarray
         wrapped phase history (complex), shape (n_points, nimages), numpy or cupy; `unw` likewise
     unw : np.ndarray
@@ -442,6 +445,10 @@ def unwrap_correct_closure_pc(
         e.g. edges across water or decorrelated areas; larger than 1
     min_region_points : int, default: 30
         in regions of fewer points every point is corrected by its own loops alone, which is less reliable
+    x_spacing : float, default: 1.0
+        length of a step of `pc_x`, e.g. the range pixel spacing in meters; positive
+    y_spacing : float, default: 1.0
+        length of a step of `pc_y` in the unit of `x_spacing`, e.g. the azimuth pixel spacing; positive
 
     Returns
     -------
@@ -481,10 +488,10 @@ def unwrap_correct_closure_pc(
     order, parent, n_loops = _pair_forest(pairs, ph.shape[1])
     _check_connected(parent)
     unw_cor = unw
-    x = np.asarray(pc_x, dtype=np.float64)
-    y = np.asarray(pc_y, dtype=np.float64)
-    edges = _mcf_edges(x, y)[3]
-    region, n_regions = _closure_regions(x, y, edges, float(max_edge_factor), int(min_region_points))
+    x, y = np.asarray(pc_x), np.asarray(pc_y)
+    edges = _mcf_edges(x, y, x_spacing, y_spacing)[3]
+    region, n_regions = _closure_regions(x, y, edges, float(max_edge_factor), int(min_region_points), x_spacing,
+                                         y_spacing)
     if n_loops == 0:
         warnings.warn('the image pairs close no loop: nothing to correct')
         misclosure_fraction = xp.zeros(ph.shape[0], np.float32)
